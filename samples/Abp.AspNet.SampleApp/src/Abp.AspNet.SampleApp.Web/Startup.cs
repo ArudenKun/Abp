@@ -1,0 +1,98 @@
+using System;
+using System.IO;
+using System.Security.Claims;
+using System.Web.Http;
+using Abp.AspNet.SampleApp.Controllers;
+using Microsoft.Owin;
+using Owin;
+using Volo.Abp.AspNet.Owin;
+using Volo.Abp.AspNet.SignalR;
+using Volo.Abp.AspNet.WebApi;
+using Volo.Abp.Security.Claims;
+
+[assembly: OwinStartup(typeof(Abp.AspNet.SampleApp.Startup))]
+
+namespace Abp.AspNet.SampleApp;
+
+public class Startup
+{
+    public void Configuration(IAppBuilder app)
+    {
+        // Keep static files completely outside the ABP OWIN pipeline. IIS/System.Web
+        // serves /Content assets directly; this branch is a safety net for hosts that
+        // route static requests through OWIN anyway.
+        app.MapWhen(
+            context => !IsStaticFileRequest(context.Request),
+            abpApp =>
+            {
+                abpApp.Use(async (context, next) =>
+                {
+                    var userName = context.Request.Cookies[AccountController.AuthCookieName];
+                    if (!string.IsNullOrWhiteSpace(userName))
+                    {
+                        var claims = new[]
+                        {
+                            new Claim(AbpClaimTypes.UserId, "11111111-1111-1111-1111-111111111111"),
+                            new Claim(AbpClaimTypes.UserName, userName),
+                            new Claim(ClaimTypes.Name, userName),
+                            new Claim(ClaimTypes.Email, "admin@sampleapp.local"),
+                            new Claim(ClaimTypes.Role, "admin")
+                        };
+
+                        context.Request.User = new ClaimsPrincipal(
+                            new ClaimsIdentity(claims, "SampleAppCookie")
+                        );
+                    }
+
+                    await next();
+                });
+
+                abpApp.UseAbp();
+
+                abpApp.UseAbpSignalR();
+
+                var httpConfig = new HttpConfiguration();
+                httpConfig.MapHttpAttributeRoutes();
+
+                // UseAbpWebApi registers ABP's conventional API routes (api/app/...) first.
+                abpApp.UseAbpWebApi(httpConfig);
+
+                httpConfig.Routes.MapHttpRoute(
+                    name: "DefaultApi",
+                    routeTemplate: "api/{controller}/{action}/{id}",
+                    defaults: new { id = RouteParameter.Optional }
+                );
+            }
+        );
+    }
+
+    private static bool IsStaticFileRequest(IOwinRequest request)
+    {
+        var path = request.Path.Value ?? string.Empty;
+
+        if (path.StartsWith("/Content/", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        var extension = Path.GetExtension(path);
+        if (string.IsNullOrEmpty(extension))
+        {
+            return false;
+        }
+
+        return extension.Equals(".css", StringComparison.OrdinalIgnoreCase) ||
+               extension.Equals(".js", StringComparison.OrdinalIgnoreCase) ||
+               extension.Equals(".svg", StringComparison.OrdinalIgnoreCase) ||
+               extension.Equals(".ico", StringComparison.OrdinalIgnoreCase) ||
+               extension.Equals(".png", StringComparison.OrdinalIgnoreCase) ||
+               extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase) ||
+               extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase) ||
+               extension.Equals(".gif", StringComparison.OrdinalIgnoreCase) ||
+               extension.Equals(".woff", StringComparison.OrdinalIgnoreCase) ||
+               extension.Equals(".woff2", StringComparison.OrdinalIgnoreCase) ||
+               extension.Equals(".ttf", StringComparison.OrdinalIgnoreCase) ||
+               extension.Equals(".eot", StringComparison.OrdinalIgnoreCase) ||
+               extension.Equals(".map", StringComparison.OrdinalIgnoreCase);
+    }
+}

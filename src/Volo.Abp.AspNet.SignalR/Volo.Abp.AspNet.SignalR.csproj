@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Volo.Abp.AspNet.SignalR</AssemblyName>
+    <RootNamespace>Volo.Abp.AspNet.SignalR</RootNamespace>
+    <PackageId>Volo.Abp.AspNet.SignalR</PackageId>
+    <Description>ASP.NET SignalR 2 integration for ABP Framework on ASP.NET (.NET Framework 4.8).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Volo.Abp.AspNet.Owin\Volo.Abp.AspNet.Owin.csproj" />
+    <PackageReference Include="Microsoft.AspNet.SignalR.Core" />
+    <PackageReference Include="Microsoft.AspNet.SignalR.Owin" />
+  </ItemGroup>
+
+</Project>

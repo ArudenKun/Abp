@@ -1,0 +1,27 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Volo.Abp.AspNet/Volo.Abp.AspNet.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.Owin/Volo.Abp.AspNet.Owin.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.Mvc/Volo.Abp.AspNet.Mvc.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.WebApi/Volo.Abp.AspNet.WebApi.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.SignalR/Volo.Abp.AspNet.SignalR.csproj" />
+    <Project Path="src/Volo.Abp.EntityFramework6/Volo.Abp.EntityFramework6.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/Volo.Abp.AspNet.Tests/Volo.Abp.AspNet.Tests.csproj" />
+    <Project Path="test/Volo.Abp.AspNet.Owin.Tests/Volo.Abp.AspNet.Owin.Tests.csproj" />
+    <Project Path="test/Volo.Abp.AspNet.Mvc.Tests/Volo.Abp.AspNet.Mvc.Tests.csproj" />
+    <Project Path="test/Volo.Abp.AspNet.WebApi.Tests/Volo.Abp.AspNet.WebApi.Tests.csproj" />
+    <Project Path="test/Volo.Abp.AspNet.SignalR.Tests/Volo.Abp.AspNet.SignalR.Tests.csproj" />
+    <Project Path="test/Volo.Abp.EntityFramework6.Tests/Volo.Abp.EntityFramework6.Tests.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Abp.AspNet.SampleApp/src/Abp.AspNet.SampleApp.Domain.Shared/Abp.AspNet.SampleApp.Domain.Shared.csproj" />
+    <Project Path="samples/Abp.AspNet.SampleApp/src/Abp.AspNet.SampleApp.Domain/Abp.AspNet.SampleApp.Domain.csproj" />
+    <Project Path="samples/Abp.AspNet.SampleApp/src/Abp.AspNet.SampleApp.Application.Contracts/Abp.AspNet.SampleApp.Application.Contracts.csproj" />
+    <Project Path="samples/Abp.AspNet.SampleApp/src/Abp.AspNet.SampleApp.Application/Abp.AspNet.SampleApp.Application.csproj" />
+    <Project Path="samples/Abp.AspNet.SampleApp/src/Abp.AspNet.SampleApp.EntityFramework6/Abp.AspNet.SampleApp.EntityFramework6.csproj" />
+    <Project Path="samples/Abp.AspNet.SampleApp/src/Abp.AspNet.SampleApp.HttpApi/Abp.AspNet.SampleApp.HttpApi.csproj" />
+    <Project Path="samples/Abp.AspNet.SampleApp/src/Abp.AspNet.SampleApp.Web/Abp.AspNet.SampleApp.Web.csproj" />
+  </Folder>
+</Solution>

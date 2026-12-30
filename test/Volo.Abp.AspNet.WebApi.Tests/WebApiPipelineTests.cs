@@ -1,0 +1,515 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Net;
+using System.Net.Http;
+using System.Security.Claims;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Web.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Owin.Builder;
+using Newtonsoft.Json.Linq;
+using Owin;
+using Volo.Abp.Application.Services;
+using Volo.Abp.AspNet;
+using Volo.Abp.AspNet.Owin;
+using Volo.Abp.AspNet.WebApi.Authorization;
+using Volo.Abp.AspNet.WebApi.Controllers;
+using Volo.Abp.Auditing;
+using Volo.Abp.Authorization;
+using Volo.Abp.Authorization.Permissions;
+using Volo.Abp.Http;
+using Volo.Abp.Uow;
+using Volo.Abp.Validation;
+using Xunit;
+
+namespace Volo.Abp.AspNet.WebApi.Tests;
+
+public class WebApiPipelineTests
+{
+    [Fact]
+    public async Task Conventional_AppService_Endpoints_Should_Work_For_Get_And_Post()
+    {
+        using var host = CreateHost();
+
+        var listResponse = await host.Client.GetAsync("http://localhost/api/app/widget");
+        Assert.Equal(HttpStatusCode.OK, listResponse.StatusCode);
+        var listJson = JArray.Parse(await listResponse.Content.ReadAsStringAsync());
+        Assert.Equal("Alpha", (string?)listJson[0]);
+
+        var getResponse = await host.Client.GetAsync("http://localhost/api/app/widget/42");
+        Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
+        Assert.Contains("Widget-42", await getResponse.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Conventional_AppService_Complex_Query_Dto_Should_Bind_From_Uri()
+    {
+        using var host = CreateHost();
+
+        var response = await host.Client.GetAsync("http://localhost/api/app/widget?Filter=empty");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var json = JArray.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Empty(json);
+    }
+
+    [Fact]
+    public async Task Legacy_Dynamic_Service_Routes_Should_Invoke_Actions_By_Name()
+    {
+        using var host = CreateHost();
+
+        var listResponse = await host.Client.GetAsync(
+            "http://localhost/api/services/app/widget/GetList?Filter=empty"
+        );
+        Assert.Equal(HttpStatusCode.OK, listResponse.StatusCode);
+        var listJson = JArray.Parse(await listResponse.Content.ReadAsStringAsync());
+        Assert.Empty(listJson);
+
+        var getResponse = await host.Client.GetAsync(
+            "http://localhost/api/services/app/widget/Get?id=42"
+        );
+        Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
+        Assert.Contains("Widget-42", await getResponse.Content.ReadAsStringAsync());
+
+        var createResponse = await host.Client.PostAsJsonAsync(
+            "http://localhost/api/services/app/widget/Create",
+            new WidgetInput { Name = "New" }
+        );
+        Assert.Equal(HttpStatusCode.OK, createResponse.StatusCode);
+        Assert.Contains("Created:New", await createResponse.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Client_Proxy_Script_Should_Describe_Conventional_Service_Actions()
+    {
+        using var host = CreateHost();
+
+        var provider = host.ServiceProvider.GetRequiredService<Volo.Abp.AspNet.WebApi.ProxyScripting.AbpWebApiClientProxyScriptProvider>();
+        var script = await provider.GetScriptAsync();
+
+        Assert.Contains("abp.utils.createNamespace(window, 'abp.services.app.widget')", script);
+        Assert.Contains("abp.services.app.widget.getList = function(input, ajaxParams)", script);
+        Assert.Contains("abp.services.app.widget.get = function(id, ajaxParams)", script);
+        Assert.Contains("abp.services.app.widget.create = function(input, ajaxParams)", script);
+        Assert.Contains("abp.services.app.widget.update = function(id, input, ajaxParams)", script);
+        Assert.Contains("abp.services.app.widget['delete'] = function(id, ajaxParams)", script);
+        Assert.Contains("type: 'POST'", script);
+        Assert.Contains("type: 'PUT'", script);
+        Assert.Contains("type: 'DELETE'", script);
+        Assert.Contains("JSON.stringify(input)", script);
+        Assert.Contains("api/app/Widget/' + id", script);
+        Assert.Contains("abp.serviceProxyScriptInitialized", script);
+        Assert.DoesNotContain("disabledWidget", script);
+
+        var widgetOnly = await provider.GetScriptAsync("app/widget");
+        Assert.Contains("abp.services.app.widget.getList", widgetOnly);
+        Assert.DoesNotContain("SimpleInput", widgetOnly);
+    }
+
+    [Fact]
+    public async Task DisableValidation_Should_Skip_Validation_Filter()
+    {
+        using var host = CreateHost();
+
+        var response = await host.Client.PostAsJsonAsync(
+            "http://localhost/api/test/ValidateDisabled",
+            new CreateWidgetInput { Name = "" }
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var json = JObject.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal(string.Empty, (string?)json["name"]);
+    }
+
+    [Fact]
+    public async Task Legacy_Response_Should_Wrap_Successful_Result()
+    {
+        using var host = CreateHost(services =>
+            services.Configure<AbpAspNetOptions>(o => o.UseLegacyAjaxResponse = true));
+
+        var response = await host.Client.GetAsync("http://localhost/api/app/widget");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var json = JObject.Parse(await response.Content.ReadAsStringAsync());
+        Assert.True((bool?)json["__abp"]);
+        Assert.True((bool?)json["success"]);
+        Assert.Equal("Alpha", (string?)json["result"]![0]);
+    }
+
+    [Fact]
+    public async Task Audit_Should_Record_Action_And_Handled_Exception()
+    {
+        var store = new RecordingAuditingStore();
+        using var host = CreateHost(services => services.Replace(
+            ServiceDescriptor.Singleton<IAuditingStore>(store)
+        ));
+
+        var response = await host.Client.GetAsync("http://localhost/api/test/boom");
+
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        var log = Assert.Single(store.Logs);
+        Assert.Contains(log.Exceptions, ex => ex is InvalidOperationException);
+        var action = Assert.Single(log.Actions);
+        Assert.Equal(nameof(TestController.Boom), action.MethodName);
+    }
+
+    [Fact]
+    public async Task Exception_Filter_Should_Use_Request_Principal_For_403()
+    {
+        using var host = CreateHost();
+        host.Principal = new ClaimsPrincipal(new ClaimsIdentity(
+            new[] { new Claim(ClaimTypes.NameIdentifier, Guid.NewGuid().ToString()) },
+            "Test"
+        ));
+
+        var response = await host.Client.GetAsync("http://localhost/api/test/AuthorizationException");
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        var json = JObject.Parse(await response.Content.ReadAsStringAsync());
+        Assert.NotNull(json["error"]);
+    }
+
+    [Fact]
+    public async Task UnitOfWork_Should_Complete_And_Dispose_After_Action()
+    {
+        TestController.LastUnitOfWork = null;
+        using var host = CreateHost();
+
+        var response = await host.Client.GetAsync("http://localhost/api/test/UowProbe");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotNull(TestController.LastUnitOfWork);
+        Assert.True(TestController.LastUnitOfWork!.IsCompleted);
+        Assert.True(TestController.LastUnitOfWork.IsDisposed);
+    }
+
+    [Fact]
+    public async Task Protected_Endpoint_Should_Return_401_For_Anonymous_And_403_For_Forbidden()
+    {
+        using var host = CreateHost();
+        var checker = (TestPermissionChecker)host.ServiceProvider.GetRequiredService<IPermissionChecker>();
+
+        var anonResponse = await host.Client.GetAsync("http://localhost/api/test/protected");
+        Assert.Equal(HttpStatusCode.Unauthorized, anonResponse.StatusCode);
+        Assert.True(anonResponse.Headers.Contains(AbpHttpConsts.AbpErrorFormat));
+
+        host.Principal = new ClaimsPrincipal(new ClaimsIdentity(
+            new[] { new Claim(ClaimTypes.NameIdentifier, Guid.NewGuid().ToString()) },
+            "Test"
+        ));
+
+        var forbiddenResponse = await host.Client.GetAsync("http://localhost/api/test/protected");
+        Assert.Equal(HttpStatusCode.Forbidden, forbiddenResponse.StatusCode);
+
+        checker.GrantedPermissions.Add("Widgets.Read");
+        var okResponse = await host.Client.GetAsync("http://localhost/api/test/protected");
+        Assert.Equal(HttpStatusCode.OK, okResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task Invalid_Model_Should_Return_400_With_RemoteServiceErrorResponse()
+    {
+        using var host = CreateHost();
+
+        var response = await host.Client.PostAsJsonAsync(
+            "http://localhost/api/test/validate",
+            new CreateWidgetInput { Name = "" }
+        );
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.True(response.Headers.Contains(AbpHttpConsts.AbpErrorFormat));
+        var json = JObject.Parse(await response.Content.ReadAsStringAsync());
+        Assert.NotNull(json["error"]?["validationErrors"]);
+    }
+
+    [Fact]
+    public async Task Exception_Should_Return_500_In_Modern_Or_Legacy_Format()
+    {
+        using (var modernHost = CreateHost())
+        {
+            var modernResponse = await modernHost.Client.GetAsync("http://localhost/api/test/boom");
+            var modernBody = await modernResponse.Content.ReadAsStringAsync();
+            Assert.Equal(HttpStatusCode.InternalServerError, modernResponse.StatusCode);
+            var modernJson = JObject.Parse(modernBody);
+            Assert.True(modernJson["error"] != null, modernBody);
+        }
+
+        using (var legacyHost = CreateHost(services =>
+            services.Configure<AbpAspNetOptions>(o => o.UseLegacyAjaxResponse = true)))
+        {
+            var legacyResponse = await legacyHost.Client.GetAsync("http://localhost/api/test/boom");
+            Assert.Equal(HttpStatusCode.InternalServerError, legacyResponse.StatusCode);
+            var legacyJson = JObject.Parse(await legacyResponse.Content.ReadAsStringAsync());
+            Assert.False((bool?)legacyJson["success"]);
+            Assert.NotNull(legacyJson["error"]);
+        }
+    }
+
+    [Fact]
+    public async Task UnitOfWork_Should_Be_Active_Inside_ApiController_Action()
+    {
+        using var host = CreateHost();
+        var response = await host.Client.GetAsync("http://localhost/api/test/uow");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var json = JObject.Parse(await response.Content.ReadAsStringAsync());
+        Assert.True((bool?)json["hasActiveUow"]);
+    }
+
+    private static TestHost CreateHost(Action<IServiceCollection>? configureServices = null)
+    {
+        var app = new AppBuilder();
+        var config = new HttpConfiguration();
+        config.MapHttpAttributeRoutes();
+
+        var host = new TestHost();
+
+        app.Use(async (ctx, next) =>
+        {
+            if (host.Principal != null)
+            {
+                ctx.Authentication.User = host.Principal;
+            }
+
+            await next();
+        });
+
+        app.UseAbp<AbpAspNetWebApiTestModule>(options =>
+        {
+            if (configureServices != null)
+            {
+                configureServices(options.Services);
+            }
+        });
+
+        app.UseAbpWebApi(config);
+
+        config.Routes.MapHttpRoute(
+            name: "DefaultApi",
+            routeTemplate: "api/{controller}/{action}/{id}",
+            defaults: new { id = RouteParameter.Optional }
+        );
+
+        var bootstrapper = (AbpOwinBootstrapper)app.Properties[AbpOwinBootstrapper.AppBuilderPropertyKey];
+        var owinFunc = app.Build<Func<IDictionary<string, object>, Task>>();
+        host.Init(owinFunc, config, bootstrapper);
+        return host;
+    }
+
+    private sealed class TestHost : IDisposable
+    {
+        public HttpClient Client { get; private set; } = null!;
+        public IServiceProvider ServiceProvider => _bootstrapper.ServiceProvider;
+        public ClaimsPrincipal? Principal { get; set; }
+        private HttpConfiguration? _config;
+        private AbpOwinBootstrapper _bootstrapper = null!;
+
+        public void Init(Func<IDictionary<string, object>, Task> owinFunc, HttpConfiguration config, AbpOwinBootstrapper bootstrapper)
+        {
+            _config = config;
+            _bootstrapper = bootstrapper;
+            Client = new HttpClient(new OwinTestMessageHandler(owinFunc));
+        }
+
+        public void Dispose()
+        {
+            Client.Dispose();
+            _config?.Dispose();
+            _bootstrapper.Dispose();
+        }
+    }
+
+    private sealed class OwinTestMessageHandler : HttpMessageHandler
+    {
+        private readonly Func<IDictionary<string, object>, Task> _owinApp;
+
+        public OwinTestMessageHandler(Func<IDictionary<string, object>, Task> owinApp)
+        {
+            _owinApp = owinApp;
+        }
+
+        protected override async Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            var owinContext = new Microsoft.Owin.OwinContext();
+            owinContext.Request.CallCancelled = cancellationToken;
+            owinContext.Request.Protocol = "HTTP/1.1";
+            owinContext.Request.Body = System.IO.Stream.Null;
+            owinContext.Request.Method = request.Method.Method;
+            owinContext.Request.Scheme = request.RequestUri.Scheme;
+            owinContext.Request.Host = new Microsoft.Owin.HostString(request.RequestUri.Authority);
+            owinContext.Request.Path = new Microsoft.Owin.PathString(request.RequestUri.AbsolutePath);
+            if (!string.IsNullOrEmpty(request.RequestUri.Query))
+            {
+                owinContext.Request.QueryString = new Microsoft.Owin.QueryString(
+                    request.RequestUri.Query.TrimStart('?'));
+            }
+
+            foreach (var header in request.Headers)
+            {
+                owinContext.Request.Headers.SetValues(header.Key, System.Linq.Enumerable.ToArray(header.Value));
+            }
+
+            if (request.Content != null)
+            {
+                var bytes = await request.Content.ReadAsByteArrayAsync();
+                owinContext.Request.Body = new System.IO.MemoryStream(bytes);
+                foreach (var header in request.Content.Headers)
+                {
+                    owinContext.Request.Headers.SetValues(header.Key, System.Linq.Enumerable.ToArray(header.Value));
+                }
+            }
+
+            var responseStream = new System.IO.MemoryStream();
+            owinContext.Response.Body = responseStream;
+
+            await _owinApp(owinContext.Environment);
+
+            responseStream.Position = 0;
+            var response = new HttpResponseMessage((HttpStatusCode)owinContext.Response.StatusCode)
+            {
+                Content = new StreamContent(responseStream)
+            };
+
+            foreach (var header in owinContext.Response.Headers)
+            {
+                if (!response.Headers.TryAddWithoutValidation(header.Key, header.Value))
+                {
+                    response.Content.Headers.TryAddWithoutValidation(header.Key, header.Value);
+                }
+            }
+
+            return response;
+        }
+    }
+}
+
+public class TestController : AbpApiController
+{
+    public static IUnitOfWork? LastUnitOfWork { get; set; }
+
+    [HttpGet]
+    [AbpApiAuthorize("Widgets.Read")]
+    public IHttpActionResult Protected() => Ok(new { ok = true });
+
+    [HttpPost]
+    public IHttpActionResult Validate([FromBody] CreateWidgetInput input) => Ok(input);
+
+    [HttpPost]
+    [DisableValidation]
+    public IHttpActionResult ValidateDisabled([FromBody] CreateWidgetInput input) => Ok(new { name = input?.Name });
+
+    [HttpGet]
+    public IHttpActionResult Boom() => throw new InvalidOperationException("Boom!");
+
+    [HttpGet]
+    public IHttpActionResult AuthorizationException() => throw new AbpAuthorizationException("denied");
+
+    [HttpGet]
+    public IHttpActionResult Uow() => Ok(new { hasActiveUow = UnitOfWorkManager.Current != null });
+
+    [HttpGet]
+    public IHttpActionResult UowProbe()
+    {
+        LastUnitOfWork = UnitOfWorkManager.Current;
+        return Ok(new { hasActiveUow = LastUnitOfWork != null });
+    }
+}
+
+public class CreateWidgetInput
+{
+    [Required]
+    public string Name { get; set; } = string.Empty;
+}
+
+public class GetWidgetListInput
+{
+    public string? Filter { get; set; }
+}
+
+public class WidgetInput
+{
+    public string Name { get; set; } = string.Empty;
+}
+
+public class WidgetAppService : ApplicationService
+{
+    public Task<string[]> GetListAsync(GetWidgetListInput input)
+    {
+        if (string.Equals(input?.Filter, "empty", StringComparison.OrdinalIgnoreCase))
+        {
+            return Task.FromResult(Array.Empty<string>());
+        }
+
+        return Task.FromResult(new[] { "Alpha", "Beta" });
+    }
+
+    public Task<string> GetAsync(int id) => Task.FromResult($"Widget-{id}");
+
+    public Task<string> CreateAsync(WidgetInput input) => Task.FromResult($"Created:{input.Name}");
+
+    public Task<string> UpdateAsync(int id, WidgetInput input) =>
+        Task.FromResult($"Updated:{id}:{input.Name}");
+
+    public Task DeleteAsync(int id) => Task.CompletedTask;
+}
+
+[RemoteService(IsEnabled = false)]
+public class DisabledWidgetAppService : ApplicationService
+{
+    public Task<string[]> GetListAsync() => Task.FromResult(new[] { "Hidden" });
+}
+
+internal sealed class RecordingAuditingStore : IAuditingStore
+{
+    private readonly List<AuditLogInfo> _logs = new();
+
+    public IReadOnlyList<AuditLogInfo> Logs
+    {
+        get
+        {
+            lock (_logs)
+            {
+                return _logs.ToArray();
+            }
+        }
+    }
+
+    public Task SaveAsync(AuditLogInfo auditInfo)
+    {
+        lock (_logs)
+        {
+            _logs.Add(auditInfo);
+        }
+
+        return Task.CompletedTask;
+    }
+}
+
+internal sealed class TestPermissionChecker : IPermissionChecker
+{
+    public HashSet<string> GrantedPermissions { get; } = new();
+
+    public Task<bool> IsGrantedAsync(string name) => Task.FromResult(GrantedPermissions.Contains(name));
+
+    public Task<bool> IsGrantedAsync(ClaimsPrincipal? claimsPrincipal, string name) =>
+        Task.FromResult(GrantedPermissions.Contains(name));
+
+    public Task<MultiplePermissionGrantResult> IsGrantedAsync(string[] names)
+    {
+        var result = new MultiplePermissionGrantResult();
+        foreach (var name in names)
+        {
+            result.Result[name] = GrantedPermissions.Contains(name)
+                ? PermissionGrantResult.Granted
+                : PermissionGrantResult.Prohibited;
+        }
+        return Task.FromResult(result);
+    }
+
+    public Task<MultiplePermissionGrantResult> IsGrantedAsync(ClaimsPrincipal? claimsPrincipal, string[] names) =>
+        IsGrantedAsync(names);
+}

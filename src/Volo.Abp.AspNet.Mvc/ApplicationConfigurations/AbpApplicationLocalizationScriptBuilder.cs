@@ -1,0 +1,180 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
+using Volo.Abp.Json;
+using Volo.Abp.Localization;
+
+namespace Volo.Abp.AspNet.Mvc.ApplicationConfigurations;
+
+/// <summary>
+/// Builds the client side ABP localization object and its JavaScript script.
+/// </summary>
+public class AbpApplicationLocalizationScriptBuilder
+{
+    private static readonly Dictionary<string, string> AbpUiStrings =
+        new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["AreYouSure"] = "Are you sure?",
+            ["AreYouSureYouWantToCancelEditingWarningMessage"] = "You have unsaved changes. Are you sure you want to close?",
+            ["AreYouSureYouWantToDelete"] = "Are you sure you want to delete this item?",
+            ["Cancel"] = "Cancel",
+            ["Close"] = "Close",
+            ["Ok"] = "Ok",
+            ["Yes"] = "Yes",
+            ["No"] = "No",
+            ["Save"] = "Save",
+            ["Delete"] = "Delete",
+            ["Edit"] = "Edit",
+            ["Create"] = "Create",
+            ["Search"] = "Search",
+            ["Actions"] = "Actions",
+            ["Error"] = "Error",
+            ["Success"] = "Success",
+            ["Warning"] = "Warning",
+            ["Info"] = "Info"
+        };
+
+    protected AbpLocalizationOptions LocalizationOptions { get; }
+    protected ILanguageProvider LanguageProvider { get; }
+    protected IStringLocalizerFactory StringLocalizerFactory { get; }
+    protected IJsonSerializer JsonSerializer { get; }
+
+    public AbpApplicationLocalizationScriptBuilder(
+        IOptions<AbpLocalizationOptions> localizationOptions,
+        ILanguageProvider languageProvider,
+        IStringLocalizerFactory stringLocalizerFactory,
+        IJsonSerializer jsonSerializer)
+    {
+        LocalizationOptions = localizationOptions.Value;
+        LanguageProvider = languageProvider;
+        StringLocalizerFactory = stringLocalizerFactory;
+        JsonSerializer = jsonSerializer;
+    }
+
+    public virtual async Task<AbpApplicationLocalizationDto> BuildAsync(string? cultureName = null)
+    {
+        var culture = ResolveCulture(cultureName);
+        var languageInfos = await LanguageProvider.GetLanguagesAsync();
+
+        var result = new AbpApplicationLocalizationDto
+        {
+            CultureName = culture.Name,
+            CurrentCulture = new AbpCurrentCultureDto
+            {
+                Name = culture.Name,
+                DisplayName = culture.DisplayName,
+                EnglishName = culture.EnglishName,
+                TwoLetterISOLanguageName = culture.TwoLetterISOLanguageName
+            },
+            Languages = languageInfos
+                .Select(language => new AbpLanguageDto
+                {
+                    CultureName = language.CultureName,
+                    UiCultureName = language.UiCultureName,
+                    DisplayName = language.DisplayName
+                })
+                .ToList(),
+            DefaultResourceName = LocalizationOptions.DefaultResourceType != null
+                ? LocalizationResourceNameAttribute.GetName(LocalizationOptions.DefaultResourceType)
+                : null
+        };
+
+        result.Values["AbpUi"] = new Dictionary<string, string>(AbpUiStrings, StringComparer.Ordinal);
+
+        foreach (var resource in LocalizationOptions.Resources.Values)
+        {
+            var resourceName = resource.ResourceName;
+            if (string.IsNullOrWhiteSpace(resourceName))
+            {
+                continue;
+            }
+
+            try
+            {
+                // Ensure contributors are initialized before collecting all strings.
+                StringLocalizerFactory.CreateByResourceNameOrNull(resourceName!);
+
+                var localizedStrings = new Dictionary<string, LocalizedString>();
+                await resource.Contributors.FillAsync(culture.Name, localizedStrings);
+
+                var dictionary = localizedStrings.ToDictionary(
+                    pair => pair.Key,
+                    pair => pair.Value.Value,
+                    StringComparer.Ordinal
+                );
+
+                if (result.Values.TryGetValue(resourceName!, out var existing))
+                {
+                    foreach (var pair in dictionary)
+                    {
+                        existing[pair.Key] = pair.Value;
+                    }
+                }
+                else
+                {
+                    result.Values[resourceName!] = dictionary;
+                }
+            }
+            catch
+            {
+                // A resource that cannot be enumerated should not break the whole script.
+            }
+        }
+
+        return result;
+    }
+
+    public virtual string BuildScript(AbpApplicationLocalizationDto localization)
+    {
+        Check.NotNull(localization, nameof(localization));
+
+        var languagesJson = JsonSerializer.Serialize(localization.Languages, camelCase: true);
+        var currentCultureJson = JsonSerializer.Serialize(localization.CurrentCulture, camelCase: true);
+
+        var script = new System.Text.StringBuilder();
+        script.AppendLine("(function (abp) {");
+        script.AppendLine("    abp.localization = abp.localization || {};");
+        script.AppendLine("    abp.localization.languages = " + languagesJson + ";");
+        script.AppendLine("    abp.localization.currentCulture = " + currentCultureJson + ";");
+        script.AppendLine("    abp.localization.currentLanguage = " + currentCultureJson + ";");
+        var defaultResourceNameJson = localization.DefaultResourceName == null
+            ? "null"
+            : JsonSerializer.Serialize(localization.DefaultResourceName);
+        script.AppendLine(
+            "    abp.localization.defaultResourceName = " + defaultResourceNameJson + ";"
+        );
+        script.AppendLine("    abp.localization.values = abp.localization.values || {};");
+
+        foreach (var resource in localization.Values)
+        {
+            var nameJson = JsonSerializer.Serialize(resource.Key);
+            var valuesJson = JsonSerializer.Serialize(resource.Value, camelCase: false)
+                .Replace("<", "\\u003c");
+            script.AppendLine("    abp.localization.values[" + nameJson + "] = " + valuesJson + ";");
+        }
+
+        script.AppendLine("})(window.abp = window.abp || {});");
+        return script.ToString();
+    }
+
+    protected virtual CultureInfo ResolveCulture(string? cultureName)
+    {
+        if (string.IsNullOrWhiteSpace(cultureName))
+        {
+            return CultureInfo.CurrentUICulture;
+        }
+
+        try
+        {
+            return CultureInfo.GetCultureInfo(cultureName!);
+        }
+        catch (CultureNotFoundException)
+        {
+            return CultureInfo.CurrentUICulture;
+        }
+    }
+}

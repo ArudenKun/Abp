@@ -1,0 +1,45 @@
+<Project Sdk="MSBuild.SDK.SystemWeb/4.0.104">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Abp.AspNet.SampleApp.Web</AssemblyName>
+    <RootNamespace>Abp.AspNet.SampleApp</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(MSBuildRuntimeType)' == 'Core'">
+    <!--
+      MSBuild.SDK.SystemWeb expects Visual Studio's WebApplications targets when hosted in
+      full MSBuild. Provide an empty target file and skip AspNetCompiler when building with
+      the dotnet CLI so the solution builds without Visual Studio-specific targets.
+    -->
+    <WebApplicationsTargetPath>$(MSBuildProjectDirectory)\MSBuild\Microsoft.WebApplication.targets</WebApplicationsTargetPath>
+    <MvcBuildViews>false</MvcBuildViews>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Abp.AspNet.SampleApp.Application.Contracts\Abp.AspNet.SampleApp.Application.Contracts.csproj" />
+    <ProjectReference Include="..\Abp.AspNet.SampleApp.Application\Abp.AspNet.SampleApp.Application.csproj" />
+    <ProjectReference Include="..\Abp.AspNet.SampleApp.EntityFramework6\Abp.AspNet.SampleApp.EntityFramework6.csproj" />
+    <ProjectReference Include="..\Abp.AspNet.SampleApp.HttpApi\Abp.AspNet.SampleApp.HttpApi.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Mvc\Volo.Abp.AspNet.Mvc.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.SignalR\Volo.Abp.AspNet.SignalR.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.WebApi\Volo.Abp.AspNet.WebApi.csproj" />
+    <PackageReference Include="Microsoft.Owin.Host.SystemWeb" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Abstractions" />
+    <Reference Include="System.Web.Routing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Content\**\*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Properties\" />
+  </ItemGroup>
+
+</Project>

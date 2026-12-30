@@ -1,0 +1,56 @@
+@using System.Globalization
+@{
+    Layout = null;
+    var rtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "rtl" : string.Empty;
+}
+<!DOCTYPE html>
+<html lang="@CultureInfo.CurrentCulture.Name" dir="@rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <link rel="icon" href="@Url.Content("~/Content/themes/basic/favicon.svg")" type="image/svg+xml" />
+    <title>@(ViewBag.Title == null ? "SampleApp" : ViewBag.Title)</title>
+    <link rel="stylesheet" href="@Url.Content("~/Content/libs/bootstrap/bootstrap.min.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/libs/font-awesome/css/all.min.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/libs/sweetalert2/sweetalert2.min.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/libs/toastr/toastr.min.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/themes/basic/googlefonts.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/themes/basic/layout.css")" />
+    @RenderSection("styles", false)
+</head>
+<body class="abp-account-layout @rtl">
+    @Html.Partial("_MainNavbar")
+
+    <div class="container">
+        <div class="row">
+            <div class="col mx-auto mb-5" style="max-width: 440px">
+                <div class="brand-container">
+                    <img class="brand-logo" src="@Url.Content("~/Content/themes/basic/logo.svg")" alt="SampleApp" />
+                    <h2 class="brand-text">SampleApp</h2>
+                </div>
+                @Html.Partial("_PageAlerts")
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+
+    <script src="@Url.Content("~/Content/libs/jquery/jquery-3.7.1.min.js")"></script>
+    <script src="@Url.Content("~/Content/libs/bootstrap/bootstrap.bundle.min.js")"></script>
+    <script src="@Url.Content("~/Content/libs/jquery/jquery.validate.min.js")"></script>
+    <script src="@Url.Content("~/Content/libs/jquery/jquery.validate.unobtrusive.min.js")"></script>
+    <script src="@Url.Content("~/Content/libs/toastr/toastr.min.js")"></script>
+    <script src="@Url.Content("~/Content/libs/sweetalert2/sweetalert2.all.min.js")"></script>
+    <script src="@Url.Content("~/Content/libs/abp/abp.js")"></script>
+    <script src="@Url.Content("~/Content/libs/abp/abp.jquery.js")"></script>
+    <script src="@Url.Content("~/Content/libs/abp/abp.ajax.js")"></script>
+    <script src="@Url.Content("~/Content/libs/abp/abp.message.js")"></script>
+    <script src="@Url.Content("~/Content/libs/abp/abp.notify.js")"></script>
+    <script src="@Url.Content("~/Content/libs/abp/abp.modal.js")"></script>
+    <script src="@Url.Content("~/Content/themes/basic/layout.js")"></script>
+    <script src="@Url.Content("~/Abp/ApplicationLocalizationScript?cultureName=" + CultureInfo.CurrentUICulture.Name)"></script>
+    <script src="@Url.Content("~/Abp/ApplicationConfigurationScript")"></script>
+    <script src="@Url.Content("~/Abp/ServiceProxyScript")"></script>
+    @RenderSection("scripts", false)
+</body>
+</html>

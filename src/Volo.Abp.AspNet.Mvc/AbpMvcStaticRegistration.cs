@@ -1,0 +1,192 @@
+using System;
+using System.Linq;
+using System.Web.Mvc;
+using System.Web.Routing;
+using Microsoft.Extensions.DependencyInjection;
+using Volo.Abp.AspNet.Mvc.Auditing;
+using Volo.Abp.AspNet.Mvc.Authorization;
+using Volo.Abp.AspNet.Mvc.Controllers;
+using Volo.Abp.AspNet.Mvc.ExceptionHandling;
+using Volo.Abp.AspNet.Mvc.Uow;
+using Volo.Abp.AspNet.Mvc.Validation;
+
+namespace Volo.Abp.AspNet.Mvc;
+
+/// <summary>
+/// Registers the ABP MVC controller factory and global filters in ASP.NET MVC's static
+/// <see cref="ControllerBuilder"/> / <see cref="GlobalFilters"/> APIs and restores them on shutdown.
+/// </summary>
+internal sealed class AbpMvcStaticRegistration : IDisposable
+{
+    private const int AuthorizeFilterOrder = -1;
+    private const int AuditFilterOrder = -3;
+    private const int ValidationFilterOrder = -2;
+    private const int UnitOfWorkFilterOrder = -1;
+    private const int ExceptionFilterOrder = -1;
+
+    private static readonly object SyncRoot = new object();
+
+    internal const string AbpUiRouteName = "AbpUi";
+    private const string AbpUiRouteUrl = "Abp/{action}";
+
+    private readonly IControllerFactory _controllerFactory;
+    private readonly IControllerFactory _previousControllerFactory;
+    private readonly object[] _filters;
+    private readonly RouteBase? _abpUiRoute;
+    private bool _disposed;
+
+    private AbpMvcStaticRegistration(
+        IControllerFactory controllerFactory,
+        IControllerFactory previousControllerFactory,
+        object[] filters,
+        RouteBase? abpUiRoute)
+    {
+        _controllerFactory = controllerFactory;
+        _previousControllerFactory = previousControllerFactory;
+        _filters = filters;
+        _abpUiRoute = abpUiRoute;
+    }
+
+    public static AbpMvcStaticRegistration Register(IServiceProvider serviceProvider)
+    {
+        Check.NotNull(serviceProvider, nameof(serviceProvider));
+
+        lock (SyncRoot)
+        {
+            var controllerFactory = serviceProvider.GetRequiredService<AbpMvcControllerFactory>();
+            var authorizeFilter = serviceProvider.GetRequiredService<AbpMvcAuthorizeFilter>();
+            var auditFilter = serviceProvider.GetRequiredService<AbpMvcAuditFilter>();
+            var validationFilter = serviceProvider.GetRequiredService<AbpMvcValidationFilter>();
+            var uowFilter = serviceProvider.GetRequiredService<AbpMvcUowFilter>();
+            var exceptionFilter = serviceProvider.GetRequiredService<AbpMvcExceptionFilter>();
+
+            var previousControllerFactory = ControllerBuilder.Current.GetControllerFactory();
+            ControllerBuilder.Current.SetControllerFactory(controllerFactory);
+
+            AddFilter(authorizeFilter, AuthorizeFilterOrder);
+            AddFilter(auditFilter, AuditFilterOrder);
+            AddFilter(validationFilter, ValidationFilterOrder);
+            AddFilter(uowFilter, UnitOfWorkFilterOrder);
+            AddFilter(exceptionFilter, ExceptionFilterOrder);
+
+            var abpUiRoute = AddAbpUiRoute();
+
+            return new AbpMvcStaticRegistration(
+                controllerFactory,
+                previousControllerFactory,
+                new object[]
+                {
+                    authorizeFilter,
+                    auditFilter,
+                    validationFilter,
+                    uowFilter,
+                    exceptionFilter
+                },
+                abpUiRoute
+            );
+        }
+    }
+
+    private static void AddFilter(object filter, int order)
+    {
+        if (!GlobalFilters.Filters.Contains(filter))
+        {
+            GlobalFilters.Filters.Add(filter, order);
+        }
+    }
+
+    private static RouteBase? AddAbpUiRoute()
+    {
+        if (RouteTable.Routes.OfType<Route>().Any(route =>
+            string.Equals(route.Url, AbpUiRouteUrl, StringComparison.OrdinalIgnoreCase)))
+        {
+            return null;
+        }
+
+        var route = new Route(
+            AbpUiRouteUrl,
+            new RouteValueDictionary(new
+            {
+                controller = "AbpUi",
+                action = "ApplicationConfigurationScript"
+            }),
+            new RouteValueDictionary(new
+            {
+                action = "ApplicationConfigurationScript|ApplicationLocalizationScript|ServiceProxyScript"
+            }),
+            new RouteValueDictionary(),
+            new MvcRouteHandler()
+        );
+
+        RouteTable.Routes.Insert(0, route);
+        return route;
+    }
+
+    public void Dispose()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+
+        lock (SyncRoot)
+        {
+            if (ReferenceEquals(ControllerBuilder.Current.GetControllerFactory(), _controllerFactory))
+            {
+                ControllerBuilder.Current.SetControllerFactory(_previousControllerFactory);
+            }
+
+            foreach (var filter in _filters)
+            {
+                if (GlobalFilters.Filters.Contains(filter))
+                {
+                    GlobalFilters.Filters.Remove(filter);
+                }
+            }
+
+            if (_abpUiRoute != null && RouteTable.Routes.Contains(_abpUiRoute))
+            {
+                RouteTable.Routes.Remove(_abpUiRoute);
+            }
+        }
+    }
+
+    internal static void ResetForTests()
+    {
+        lock (SyncRoot)
+        {
+            ControllerBuilder.Current.SetControllerFactory(new DefaultControllerFactory());
+
+            var abpFilters = GlobalFilters.Filters
+                .Where(filter =>
+                    filter.Instance is AbpMvcAuthorizeFilter ||
+                    filter.Instance is AbpMvcAuditFilter ||
+                    filter.Instance is AbpMvcValidationFilter ||
+                    filter.Instance is AbpMvcUowFilter ||
+                    filter.Instance is AbpMvcExceptionFilter)
+                .Select(filter => filter.Instance)
+                .ToArray();
+
+            foreach (var filter in abpFilters)
+            {
+                GlobalFilters.Filters.Remove(filter);
+            }
+
+            var abpRoutes = RouteTable.Routes
+                .OfType<Route>()
+                .Where(route => string.Equals(
+                    route.Url,
+                    AbpUiRouteUrl,
+                    StringComparison.OrdinalIgnoreCase
+                ))
+                .ToArray();
+
+            foreach (var route in abpRoutes)
+            {
+                RouteTable.Routes.Remove(route);
+            }
+        }
+    }
+}

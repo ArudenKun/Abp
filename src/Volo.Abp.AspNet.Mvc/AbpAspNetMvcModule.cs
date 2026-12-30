@@ -1,0 +1,66 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Volo.Abp.AspNet.Mvc.ApplicationConfigurations;
+using Volo.Abp.AspNet.Mvc.Auditing;
+using Volo.Abp.AspNet.Mvc.Authorization;
+using Volo.Abp.AspNet.Mvc.Controllers;
+using Volo.Abp.AspNet.Mvc.DependencyInjection;
+using Volo.Abp.AspNet.Mvc.ExceptionHandling;
+using Volo.Abp.AspNet.Mvc.Uow;
+using Volo.Abp.AspNet.Mvc.Validation;
+using Volo.Abp.AspNet.Owin;
+using Volo.Abp.Features;
+using Volo.Abp.Modularity;
+using Volo.Abp.Settings;
+
+namespace Volo.Abp.AspNet.Mvc;
+
+/// <summary>
+/// ASP.NET MVC 5 integration module for ABP on ASP.NET (.NET Framework 4.8).
+/// Registers controllers in DI, a DI backed controller factory, and global authorization, auditing,
+/// validation, unit of work and exception handling filters.
+/// </summary>
+[DependsOn(
+    typeof(AbpAspNetOwinModule),
+    typeof(AbpSettingsModule),
+    typeof(AbpFeaturesModule)
+)]
+public class AbpAspNetMvcModule : AbpModule
+{
+    private AbpMvcStaticRegistration? _staticRegistration;
+
+    public override void PreConfigureServices(ServiceConfigurationContext context)
+    {
+        context.Services.AddConventionalRegistrar(new AbpMvcConventionalRegistrar());
+    }
+
+    public override void ConfigureServices(ServiceConfigurationContext context)
+    {
+        var services = context.Services;
+
+        services.TryAddSingleton<AbpMvcServiceProviderAccessor>();
+        services.TryAddSingleton<AbpMvcControllerFactory>();
+
+        services.TryAddSingleton<AbpMvcAuthorizeFilter>();
+        services.TryAddSingleton<AbpMvcAuditFilter>();
+        services.TryAddSingleton<AbpMvcValidationFilter>();
+        services.TryAddSingleton<AbpMvcUowFilter>();
+        services.TryAddSingleton<AbpMvcExceptionFilter>();
+
+        services.TryAddTransient<AbpMvcErrorResultFactory>();
+        services.TryAddTransient<IAbpMvcModelStateValidator, AbpMvcModelStateValidator>();
+        services.TryAddTransient<AbpApplicationConfigurationScriptBuilder>();
+        services.TryAddTransient<AbpApplicationLocalizationScriptBuilder>();
+    }
+
+    public override void OnPostApplicationInitialization(ApplicationInitializationContext context)
+    {
+        _staticRegistration = AbpMvcStaticRegistration.Register(context.ServiceProvider);
+    }
+
+    public override void OnApplicationShutdown(ApplicationShutdownContext context)
+    {
+        _staticRegistration?.Dispose();
+        _staticRegistration = null;
+    }
+}
