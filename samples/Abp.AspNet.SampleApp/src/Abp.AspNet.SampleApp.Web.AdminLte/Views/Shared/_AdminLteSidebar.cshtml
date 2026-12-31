@@ -61,7 +61,7 @@
                 </li>
                 @if (canViewBooks || canViewAuthors)
                 {
-                    <li class="nav-item @(storeOpen ? "menu-open" : "")">
+                    <li class="nav-item @(storeOpen ? "menu-open" : "")" data-menu-key="sample-app">
                         <a class="nav-link @(storeOpen ? "active" : "")" href="#">
                             <i class="nav-icon @SampleAppUi.Icon("book")"></i>
                             <p>@SampleAppLocalizer.L("Menu:SampleApp") <i class="nav-arrow @SampleAppUi.Icon("chevronRight")"></i></p>
@@ -102,7 +102,7 @@
                 }
                 @if (showAdministration)
                 {
-                    <li class="nav-item @(adminOpen ? "menu-open" : "")">
+                    <li class="nav-item @(adminOpen ? "menu-open" : "")" data-menu-key="administration">
                         <a class="nav-link @(adminOpen ? "active" : "")" href="#">
                             <i class="nav-icon @SampleAppUi.Icon("users")"></i>
                             <p>@SampleAppLocalizer.L("Administration") <i class="nav-arrow @SampleAppUi.Icon("chevronRight")"></i></p>

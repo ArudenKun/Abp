@@ -55,7 +55,7 @@
                 </li>
                 @if (canViewBooks || canViewAuthors)
                 {
-                    <li class="nav-item @(storeOpen ? "menu-open" : "")">
+                    <li class="nav-item @(storeOpen ? "menu-open" : "")" data-menu-key="book-store">
                         <a class="nav-link @(storeOpen ? "active" : "")" href="#">
                             <i class="nav-icon @TemplatePrefixTheme.Icon("book")"></i>
                             <p>@TemplatePrefixLocalizer.L("Menu:TemplatePrefix") <i class="nav-arrow @TemplatePrefixTheme.Icon("chevronRight")"></i></p>
@@ -84,7 +84,7 @@
                 }
                 @if (showAdministration)
                 {
-                    <li class="nav-item @(adminOpen ? "menu-open" : "")">
+                    <li class="nav-item @(adminOpen ? "menu-open" : "")" data-menu-key="administration">
                         <a class="nav-link @(adminOpen ? "active" : "")" href="#">
                             <i class="nav-icon @TemplatePrefixTheme.Icon("users")"></i>
                             <p>@TemplatePrefixLocalizer.L("Administration") <i class="nav-arrow @TemplatePrefixTheme.Icon("chevronRight")"></i></p>
