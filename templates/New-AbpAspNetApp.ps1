@@ -127,20 +127,37 @@ if (Test-Path $OutputPath) {
     Remove-Item $OutputPath -Recurse -Force
 }
 
-Write-Host "Installing local template '$templateRoot'..."
-& dotnet new install $templateRoot --force | Out-Null
-if ($LASTEXITCODE -ne 0) {
-    throw "Failed to install the local dotnet new template."
-}
+# Stage a clean template source without local build/dependency caches. The template
+# engine walks the whole source tree even when paths are excluded, so installing
+# directly from the working tree scans node_modules/bin/obj and can be very slow.
+$templateInstallRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("AbpTemplate_" + [Guid]::NewGuid().ToString("N"))
+try {
+    $templateWatch = [System.Diagnostics.Stopwatch]::StartNew()
+    Copy-ProjectDirectory -Source $templateRoot -Destination $templateInstallRoot
 
-if (-not (Test-Path $outputParent)) {
-    New-Item -ItemType Directory -Force -Path $outputParent | Out-Null
-}
+    Write-Host "Installing local template '$templateRoot'..."
+    & dotnet new install $templateInstallRoot --force | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to install the local dotnet new template."
+    }
+    $templateWatch.Stop()
 
-Write-Host "Generating '$Name' in '$OutputPath'..."
-& dotnet new abp-aspnet -n $Name --safeName $safeName --uiTheme $UiTheme --iconPack $IconPack -o $OutputPath
-if ($LASTEXITCODE -ne 0) {
-    throw "dotnet new abp-aspnet failed."
+    if (-not (Test-Path $outputParent)) {
+        New-Item -ItemType Directory -Force -Path $outputParent | Out-Null
+    }
+
+    $generateWatch = [System.Diagnostics.Stopwatch]::StartNew()
+    Write-Host "Generating '$Name' in '$OutputPath'..."
+    & dotnet new abp-aspnet -n $Name --safeName $safeName --uiTheme $UiTheme --iconPack $IconPack -o $OutputPath
+    if ($LASTEXITCODE -ne 0) {
+        throw "dotnet new abp-aspnet failed."
+    }
+    $generateWatch.Stop()
+    Write-Host ("Template install: {0:N1}s, generation: {1:N1}s" -f $templateWatch.Elapsed.TotalSeconds, $generateWatch.Elapsed.TotalSeconds)
+} finally {
+    if (Test-Path -LiteralPath $templateInstallRoot) {
+        Remove-Item -LiteralPath $templateInstallRoot -Recurse -Force -ErrorAction SilentlyContinue
+    }
 }
 
 # Template custom symbols replace content, but rename any remaining files/folders that still use the prefix token.

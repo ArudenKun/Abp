@@ -64,15 +64,6 @@ public class SampleAppWebModule : AbpModule
             });
             options.IgnoredPaths.Add("/hangfire");
         });
-        Configure<AbpAspNetSecurityOptions>(options =>
-        {
-            if (!AbpAspNetHostEnvironment.IsDevelopment())
-            {
-                options.EnableHttpsRedirection = true;
-                options.EnableHsts = true;
-            }
-        });
-
         context.Services.AddAbpHangfire((serviceProvider, config) =>
         {
             var connectionStringResolver =

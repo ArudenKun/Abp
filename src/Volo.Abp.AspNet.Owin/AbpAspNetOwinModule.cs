@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Volo.Abp.AspNet.MultiTenancy;
@@ -24,6 +25,55 @@ public class AbpAspNetOwinModule : AbpModule
         context.Services.TryAddTransient<AbpOwinSecurityMiddleware>();
         context.Services.TryAddTransient<AbpOwinRateLimitingMiddleware>();
 
+        context.Services
+            .AddOptions<AbpAspNetSecurityOptions>()
+            .Configure<IConfiguration>((options, configuration) =>
+            {
+                if (bool.TryParse(
+                        configuration["Security:EnableSecurityHeaders"],
+                        out var enableSecurityHeaders
+                    ))
+                {
+                    options.EnableSecurityHeaders = enableSecurityHeaders;
+                }
+
+                if (bool.TryParse(
+                        configuration["Security:EnableHttpsRedirection"],
+                        out var enableHttpsRedirection
+                    ))
+                {
+                    options.EnableHttpsRedirection = enableHttpsRedirection;
+                }
+
+                if (bool.TryParse(
+                        configuration["Security:EnableHsts"],
+                        out var enableHsts
+                    ))
+                {
+                    options.EnableHsts = enableHsts;
+                }
+
+                if (int.TryParse(
+                        configuration["Security:HstsMaxAgeSeconds"],
+                        out var hstsMaxAgeSeconds
+                    ))
+                {
+                    options.HstsMaxAgeSeconds = hstsMaxAgeSeconds;
+                }
+
+                if (int.TryParse(configuration["Security:HttpsPort"], out var httpsPort))
+                {
+                    options.HttpsPort = httpsPort;
+                }
+
+                if (bool.TryParse(
+                        configuration["Security:TrustForwardedProtoHeader"],
+                        out var trustForwardedProtoHeader
+                    ))
+                {
+                    options.TrustForwardedProtoHeader = trustForwardedProtoHeader;
+                }
+            });
         context.Services.Replace(
             ServiceDescriptor.Singleton<ITenantResolveResultAccessor, OwinTenantResolveResultAccessor>()
         );

@@ -11,6 +11,19 @@
   },
   "sourceName": "TemplateApp",
   "preferNameDirectory": true,
+  "sources": [
+    {
+      "source": "./",
+      "target": "./",
+      "exclude": [
+        "**/[Bb]in/**",
+        "**/[Oo]bj/**",
+        "**/.vs/**",
+        "**/node_modules/**",
+        "**/.template.config/**"
+      ]
+    }
+  ],
   "symbols": {
     "safeName": {
       "type": "parameter",

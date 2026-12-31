@@ -40,15 +40,6 @@ public class TemplatePrefixWebModule : AbpModule
             });
             options.IgnoredPaths.Add("/hangfire");
         });
-        Configure<AbpAspNetSecurityOptions>(options =>
-        {
-            if (!AbpAspNetHostEnvironment.IsDevelopment())
-            {
-                options.EnableHttpsRedirection = true;
-                options.EnableHsts = true;
-            }
-        });
-
         Configure<AbpAspNetOwinOptions>(options =>
         {
             options.EnableRequestLocalization = false;
