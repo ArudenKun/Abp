@@ -41,6 +41,8 @@ var abp = window.abp = window.abp || {};
         var _modalObject = null;
         var _publicApi = null;
         var _args = {};
+        var _isModalShown = false;
+        var _hideRequested = false;
         var _onOpenCallbacks = new CallbackList();
         var _onCloseCallbacks = new CallbackList();
         var _onResultCallbacks = new CallbackList();
@@ -54,6 +56,8 @@ var abp = window.abp = window.abp || {};
             _$form = null;
             _bootstrapModal = null;
             _modalObject = null;
+            _isModalShown = false;
+            _hideRequested = false;
         }
 
         function createContainer() {
@@ -73,6 +77,14 @@ var abp = window.abp = window.abp || {};
                 return;
             }
 
+            // Bootstrap ignores hide() while the show transition is still running
+            // (for example when a fast AJAX form finishes before the modal is fully shown).
+            if (!_isModalShown) {
+                _hideRequested = true;
+                return;
+            }
+
+            _hideRequested = false;
             _bootstrapModal.hide();
         }
 
@@ -119,11 +131,15 @@ var abp = window.abp = window.abp || {};
             _$modal.data('abp-modal-instance', _bootstrapModal);
 
             _$modal.on('hidden.bs.modal', function () {
+                _isModalShown = false;
+                _hideRequested = false;
                 removeContainer();
                 _onCloseCallbacks.triggerAll(_publicApi, []);
             });
 
             _$modal.on('shown.bs.modal', function () {
+                _isModalShown = true;
+
                 var modalBackdrop = $('.modal-backdrop').last();
                 if (modalBackdrop.length) {
                     var zIndex = parseInt(_$modal.css('z-index'), 10);
@@ -153,6 +169,11 @@ var abp = window.abp = window.abp || {};
                             // Some input types (for example date/number) do not support selection ranges.
                         }
                     }
+                }
+
+                if (_hideRequested) {
+                    _hideRequested = false;
+                    _bootstrapModal.hide();
                 }
             });
 
@@ -282,45 +303,6 @@ var abp = window.abp = window.abp || {};
             manager.open(args);
             return manager;
         }
-    };
-
-    abp.dom = abp.dom || {};
-    abp.dom.initializers = abp.dom.initializers || {};
-
-    abp.dom.initializers.initializeForms = function ($forms, validate) {
-        if (!$forms || !$forms.length) {
-            return;
-        }
-
-        $forms.each(function () {
-            var $form = $(this);
-
-            if (validate === true && $.validator && $.validator.unobtrusive) {
-                $.validator.unobtrusive.parse($form);
-            }
-
-            var confirmText = $form.attr('data-confirm');
-            if (confirmText) {
-                $form.on('submit', function (e) {
-                    if (!$form.data('abp-confirmed')) {
-                        e.preventDefault();
-                        abp.message.confirm(confirmText).done(function (accepted) {
-                            if (accepted) {
-                                $form.data('abp-confirmed', true);
-                                $form.trigger('submit');
-                                $form.data('abp-confirmed', false);
-                            }
-                        });
-                    }
-                });
-            }
-
-            var ajaxFormAttr = $form.attr('data-ajax-form');
-            var ajaxFormLegacyAttr = $form.attr('data-ajaxForm');
-            if (ajaxFormAttr === 'true' || ajaxFormLegacyAttr === 'true') {
-                $form.abpAjaxForm();
-            }
-        });
     };
 
 })(jQuery);

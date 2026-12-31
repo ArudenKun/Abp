@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Volo.Abp.AspNet.BackgroundWorkers.Hangfire</AssemblyName>
+    <RootNamespace>Volo.Abp.AspNet.BackgroundWorkers.Hangfire</RootNamespace>
+    <PackageId>Volo.Abp.AspNet.BackgroundWorkers.Hangfire</PackageId>
+    <Description>Hangfire background worker manager integration for ABP Framework on ASP.NET (.NET Framework 4.8).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Volo.Abp.AspNet.HangFire\Volo.Abp.AspNet.HangFire.csproj" />
+    <PackageReference Include="Volo.Abp.Core" />
+    <PackageReference Include="Volo.Abp.BackgroundWorkers" />
+    <PackageReference Include="Hangfire.Core" />
+  </ItemGroup>
+
+</Project>

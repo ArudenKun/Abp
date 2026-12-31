@@ -1,0 +1,61 @@
+@model TemplateApp.Controllers.PermissionsPageModel
+@{
+    ViewBag.Title = "Permissions";
+}
+@section content_toolbar {
+    <button id="SavePermissionsButton" type="button" class="btn btn-primary">
+        <i class="fa fa-save"></i> Save
+    </button>
+}
+<div class="card">
+    <div class="card-header">
+        <h5 class="m-0">Permissions</h5>
+    </div>
+    <div class="card-body">
+        <ul class="nav nav-tabs mb-3" id="PermissionProviderTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="RolesTab" data-bs-toggle="tab" data-bs-target="#RolesPane" data-provider-name="R" type="button" role="tab">
+                    Roles
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="UsersTab" data-bs-toggle="tab" data-bs-target="#UsersPane" data-provider-name="U" type="button" role="tab">
+                    Users
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="RolesPane" role="tabpanel">
+                <div class="mb-3" style="max-width: 440px;">
+                    <label for="RoleProviderSelect" class="form-label">Role</label>
+                    <select id="RoleProviderSelect" class="form-select">
+                        @foreach (var role in Model.Roles)
+                        {
+                            <option value="@role.Key">@role.DisplayName</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="UsersPane" role="tabpanel">
+                <div class="mb-3" style="max-width: 440px;">
+                    <label for="UserProviderSelect" class="form-label">User</label>
+                    <select id="UserProviderSelect" class="form-select">
+                        @foreach (var user in Model.Users)
+                        {
+                            <option value="@user.Key">@user.DisplayName</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div id="PermissionPanel" class="position-relative" style="min-height: 120px;">
+            <div id="PermissionGroups"></div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="@Url.AssetUrl("~/Views/Permissions/Index.cshtml.js")"></script>
+}

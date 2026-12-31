@@ -195,6 +195,14 @@ var abp = window.abp = window.abp || {};
                         abp.log.error('Error in event handler for ' + eventName, error);
                     }
                 }
+            },
+
+            once: function (eventName, handler) {
+                var wrapper = function () {
+                    abp.event.off(eventName, wrapper);
+                    return handler.apply(this, arguments);
+                };
+                abp.event.on(eventName, wrapper);
             }
         };
     })();
@@ -248,6 +256,15 @@ var abp = window.abp = window.abp || {};
             abp.localization.currentCulture.name.indexOf(name) === 0;
     };
 
+    abp.localization.isLocalized = function (key, sourceName) {
+        sourceName = sourceName || abp.localization.defaultResourceName;
+        if (!sourceName || !abp.localization.values[sourceName]) {
+            return false;
+        }
+
+        return Object.prototype.hasOwnProperty.call(abp.localization.values[sourceName], key);
+    };
+
     abp.localization.abpWeb = abp.localization.getSource('AbpWeb');
     abp.localization.abpUi = abp.localization.getSource('AbpUi');
 
@@ -278,8 +295,55 @@ var abp = window.abp = window.abp || {};
     }, abp.multiTenancy || {});
 
     abp.clock = $.extend({
-        kind: 'Unspecified'
+        kind: 'Unspecified',
+        toLocaleStringOptions: {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: 'numeric',
+            second: 'numeric'
+        }
     }, abp.clock || {});
+
+    abp.clock.normalize = function (value) {
+        if (!value) {
+            return value;
+        }
+
+        if (value instanceof Date) {
+            return value;
+        }
+
+        var date = new Date(value);
+        return isNaN(date.getTime()) ? value : date;
+    };
+
+    abp.clock.normalizeToString = function (value) {
+        var date = abp.clock.normalize(value);
+        if (!(date instanceof Date)) {
+            return value;
+        }
+
+        return date.toISOString();
+    };
+
+    abp.clock.normalizeToLocaleString = function (value, options) {
+        var date = abp.clock.normalize(value);
+        if (!(date instanceof Date)) {
+            return value;
+        }
+
+        options = options || abp.clock.toLocaleStringOptions;
+        var culture = abp.localization.currentCulture &&
+            (abp.localization.currentCulture.name || abp.localization.currentCulture.cultureName);
+
+        try {
+            return date.toLocaleString(culture || undefined, options);
+        } catch (e) {
+            return date.toLocaleString();
+        }
+    };
 
     abp.timing = $.extend({
         timeZone: {
@@ -310,6 +374,40 @@ var abp = window.abp = window.abp || {};
     };
 
     abp.auth.isGranted = abp.auth.hasPermission;
+
+    abp.auth.isAnyGranted = function () {
+        for (var i = 0; i < arguments.length; i++) {
+            var names = arguments[i];
+            if (Object.prototype.toString.call(names) === '[object Array]') {
+                for (var j = 0; j < names.length; j++) {
+                    if (abp.auth.isGranted(names[j])) {
+                        return true;
+                    }
+                }
+            } else if (abp.auth.isGranted(names)) {
+                return true;
+            }
+        }
+
+        return false;
+    };
+
+    abp.auth.areAllGranted = function () {
+        for (var i = 0; i < arguments.length; i++) {
+            var names = arguments[i];
+            if (Object.prototype.toString.call(names) === '[object Array]') {
+                for (var j = 0; j < names.length; j++) {
+                    if (!abp.auth.isGranted(names[j])) {
+                        return false;
+                    }
+                }
+            } else if (!abp.auth.isGranted(names)) {
+                return false;
+            }
+        }
+
+        return true;
+    };
 
     /* SETTINGS **************************************************/
 
@@ -402,6 +500,10 @@ var abp = window.abp = window.abp || {};
         if (configuration.application) {
             abp.application = $.extend({}, abp.application, configuration.application);
         }
+
+        if (abp.event) {
+            abp.event.trigger('abp.configurationInitialized');
+        }
     };
 
     if (abp.configuration) {
@@ -412,7 +514,18 @@ var abp = window.abp = window.abp || {};
 
     abp.ResourceLoader = abp.ResourceLoader || (function () {
         var loadedScripts = {};
-        var loadingCallbacks = {};
+        var loadingScriptCallbacks = {};
+        var loadedStyles = {};
+        var loadingStyleCallbacks = {};
+
+        function complete(map, callbacksMap, url) {
+            map[url] = true;
+            var callbacks = callbacksMap[url] || [];
+            delete callbacksMap[url];
+            for (var i = 0; i < callbacks.length; i++) {
+                callbacks[i]();
+            }
+        }
 
         return {
             loadScript: function (url, callback) {
@@ -423,36 +536,60 @@ var abp = window.abp = window.abp || {};
                     return;
                 }
 
-                if (loadingCallbacks[url]) {
+                if (loadingScriptCallbacks[url]) {
                     if (callback) {
-                        loadingCallbacks[url].push(callback);
+                        loadingScriptCallbacks[url].push(callback);
                     }
                     return;
                 }
 
-                loadingCallbacks[url] = callback ? [callback] : [];
+                loadingScriptCallbacks[url] = callback ? [callback] : [];
 
                 var script = document.createElement('script');
                 script.type = 'text/javascript';
                 script.async = true;
                 script.src = url;
-
-                function complete() {
-                    loadedScripts[url] = true;
-                    var callbacks = loadingCallbacks[url] || [];
-                    delete loadingCallbacks[url];
-                    for (var i = 0; i < callbacks.length; i++) {
-                        callbacks[i]();
-                    }
-                }
-
-                script.onload = complete;
+                script.onload = function () {
+                    complete(loadedScripts, loadingScriptCallbacks, url);
+                };
                 script.onerror = function () {
-                    delete loadingCallbacks[url];
+                    delete loadingScriptCallbacks[url];
                     abp.log.error('Could not load script: ' + url);
                 };
 
                 (document.getElementsByTagName('head')[0] || document.documentElement).appendChild(script);
+            },
+
+            loadStyle: function (url, callback) {
+                if (loadedStyles[url]) {
+                    if (callback) {
+                        callback();
+                    }
+                    return;
+                }
+
+                if (loadingStyleCallbacks[url]) {
+                    if (callback) {
+                        loadingStyleCallbacks[url].push(callback);
+                    }
+                    return;
+                }
+
+                loadingStyleCallbacks[url] = callback ? [callback] : [];
+
+                var link = document.createElement('link');
+                link.rel = 'stylesheet';
+                link.type = 'text/css';
+                link.href = url;
+                link.onload = function () {
+                    complete(loadedStyles, loadingStyleCallbacks, url);
+                };
+                link.onerror = function () {
+                    delete loadingStyleCallbacks[url];
+                    abp.log.error('Could not load style: ' + url);
+                };
+
+                (document.getElementsByTagName('head')[0] || document.documentElement).appendChild(link);
             }
         };
     })();

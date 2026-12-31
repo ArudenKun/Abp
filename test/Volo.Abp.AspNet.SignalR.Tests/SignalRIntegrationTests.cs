@@ -34,6 +34,7 @@ public class SignalRIntegrationTests
         });
 
         Assert.NotNull(hub);
+        Assert.IsAssignableFrom<TestChatHub>(hub);
     }
 
     [Fact]
@@ -92,6 +93,7 @@ public class SignalRIntegrationTests
 
         var result = await invoked(invokerContext.Object);
         Assert.Equal($"hello:{userId}:uow=True", result);
+        Assert.False(env.ContainsKey(AbpAspNetConsts.RequestServicesKey));
     }
 
     [Fact]
@@ -139,6 +141,10 @@ public class SignalRIntegrationTests
         });
 
         Assert.Equal("ok", await invoked(invokerContext.Object));
+        Assert.Same(
+            requestScope.ServiceProvider,
+            env[AbpAspNetConsts.RequestServicesKey]
+        );
     }
 
     [Fact]
@@ -181,6 +187,76 @@ public class SignalRIntegrationTests
         Assert.NotNull(captured);
         Assert.False(captured!.IsCompleted);
         Assert.True(captured.IsDisposed);
+        Assert.False(env.ContainsKey(AbpAspNetConsts.RequestServicesKey));
+    }
+
+    [Fact]
+    public async Task HubPipelineModule_Should_Replace_Disposed_Request_Services_And_Remove_Key_After_Invocation()
+    {
+        using var app = AbpApplicationFactory.Create<AbpAspNetSignalRTestModule>();
+        app.Initialize();
+
+        var pipelineModule = app.ServiceProvider.GetRequiredService<AbpSignalRHubPipelineModule>();
+        var disposedScope = app.ServiceProvider.CreateScope();
+        var disposedServices = disposedScope.ServiceProvider;
+        disposedScope.Dispose();
+
+        var env = new Dictionary<string, object>
+        {
+            ["owin.RequestMethod"] = "POST",
+            ["owin.RequestScheme"] = "http",
+            ["owin.RequestPath"] = "/signalr",
+            ["owin.RequestHeaders"] = new Dictionary<string, string[]>(),
+            ["owin.ResponseHeaders"] = new Dictionary<string, string[]>(),
+            [AbpAspNetConsts.RequestServicesKey] = disposedServices
+        };
+
+        var request = new Mock<IRequest>();
+        request.SetupGet(r => r.Environment).Returns(env);
+        var hub = new TestChatHub(
+            app.ServiceProvider.GetRequiredService<ICurrentPrincipalAccessor>(),
+            app.ServiceProvider.GetRequiredService<IUnitOfWorkManager>()
+        )
+        {
+            Context = new HubCallerContext(request.Object, "conn-disposed")
+        };
+
+        var invokerContext = new Mock<IHubIncomingInvokerContext>();
+        invokerContext.SetupGet(c => c.Hub).Returns(hub);
+
+        var invoked = pipelineModule.BuildIncoming(ctx => Task.FromResult<object>("ok"));
+
+        Assert.Equal("ok", await invoked(invokerContext.Object));
+        Assert.False(env.ContainsKey(AbpAspNetConsts.RequestServicesKey));
+    }
+
+    [Fact]
+    public void HubActivator_Should_Fallback_To_Root_When_Owin_Request_Services_Are_Disposed()
+    {
+        using var app = AbpApplicationFactory.Create<AbpAspNetSignalRTestModule>();
+        app.Initialize();
+
+        var activator = app.ServiceProvider.GetRequiredService<AbpSignalRHubActivator>();
+        var disposedScope = app.ServiceProvider.CreateScope();
+        var disposedServices = disposedScope.ServiceProvider;
+        disposedScope.Dispose();
+
+        var env = new Dictionary<string, object>
+        {
+            [AbpAspNetConsts.RequestServicesKey] = disposedServices
+        };
+
+        using var ambientScope = app.ServiceProvider
+            .GetRequiredService<IOwinContextAccessor>()
+            .Change(new Microsoft.Owin.OwinContext(env));
+
+        using var hub = activator.Create(new HubDescriptor
+        {
+            HubType = typeof(TestChatHub),
+            Name = "TestChat"
+        });
+
+        Assert.IsAssignableFrom<TestChatHub>(hub);
     }
 
     [Fact]

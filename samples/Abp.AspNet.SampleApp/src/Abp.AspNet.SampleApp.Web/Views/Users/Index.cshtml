@@ -1,0 +1,28 @@
+@using Abp.AspNet.SampleApp
+@{
+    ViewBag.Title = "Users";
+}
+@section content_toolbar {
+    @if (Html.IsGranted("AbpIdentity.Users.Create"))
+    {
+        <a id="CreateUserButton" class="btn btn-primary" href="#">
+            <i class="fa fa-plus"></i> New user
+        </a>
+    }
+}
+<div id="UsersPage" class="card"
+     data-create-modal-url="@Url.Action("CreateModal", "Users")"
+     data-edit-modal-url="@Url.Action("EditModal", "Users")"
+     data-create-script-url="@Url.AssetUrl("~/Views/Users/CreateModal.cshtml.js")"
+     data-edit-script-url="@Url.AssetUrl("~/Views/Users/EditModal.cshtml.js")">
+    <div class="card-header">
+        <h5 class="m-0">Users</h5>
+    </div>
+    <div class="card-body">
+        <table id="UsersTable" class="table table-striped table-bordered w-100"></table>
+    </div>
+</div>
+
+@section scripts {
+    <script src="@Url.AssetUrl("~/Views/Users/Index.cshtml.js")"></script>
+}

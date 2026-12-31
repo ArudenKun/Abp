@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Volo.Abp.AspNet.Identity.EntityFramework</AssemblyName>
+    <RootNamespace>Volo.Abp.Identity.EntityFramework</RootNamespace>
+    <PackageId>Volo.Abp.AspNet.Identity.EntityFramework</PackageId>
+    <Description>Entity Framework 6 integration for ASP.NET Identity on ABP Framework (.NET Framework 4.8).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Volo.Abp.AspNet.Identity\Volo.Abp.AspNet.Identity.csproj" />
+    <ProjectReference Include="..\Volo.Abp.AspNet.PermissionManagement\Volo.Abp.AspNet.PermissionManagement.csproj" />
+    <ProjectReference Include="..\Volo.Abp.EntityFramework\Volo.Abp.EntityFramework.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+  </ItemGroup>
+
+</Project>

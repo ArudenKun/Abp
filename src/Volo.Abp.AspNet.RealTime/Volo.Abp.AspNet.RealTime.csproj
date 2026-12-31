@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Volo.Abp.AspNet.RealTime</AssemblyName>
+    <RootNamespace>Volo.Abp.AspNet.RealTime</RootNamespace>
+    <PackageId>Volo.Abp.AspNet.RealTime</PackageId>
+    <Description>Real-time online client tracking and SignalR notification integration for ABP Framework on ASP.NET (.NET Framework 4.8).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Volo.Abp.AspNet.SignalR\Volo.Abp.AspNet.SignalR.csproj" />
+    <PackageReference Include="Volo.Abp.Core" />
+    <PackageReference Include="Volo.Abp.ObjectMapping" />
+    <PackageReference Include="Volo.Abp.Timing" />
+    <PackageReference Include="Microsoft.AspNet.SignalR.Core" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Microsoft.CSharp" />
+  </ItemGroup>
+
+</Project>

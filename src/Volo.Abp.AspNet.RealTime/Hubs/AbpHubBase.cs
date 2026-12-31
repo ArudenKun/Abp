@@ -1,0 +1,91 @@
+using System;
+using Microsoft.AspNet.SignalR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using Volo.Abp.DependencyInjection;
+using Volo.Abp.Localization;
+using Volo.Abp.MultiTenancy;
+using Volo.Abp.ObjectMapping;
+using Volo.Abp.Timing;
+using Volo.Abp.Users;
+
+namespace Volo.Abp.AspNet.RealTime.Hubs;
+
+public abstract class AbpHubBase : Hub
+{
+    private IStringLocalizer? _localizer;
+    private Type? _localizationResource = typeof(DefaultResource);
+
+    public IAbpLazyServiceProvider LazyServiceProvider { get; set; } = null!;
+
+    public IServiceProvider ServiceProvider { get; set; } = null!;
+
+    protected ILoggerFactory? LoggerFactory =>
+        LazyServiceProvider?.LazyGetService<ILoggerFactory>();
+
+    protected ILogger Logger =>
+        LazyServiceProvider?.LazyGetService<ILogger>(provider =>
+            LoggerFactory?.CreateLogger(GetType().FullName) ?? NullLogger.Instance
+        ) ?? NullLogger.Instance;
+
+    protected ICurrentUser CurrentUser =>
+        LazyServiceProvider.LazyGetRequiredService<ICurrentUser>();
+
+    protected ICurrentTenant CurrentTenant =>
+        LazyServiceProvider.LazyGetRequiredService<ICurrentTenant>();
+
+    protected IAuthorizationService AuthorizationService =>
+        LazyServiceProvider.LazyGetRequiredService<IAuthorizationService>();
+
+    protected IClock Clock => LazyServiceProvider.LazyGetRequiredService<IClock>();
+
+    protected IObjectMapper ObjectMapper =>
+        LazyServiceProvider.LazyGetRequiredService<IObjectMapper>();
+
+    protected IStringLocalizerFactory StringLocalizerFactory =>
+        LazyServiceProvider.LazyGetRequiredService<IStringLocalizerFactory>();
+
+    protected IStringLocalizer L
+    {
+        get
+        {
+            if (_localizer == null)
+            {
+                _localizer = CreateLocalizer();
+            }
+
+            return _localizer;
+        }
+    }
+
+    protected Type? LocalizationResource
+    {
+        get => _localizationResource;
+        set
+        {
+            _localizationResource = value;
+            _localizer = null;
+        }
+    }
+
+    protected virtual IStringLocalizer CreateLocalizer()
+    {
+        if (LocalizationResource != null)
+        {
+            return StringLocalizerFactory.Create(LocalizationResource);
+        }
+
+        var localizer = StringLocalizerFactory.CreateDefaultOrNull();
+        if (localizer == null)
+        {
+            throw new AbpException(
+                "Set LocalizationResource or define the default localization resource type "
+                    + "(by configuring the AbpLocalizationOptions.DefaultResourceType) to be able to use the L object!"
+            );
+        }
+
+        return localizer;
+    }
+}

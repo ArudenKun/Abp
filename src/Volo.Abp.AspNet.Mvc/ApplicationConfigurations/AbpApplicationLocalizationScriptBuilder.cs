@@ -30,12 +30,32 @@ public class AbpApplicationLocalizationScriptBuilder
             ["Delete"] = "Delete",
             ["Edit"] = "Edit",
             ["Create"] = "Create",
+            ["NewBook"] = "New book",
+            ["Name"] = "Name",
+            ["Type"] = "Type",
+            ["PublishDate"] = "Publish Date",
+            ["Price"] = "Price",
+            ["Author"] = "Author",
             ["Search"] = "Search",
             ["Actions"] = "Actions",
             ["Error"] = "Error",
             ["Success"] = "Success",
             ["Warning"] = "Warning",
-            ["Info"] = "Info"
+            ["Info"] = "Info",
+            ["PagerInfo"] = "Showing _START_ to _END_ of _TOTAL_ entries",
+            ["PagerInfoFiltered"] = "(filtered from _MAX_ total entries)",
+            ["PagerInfoEmpty"] = "Showing 0 to 0 of 0 entries",
+            ["PagerSearch"] = "Search:",
+            ["ProcessingWithThreeDot"] = "Processing...",
+            ["LoadingWithThreeDot"] = "Loading...",
+            ["PagerShowMenuEntries"] = "Show _MENU_ entries",
+            ["NoDataAvailableInDatatable"] = "No data available in table",
+            ["PagerFirst"] = "First",
+            ["PagerLast"] = "Last",
+            ["PagerPrevious"] = "Previous",
+            ["PagerNext"] = "Next",
+            ["DatatableActionDropdownDefaultText"] = "Actions",
+            ["EntityActionsDisabledTooltip"] = "No actions available"
         };
 
     protected AbpLocalizationOptions LocalizationOptions { get; }

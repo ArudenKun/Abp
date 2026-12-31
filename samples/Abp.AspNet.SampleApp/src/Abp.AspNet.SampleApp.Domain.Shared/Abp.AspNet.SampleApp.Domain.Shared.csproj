@@ -5,10 +5,18 @@
     <AssemblyName>Abp.AspNet.SampleApp.Domain.Shared</AssemblyName>
     <RootNamespace>Abp.AspNet.SampleApp</RootNamespace>
     <IsPackable>false</IsPackable>
+    <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Volo.Abp.Core" />
+    <PackageReference Include="Volo.Abp.VirtualFileSystem" />
+    <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="VirtualFiles\**\*.*" />
+    <Content Remove="VirtualFiles\**\*.*" />
   </ItemGroup>
 
 </Project>

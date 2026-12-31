@@ -1,5 +1,7 @@
 using Volo.Abp.AspNet.WebApi;
+using Volo.Abp.Identity;
 using Volo.Abp.Modularity;
+using Volo.Abp.PermissionManagement;
 
 namespace Abp.AspNet.SampleApp;
 
@@ -15,6 +17,8 @@ public class SampleAppHttpApiModule : AbpModule
         Configure<AbpAspNetWebApiOptions>(options =>
         {
             options.ConventionalControllers.Create(typeof(SampleAppApplicationModule).Assembly);
+            options.ConventionalControllers.Create(typeof(IdentityUserAppService).Assembly);
+            options.ConventionalControllers.Create(typeof(PermissionAppService).Assembly);
         });
     }
 }

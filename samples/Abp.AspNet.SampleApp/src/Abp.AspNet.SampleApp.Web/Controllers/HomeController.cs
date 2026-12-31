@@ -16,12 +16,21 @@ public class HomeController : AbpController
 
     public async Task<ActionResult> Index()
     {
-        var books = await _bookAppService.GetListAsync(new GetBookListDto
+        if (User?.Identity?.IsAuthenticated == true &&
+            await IsGrantedAsync(SampleAppPermissions.Books.Default))
         {
-            MaxResultCount = 1
-        });
+            var books = await _bookAppService.GetListAsync(new GetBookListDto
+            {
+                MaxResultCount = 1
+            });
 
-        ViewBag.BookCount = books.TotalCount;
+            ViewBag.BookCount = books.TotalCount;
+        }
+        else
+        {
+            ViewBag.BookCount = "-";
+        }
+
         return View();
     }
 }

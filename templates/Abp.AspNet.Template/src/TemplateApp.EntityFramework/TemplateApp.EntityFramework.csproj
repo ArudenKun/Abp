@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>TemplateApp.EntityFramework</AssemblyName>
+    <RootNamespace>TemplateApp</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TemplateApp.Domain\TemplateApp.Domain.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.EntityFramework\Volo.Abp.EntityFramework.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Identity.EntityFramework\Volo.Abp.AspNet.Identity.EntityFramework.csproj" />
+    <!-- Sample runtime uses SQL Server. Effort is only used by the automated test projects. -->
+    <!-- <PackageReference Include="Effort.EF6" /> -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Migrations\202612301146588_InitialCreate.resx">
+      <LogicalName>TemplateApp.Migrations.InitialCreate.resources</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>

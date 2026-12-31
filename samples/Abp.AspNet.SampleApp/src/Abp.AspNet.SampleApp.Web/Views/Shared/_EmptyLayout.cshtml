@@ -1,11 +1,9 @@
-@using System.Globalization
 @{
     Layout = null;
     var pageTitle = ViewBag.Title == null ? "SampleApp" : ViewBag.Title + " | SampleApp";
-    var rtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "rtl" : string.Empty;
 }
 <!DOCTYPE html>
-<html lang="@CultureInfo.CurrentCulture.Name" dir="@rtl">
+<html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
@@ -18,12 +16,12 @@
     <link rel="stylesheet" href="@Url.Content("~/Content/themes/basic/layout.css")" />
     @RenderSection("styles", false)
 </head>
-<body class="abp-empty-layout @rtl">
+<body class="abp-empty-layout">
     <div class="container">
         @Html.Partial("_PageAlerts")
         @RenderBody()
     </div>
-    <script src="@Url.Content("~/Content/libs/jquery/jquery-3.7.1.min.js")"></script>
+    <script src="@Url.Content("~/Content/libs/jquery/jquery.min.js")"></script>
     <script src="@Url.Content("~/Content/libs/bootstrap/bootstrap.bundle.min.js")"></script>
     <script src="@Url.Content("~/Content/themes/basic/layout.js")"></script>
     @RenderSection("scripts", false)

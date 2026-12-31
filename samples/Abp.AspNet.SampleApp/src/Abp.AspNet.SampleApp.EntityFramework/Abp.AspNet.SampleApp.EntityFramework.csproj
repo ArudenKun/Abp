@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Abp.AspNet.SampleApp.EntityFramework</AssemblyName>
+    <RootNamespace>Abp.AspNet.SampleApp</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Abp.AspNet.SampleApp.Domain\Abp.AspNet.SampleApp.Domain.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.EntityFramework\Volo.Abp.EntityFramework.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Identity.EntityFramework\Volo.Abp.AspNet.Identity.EntityFramework.csproj" />
+    <!-- Sample runtime uses SQL Server. Effort is only used by the automated test projects. -->
+    <!-- <PackageReference Include="Effort.EF6" /> -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Migrations\202612301146588_InitialCreate.resx">
+      <LogicalName>Abp.AspNet.SampleApp.Migrations.InitialCreate.resources</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>

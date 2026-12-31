@@ -1,9 +1,9 @@
 using System.Threading.Tasks;
-using Microsoft.AspNet.SignalR;
+using Volo.Abp.AspNet.RealTime.Hubs;
 
 namespace Abp.AspNet.SampleApp;
 
-public class NotificationHub : Hub
+public class NotificationHub : AbpHubBase
 {
     public Task SendMessage(string message)
     {

@@ -5,7 +5,20 @@
     <Project Path="src/Volo.Abp.AspNet.Mvc/Volo.Abp.AspNet.Mvc.csproj" />
     <Project Path="src/Volo.Abp.AspNet.WebApi/Volo.Abp.AspNet.WebApi.csproj" />
     <Project Path="src/Volo.Abp.AspNet.SignalR/Volo.Abp.AspNet.SignalR.csproj" />
-    <Project Path="src/Volo.Abp.EntityFramework6/Volo.Abp.EntityFramework6.csproj" />
+    <Project Path="src/Volo.Abp.EntityFramework/Volo.Abp.EntityFramework.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.Identity/Volo.Abp.AspNet.Identity.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.Identity.Application/Volo.Abp.AspNet.Identity.Application.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.Identity.Owin/Volo.Abp.AspNet.Identity.Owin.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.Identity.EntityFramework/Volo.Abp.AspNet.Identity.EntityFramework.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.PermissionManagement/Volo.Abp.AspNet.PermissionManagement.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.PermissionManagement.Application/Volo.Abp.AspNet.PermissionManagement.Application.csproj" />
+    <Project Path="src/Volo.Abp.Log4Net/Volo.Abp.Log4Net.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.HangFire/Volo.Abp.AspNet.HangFire.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.BackgroundJobs.HangFire/Volo.Abp.AspNet.BackgroundJobs.HangFire.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.BackgroundWorkers.Hangfire/Volo.Abp.AspNet.BackgroundWorkers.Hangfire.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.FluentValidation/Volo.Abp.AspNet.FluentValidation.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.Validly/Volo.Abp.AspNet.Validly.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.RealTime/Volo.Abp.AspNet.RealTime.csproj" />
   </Folder>
   <Folder Name="/test/">
     <Project Path="test/Volo.Abp.AspNet.Tests/Volo.Abp.AspNet.Tests.csproj" />
@@ -13,15 +26,23 @@
     <Project Path="test/Volo.Abp.AspNet.Mvc.Tests/Volo.Abp.AspNet.Mvc.Tests.csproj" />
     <Project Path="test/Volo.Abp.AspNet.WebApi.Tests/Volo.Abp.AspNet.WebApi.Tests.csproj" />
     <Project Path="test/Volo.Abp.AspNet.SignalR.Tests/Volo.Abp.AspNet.SignalR.Tests.csproj" />
-    <Project Path="test/Volo.Abp.EntityFramework6.Tests/Volo.Abp.EntityFramework6.Tests.csproj" />
+    <Project Path="test/Volo.Abp.EntityFramework.Tests/Volo.Abp.EntityFramework.Tests.csproj" />
+    <Project Path="test/Volo.Abp.AspNet.Identity.Tests/Volo.Abp.AspNet.Identity.Tests.csproj" />
+    <Project Path="test/Volo.Abp.Log4Net.Tests/Volo.Abp.Log4Net.Tests.csproj" />
+    <Project Path="test/Volo.Abp.AspNet.HangFire.Tests/Volo.Abp.AspNet.HangFire.Tests.csproj" />
+    <Project Path="test/Volo.Abp.AspNet.FluentValidation.Tests/Volo.Abp.AspNet.FluentValidation.Tests.csproj" />
+    <Project Path="test/Volo.Abp.AspNet.Validly.Tests/Volo.Abp.AspNet.Validly.Tests.csproj" />
+    <Project Path="test/Volo.Abp.AspNet.BlobStoring.Tests/Volo.Abp.AspNet.BlobStoring.Tests.csproj" />
+    <Project Path="test/Volo.Abp.AspNet.RealTime.Tests/Volo.Abp.AspNet.RealTime.Tests.csproj" />
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/Abp.AspNet.SampleApp/src/Abp.AspNet.SampleApp.Domain.Shared/Abp.AspNet.SampleApp.Domain.Shared.csproj" />
     <Project Path="samples/Abp.AspNet.SampleApp/src/Abp.AspNet.SampleApp.Domain/Abp.AspNet.SampleApp.Domain.csproj" />
     <Project Path="samples/Abp.AspNet.SampleApp/src/Abp.AspNet.SampleApp.Application.Contracts/Abp.AspNet.SampleApp.Application.Contracts.csproj" />
     <Project Path="samples/Abp.AspNet.SampleApp/src/Abp.AspNet.SampleApp.Application/Abp.AspNet.SampleApp.Application.csproj" />
-    <Project Path="samples/Abp.AspNet.SampleApp/src/Abp.AspNet.SampleApp.EntityFramework6/Abp.AspNet.SampleApp.EntityFramework6.csproj" />
+    <Project Path="samples/Abp.AspNet.SampleApp/src/Abp.AspNet.SampleApp.EntityFramework/Abp.AspNet.SampleApp.EntityFramework.csproj" />
     <Project Path="samples/Abp.AspNet.SampleApp/src/Abp.AspNet.SampleApp.HttpApi/Abp.AspNet.SampleApp.HttpApi.csproj" />
+    <Project Path="samples/Abp.AspNet.SampleApp/src/Abp.AspNet.SampleApp.DbMigrator/Abp.AspNet.SampleApp.DbMigrator.csproj" />
     <Project Path="samples/Abp.AspNet.SampleApp/src/Abp.AspNet.SampleApp.Web/Abp.AspNet.SampleApp.Web.csproj" />
   </Folder>
 </Solution>

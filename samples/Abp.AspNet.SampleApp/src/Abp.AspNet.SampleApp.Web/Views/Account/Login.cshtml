@@ -10,15 +10,20 @@
         {
             @Html.AntiForgeryToken()
             @Html.Hidden("returnUrl", ViewBag.ReturnUrl as string)
+            @Html.ValidationSummary(true, null, new { @class = "text-danger" })
             <div class="mb-3">
                 @Html.LabelFor(m => m.UserName, new { @class = "form-label" })
-                @Html.TextBoxFor(m => m.UserName, new { @class = "form-control", autofocus = "autofocus" })
+                @Html.TextBoxFor(m => m.UserName, new { @class = "form-control", autofocus = "autofocus", autocomplete = "username" })
                 @Html.ValidationMessageFor(m => m.UserName, null, new { @class = "text-danger" })
             </div>
             <div class="mb-3">
                 @Html.LabelFor(m => m.Password, new { @class = "form-label" })
-                @Html.PasswordFor(m => m.Password, new { @class = "form-control" })
+                @Html.PasswordFor(m => m.Password, new { @class = "form-control", autocomplete = "current-password" })
                 @Html.ValidationMessageFor(m => m.Password, null, new { @class = "text-danger" })
+            </div>
+            <div class="form-check mb-3">
+                @Html.CheckBoxFor(m => m.RememberMe, new { @class = "form-check-input" })
+                @Html.LabelFor(m => m.RememberMe, new { @class = "form-check-label" })
             </div>
             <button type="submit" class="btn btn-primary w-100">Login</button>
         }

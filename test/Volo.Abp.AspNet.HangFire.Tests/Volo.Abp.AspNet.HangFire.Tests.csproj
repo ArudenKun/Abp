@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <AssemblyName>Volo.Abp.AspNet.HangFire.Tests</AssemblyName>
+    <RootNamespace>Volo.Abp.AspNet.HangFire.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Volo.Abp.AspNet.HangFire\Volo.Abp.AspNet.HangFire.csproj" />
+    <ProjectReference Include="..\..\src\Volo.Abp.AspNet.BackgroundJobs.HangFire\Volo.Abp.AspNet.BackgroundJobs.HangFire.csproj" />
+    <ProjectReference Include="..\..\src\Volo.Abp.AspNet.BackgroundWorkers.Hangfire\Volo.Abp.AspNet.BackgroundWorkers.Hangfire.csproj" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+</Project>

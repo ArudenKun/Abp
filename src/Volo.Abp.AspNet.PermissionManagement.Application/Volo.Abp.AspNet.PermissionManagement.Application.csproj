@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Volo.Abp.AspNet.PermissionManagement.Application</AssemblyName>
+    <RootNamespace>Volo.Abp.PermissionManagement</RootNamespace>
+    <PackageId>Volo.Abp.AspNet.PermissionManagement.Application</PackageId>
+    <Description>Permission management application service for ABP Framework on ASP.NET (.NET Framework 4.8).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Volo.Abp.AspNet.PermissionManagement\Volo.Abp.AspNet.PermissionManagement.csproj" />
+    <PackageReference Include="Volo.Abp.PermissionManagement.Application.Contracts" />
+    <PackageReference Include="Volo.Abp.Ddd.Application" />
+  </ItemGroup>
+
+</Project>

@@ -11,6 +11,8 @@
     <ProjectReference Include="..\Abp.AspNet.SampleApp.Application\Abp.AspNet.SampleApp.Application.csproj" />
     <ProjectReference Include="..\Abp.AspNet.SampleApp.Application.Contracts\Abp.AspNet.SampleApp.Application.Contracts.csproj" />
     <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.WebApi\Volo.Abp.AspNet.WebApi.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Identity.Application\Volo.Abp.AspNet.Identity.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.PermissionManagement.Application\Volo.Abp.AspNet.PermissionManagement.Application.csproj" />
   </ItemGroup>
 
 </Project>

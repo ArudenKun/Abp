@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>TemplateApp.HttpApi</AssemblyName>
+    <RootNamespace>TemplateApp</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TemplateApp.Application\TemplateApp.Application.csproj" />
+    <ProjectReference Include="..\TemplateApp.Application.Contracts\TemplateApp.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.WebApi\Volo.Abp.AspNet.WebApi.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Identity.Application\Volo.Abp.AspNet.Identity.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.PermissionManagement.Application\Volo.Abp.AspNet.PermissionManagement.Application.csproj" />
+  </ItemGroup>
+
+</Project>

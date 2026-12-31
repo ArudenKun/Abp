@@ -28,8 +28,12 @@ var abp = window.abp = window.abp || {};
         options.error = undefined;
 
         var $dfd = $.Deferred();
+        var promise = $dfd.promise();
 
-        $.ajax(options)
+        var jqXHR = $.ajax(options);
+        promise.jqXHR = jqXHR;
+
+        jqXHR
             .done(function (data, textStatus, jqXHR) {
                 if (data && data.__abp) {
                     abp.ajax.handleResponse(data, userOptions, $dfd, jqXHR);
@@ -61,7 +65,7 @@ var abp = window.abp = window.abp || {};
                 abp.ajax.handleNonAbpErrorResponse(jqXHR, userOptions, $dfd);
             });
 
-        return $dfd.promise();
+        return promise;
     };
 
     $.extend(abp.ajax, {

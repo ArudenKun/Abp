@@ -1,0 +1,9 @@
+{
+  "application": "SampleApp",
+  "feature": "VirtualFileSystem",
+  "files": [
+    "/VirtualFiles/readme.txt",
+    "/VirtualFiles/docs/getting-started.md",
+    "/VirtualFiles/data/sample.json"
+  ]
+}

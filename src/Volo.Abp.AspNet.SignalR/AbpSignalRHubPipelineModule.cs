@@ -48,8 +48,27 @@ public class AbpSignalRHubPipelineModule : HubPipelineModule
 
             // Reuse the OWIN request scope when the request pipeline already created one.
             // This keeps hub dependencies and invocation services in the same DI scope.
-            var services = owinContext?.Get<IServiceProvider>(AbpAspNetConsts.RequestServicesKey);
+            // A disposed scope can be left in the environment after a previous invocation or
+            // long-lived transport callback; probe it and create a fresh scope if needed.
+            var previousServices = owinContext?.Get<IServiceProvider>(
+                AbpAspNetConsts.RequestServicesKey
+            );
+            var services = previousServices;
+            if (services != null)
+            {
+                try
+                {
+                    services.GetService<ICurrentPrincipalAccessor>();
+                }
+                catch (ObjectDisposedException)
+                {
+                    services = null;
+                    previousServices = null;
+                }
+            }
+
             IServiceScope? serviceScope = null;
+            var requestServicesChanged = false;
             if (services == null)
             {
                 serviceScope = _rootServiceProvider.CreateScope();
@@ -57,60 +76,78 @@ public class AbpSignalRHubPipelineModule : HubPipelineModule
                 if (owinContext != null)
                 {
                     owinContext.Set(AbpAspNetConsts.RequestServicesKey, services);
+                    requestServicesChanged = true;
                 }
-            }
-
-            using var serviceScopeDisposable = serviceScope;
-
-            var principal = context.Hub?.Context?.User as ClaimsPrincipal;
-            var principalAccessor = services.GetService<ICurrentPrincipalAccessor>();
-            using var principalScope = principal != null && principalAccessor != null
-                ? principalAccessor.Change(principal)
-                : null;
-
-            var tenantResolver = services.GetService<ITenantResolver>();
-            var currentTenant = services.GetService<ICurrentTenant>();
-            IDisposable? tenantScope = null;
-            if (tenantResolver != null && currentTenant != null)
-            {
-                var resolveResult = await tenantResolver.ResolveTenantIdOrNameAsync();
-                Guid? tenantId = Guid.TryParse(resolveResult.TenantIdOrName, out var parsed)
-                    ? parsed
-                    : null;
-                tenantScope = currentTenant.Change(tenantId, resolveResult.TenantIdOrName);
             }
 
             try
             {
-                var signalROptions = services.GetRequiredService<IOptions<AbpAspNetSignalROptions>>().Value;
-                if (!signalROptions.EnableUnitOfWork)
+                using var serviceScopeDisposable = serviceScope;
+
+                var principal = context.Hub?.Context?.User as ClaimsPrincipal;
+                var principalAccessor = services.GetService<ICurrentPrincipalAccessor>();
+                using var principalScope = principal != null && principalAccessor != null
+                    ? principalAccessor.Change(principal)
+                    : null;
+
+                var tenantResolver = services.GetService<ITenantResolver>();
+                var currentTenant = services.GetService<ICurrentTenant>();
+                IDisposable? tenantScope = null;
+                if (tenantResolver != null && currentTenant != null)
                 {
-                    return await inner(context);
+                    var resolveResult = await tenantResolver.ResolveTenantIdOrNameAsync();
+                    Guid? tenantId = Guid.TryParse(resolveResult.TenantIdOrName, out var parsed)
+                        ? parsed
+                        : null;
+                    tenantScope = currentTenant.Change(tenantId, resolveResult.TenantIdOrName);
                 }
 
-                var uowManager = services.GetRequiredService<IUnitOfWorkManager>();
-                var defaultUowOptions = services.GetRequiredService<IOptions<AbpUnitOfWorkDefaultOptions>>().Value;
-                var uowOptions = new AbpUnitOfWorkOptions
-                {
-                    IsTransactional = defaultUowOptions.CalculateIsTransactional(autoValue: true)
-                };
-
-                using var uow = uowManager.Begin(uowOptions);
                 try
                 {
-                    var result = await inner(context);
-                    await uow.CompleteAsync(CancellationToken.None);
-                    return result;
+                    var signalROptions = services.GetRequiredService<IOptions<AbpAspNetSignalROptions>>().Value;
+                    if (!signalROptions.EnableUnitOfWork)
+                    {
+                        return await inner(context);
+                    }
+
+                    var uowManager = services.GetRequiredService<IUnitOfWorkManager>();
+                    var defaultUowOptions = services.GetRequiredService<IOptions<AbpUnitOfWorkDefaultOptions>>().Value;
+                    var uowOptions = new AbpUnitOfWorkOptions
+                    {
+                        IsTransactional = defaultUowOptions.CalculateIsTransactional(autoValue: true)
+                    };
+
+                    using var uow = uowManager.Begin(uowOptions);
+                    try
+                    {
+                        var result = await inner(context);
+                        await uow.CompleteAsync(CancellationToken.None);
+                        return result;
+                    }
+                    catch
+                    {
+                        await uow.RollbackAsync(CancellationToken.None);
+                        throw;
+                    }
                 }
-                catch
+                finally
                 {
-                    await uow.RollbackAsync(CancellationToken.None);
-                    throw;
+                    tenantScope?.Dispose();
                 }
             }
             finally
             {
-                tenantScope?.Dispose();
+                if (requestServicesChanged && owinContext != null)
+                {
+                    if (previousServices == null)
+                    {
+                        owinContext.Environment.Remove(AbpAspNetConsts.RequestServicesKey);
+                    }
+                    else
+                    {
+                        owinContext.Set(AbpAspNetConsts.RequestServicesKey, previousServices);
+                    }
+                }
             }
         };
     }

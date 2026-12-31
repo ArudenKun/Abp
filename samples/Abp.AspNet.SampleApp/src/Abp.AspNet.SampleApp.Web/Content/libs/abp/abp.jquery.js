@@ -7,8 +7,8 @@ var abp = window.abp = window.abp || {};
         return;
     }
 
-    var localize = function (key) {
-        return abp.localization.getResource('AbpUi')(key);
+    $.fn.findWithSelf = function (selector) {
+        return this.filter(selector).add(this.find(selector));
     };
 
     $.fn.buttonBusy = function (isBusy) {
@@ -164,7 +164,7 @@ var abp = window.abp = window.abp || {};
             if (!formSaved && thereAreUnsavedChanges) {
                 e.preventDefault();
                 abp.message.confirm(
-                    localize('AreYouSureYouWantToCancelEditingWarningMessage'),
+                    'You have unsaved changes. Are you sure you want to close?',
                     function (result) {
                         if (result) {
                             formSaved = true;

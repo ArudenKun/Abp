@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>TemplateApp.Application.Contracts</AssemblyName>
+    <RootNamespace>TemplateApp</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TemplateApp.Domain.Shared\TemplateApp.Domain.Shared.csproj" />
+    <PackageReference Include="Volo.Abp.Ddd.Application.Contracts" />
+    <PackageReference Include="Volo.Abp.Authorization" />
+    <PackageReference Include="System.ComponentModel.Annotations" />
+    <PackageReference Include="Validly" />
+    <PackageReference Include="Validly.Extensions.Validators" />
+    <PackageReference Include="Validly.SourceGenerator" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

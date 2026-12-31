@@ -51,6 +51,11 @@ public class MvcJavaScriptApiTests
         Assert.Contains(localization.Languages, language => language.CultureName == "fr");
         Assert.Contains("AbpUi", localization.Values.Keys);
         Assert.True(localization.Values["AbpUi"].ContainsKey("AreYouSure"));
+        Assert.True(localization.Values["AbpUi"].ContainsKey("PagerInfo"));
+        Assert.True(localization.Values["AbpUi"].ContainsKey("ProcessingWithThreeDot"));
+        Assert.True(localization.Values["AbpUi"].ContainsKey("NoDataAvailableInDatatable"));
+        Assert.True(localization.Values["AbpUi"].ContainsKey("DatatableActionDropdownDefaultText"));
+        Assert.True(localization.Values["AbpUi"].ContainsKey("EntityActionsDisabledTooltip"));
 
         Assert.Contains("abp.localization.languages", script);
         Assert.Contains("abp.localization.values[\"AbpUi\"]", script);

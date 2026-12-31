@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Volo.Abp.AspNet.Validly</AssemblyName>
+    <RootNamespace>Volo.Abp.AspNet.Validly</RootNamespace>
+    <PackageId>Volo.Abp.AspNet.Validly</PackageId>
+    <Description>Validly validation integration for ABP Framework on ASP.NET (.NET Framework 4.8).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.Validation" />
+    <PackageReference Include="Validly" />
+    <PackageReference Include="System.ComponentModel.Annotations" />
+  </ItemGroup>
+
+</Project>

@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel.DataAnnotations;
+using Validly;
 using Volo.Abp.Application.Dtos;
 
 namespace Abp.AspNet.SampleApp.Books;
@@ -17,7 +18,8 @@ public class BookDto : EntityDto<Guid>
     public string AuthorName { get; set; } = string.Empty;
 }
 
-public class CreateUpdateBookDto
+[Validatable]
+public partial class CreateUpdateBookDto
 {
     [Required]
     [StringLength(128)]
@@ -36,6 +38,7 @@ public class CreateUpdateBookDto
 
     [Required]
     [StringLength(64)]
+    [Validly.Extensions.Validators.Strings.MinLength(3)]
     public string AuthorName { get; set; } = string.Empty;
 }
 

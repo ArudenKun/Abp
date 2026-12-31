@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Volo.Abp.Log4Net</AssemblyName>
+    <RootNamespace>Volo.Abp.Log4Net</RootNamespace>
+    <PackageId>Volo.Abp.Log4Net</PackageId>
+    <Description>log4net logging integration for ABP Framework on .NET Framework 4.8.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.Core" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+    <PackageReference Include="log4net" />
+  </ItemGroup>
+
+</Project>

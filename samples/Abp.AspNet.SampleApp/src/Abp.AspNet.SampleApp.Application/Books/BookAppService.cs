@@ -2,18 +2,23 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Application.Services;
+using Volo.Abp.Domain.Entities.Caching;
 
 namespace Abp.AspNet.SampleApp.Books;
 
+[Authorize(SampleAppPermissions.Books.Default)]
 public class BookAppService : ApplicationService, IBookAppService
 {
     private readonly IBookRepository _bookRepository;
+    private readonly IEntityCache<BookDto, Guid> _bookCache;
 
-    public BookAppService(IBookRepository bookRepository)
+    public BookAppService(IBookRepository bookRepository, IEntityCache<BookDto, Guid> bookCache)
     {
         _bookRepository = bookRepository;
+        _bookCache = bookCache;
     }
 
     public virtual async Task<PagedResultDto<BookDto>> GetListAsync(GetBookListDto input)
@@ -31,16 +36,7 @@ public class BookAppService : ApplicationService, IBookAppService
                 .ToList();
         }
 
-        var sorted = input.Sorting?.Trim().ToLowerInvariant() switch
-        {
-            "name" => books.OrderBy(book => book.Name).ToList(),
-            "name desc" => books.OrderByDescending(book => book.Name).ToList(),
-            "price" => books.OrderBy(book => book.Price).ToList(),
-            "price desc" => books.OrderByDescending(book => book.Price).ToList(),
-            "authorname" => books.OrderBy(book => book.AuthorName).ToList(),
-            "authorname desc" => books.OrderByDescending(book => book.AuthorName).ToList(),
-            _ => books.OrderByDescending(book => book.CreationTime).ToList()
-        };
+        var sorted = SortBooks(books, input.Sorting);
 
         var totalCount = sorted.Count;
         var items = sorted
@@ -54,10 +50,10 @@ public class BookAppService : ApplicationService, IBookAppService
 
     public virtual async Task<BookDto> GetAsync(Guid id)
     {
-        var book = await _bookRepository.GetAsync(id);
-        return MapToDto(book);
+        return await _bookCache.GetAsync(id);
     }
 
+    [Authorize(SampleAppPermissions.Books.Create)]
     public virtual async Task<BookDto> CreateAsync(CreateUpdateBookDto input)
     {
         var book = new Book(
@@ -74,6 +70,7 @@ public class BookAppService : ApplicationService, IBookAppService
         return MapToDto(book);
     }
 
+    [Authorize(SampleAppPermissions.Books.Update)]
     public virtual async Task<BookDto> UpdateAsync(Guid id, CreateUpdateBookDto input)
     {
         var book = await _bookRepository.GetAsync(id);
@@ -87,21 +84,55 @@ public class BookAppService : ApplicationService, IBookAppService
         return MapToDto(book);
     }
 
+    [Authorize(SampleAppPermissions.Books.Delete)]
     public virtual async Task DeleteAsync(Guid id)
     {
         await _bookRepository.DeleteAsync(id, autoSave: true);
     }
 
+    protected virtual List<Book> SortBooks(List<Book> books, string? sorting)
+    {
+        if (string.IsNullOrWhiteSpace(sorting))
+        {
+            return books.OrderByDescending(book => book.CreationTime).ToList();
+        }
+
+        var firstSort = sorting!
+            .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(part => part.Trim())
+            .FirstOrDefault();
+
+        if (string.IsNullOrWhiteSpace(firstSort))
+        {
+            return books.OrderByDescending(book => book.CreationTime).ToList();
+        }
+
+        var tokens = firstSort!.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        var field = tokens[0].ToLowerInvariant();
+        var descending = tokens.Length > 1 &&
+                         string.Equals(tokens[1], "desc", StringComparison.OrdinalIgnoreCase);
+
+        switch (field)
+        {
+            case "name":
+                return (descending ? books.OrderByDescending(book => book.Name) : books.OrderBy(book => book.Name)).ToList();
+            case "type":
+                return (descending ? books.OrderByDescending(book => book.Type) : books.OrderBy(book => book.Type)).ToList();
+            case "publishdate":
+                return (descending ? books.OrderByDescending(book => book.PublishDate) : books.OrderBy(book => book.PublishDate)).ToList();
+            case "price":
+                return (descending ? books.OrderByDescending(book => book.Price) : books.OrderBy(book => book.Price)).ToList();
+            case "authorname":
+                return (descending ? books.OrderByDescending(book => book.AuthorName) : books.OrderBy(book => book.AuthorName)).ToList();
+            case "creationtime":
+                return (descending ? books.OrderByDescending(book => book.CreationTime) : books.OrderBy(book => book.CreationTime)).ToList();
+            default:
+                return books.OrderByDescending(book => book.CreationTime).ToList();
+        }
+    }
+
     protected virtual BookDto MapToDto(Book book)
     {
-        return new BookDto
-        {
-            Id = book.Id,
-            Name = book.Name,
-            Type = book.Type,
-            PublishDate = book.PublishDate,
-            Price = book.Price,
-            AuthorName = book.AuthorName
-        };
+        return ObjectMapper.Map<Book, BookDto>(book);
     }
 }

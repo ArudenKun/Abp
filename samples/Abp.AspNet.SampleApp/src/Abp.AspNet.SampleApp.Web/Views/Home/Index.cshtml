@@ -1,3 +1,5 @@
+@using Abp.AspNet.SampleApp
+@using Abp.AspNet.SampleApp.Books
 @{
     ViewBag.Title = "Home";
 }
@@ -38,9 +40,18 @@
                         </div>
                     </div>
                 </div>
-                <a class="btn btn-primary" href="@Url.Action("Index", "Books")">
-                    <i class="fa fa-book"></i> Manage books
-                </a>
+                @if (User.Identity != null && User.Identity.IsAuthenticated && Html.IsGranted(SampleAppPermissions.Books.Default))
+                {
+                    <a class="btn btn-primary" href="@Url.Action("Index", "Books")">
+                        <i class="fa fa-book"></i> Manage books
+                    </a>
+                }
+                else
+                {
+                    <a class="btn btn-primary" href="@Url.Action("Login", "Account", new { returnUrl = Url.Action("Index", "Books") })">
+                        <i class="fa fa-sign-in-alt"></i> Sign in to manage books
+                    </a>
+                }
             </div>
         </div>
     </div>
@@ -53,6 +64,8 @@
                 <dl class="row mb-0">
                     <dt class="col-6">Current user</dt>
                     <dd class="col-6" id="apiCurrentUser">-</dd>
+                    <dt class="col-6">Roles</dt>
+                    <dd class="col-6" id="apiRoles">-</dd>
                     <dt class="col-6">Welcome setting</dt>
                     <dd class="col-6" id="apiWelcomeSetting">-</dd>
                     <dt class="col-6">Max books setting</dt>
@@ -61,6 +74,10 @@
                     <dd class="col-6" id="apiAuth">-</dd>
                     <dt class="col-6">Client proxy</dt>
                     <dd class="col-6" id="apiProxy">-</dd>
+                    <dt class="col-6">Clock</dt>
+                    <dd class="col-6" id="apiClock">-</dd>
+                    <dt class="col-6">ResourceLoader</dt>
+                    <dd class="col-6" id="apiResourceLoader">-</dd>
                 </dl>
             </div>
         </div>
@@ -73,7 +90,7 @@
                 <ul class="mb-0 ps-3">
                     <li>Domain.Shared / Domain</li>
                     <li>Application.Contracts / Application</li>
-                    <li>EntityFramework6 (Effort in-memory)</li>
+                    <li>EntityFramework (Effort in-memory)</li>
                     <li>HttpApi (conventional Web API)</li>
                     <li>Web (MVC 5 + Basic Theme look)</li>
                 </ul>
@@ -83,25 +100,5 @@
 </div>
 
 @section scripts {
-    <script>
-        $(function () {
-            $('#apiCurrentUser').text(
-                abp.currentUser.isAuthenticated
-                    ? abp.currentUser.userName
-                    : 'Anonymous'
-            );
-            $('#apiWelcomeSetting').text(abp.setting.get('SampleApp.WelcomeMessage') || '-');
-            $('#apiMaxBooksSetting').text(abp.setting.get('SampleApp.MaxBookCount') || '-');
-            $('#apiAuth').text(
-                abp.auth.hasPermission('SampleApp.Books.Create')
-                    ? 'Granted'
-                    : 'Not granted'
-            );
-            $('#apiProxy').text(
-                abp.services && abp.services.app && abp.services.app.book
-                    ? 'abp.services.app.book'
-                    : 'Unavailable'
-            );
-        });
-    </script>
+    <script src="@Url.AssetUrl("~/Views/Home/Index.cshtml.js")"></script>
 }

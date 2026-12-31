@@ -1,0 +1,100 @@
+using System.Data.Common;
+using System.Data.Entity;
+using Volo.Abp.EntityFramework;
+using Volo.Abp.PermissionManagement;
+
+namespace Volo.Abp.Identity.EntityFramework;
+
+public abstract class AbpIdentityDbContext<TDbContext> : AbpDbContext<TDbContext>
+    where TDbContext : DbContext
+{
+    public DbSet<IdentityUser> Users { get; set; } = null!;
+
+    public DbSet<IdentityRole> Roles { get; set; } = null!;
+
+    public DbSet<IdentityUserRole> UserRoles { get; set; } = null!;
+
+    public DbSet<IdentityUserClaim> UserClaims { get; set; } = null!;
+
+    public DbSet<IdentityRoleClaim> RoleClaims { get; set; } = null!;
+
+    public DbSet<PermissionGrant> PermissionGrants { get; set; } = null!;
+
+    protected AbpIdentityDbContext()
+    {
+    }
+
+    protected AbpIdentityDbContext(string nameOrConnectionString)
+        : base(nameOrConnectionString)
+    {
+    }
+
+    protected AbpIdentityDbContext(DbConnection existingConnection, bool contextOwnsConnection)
+        : base(existingConnection, contextOwnsConnection)
+    {
+    }
+
+    protected override void OnModelCreating(DbModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        ConfigureIdentity(modelBuilder);
+        ConfigurePermissionManagement(modelBuilder);
+    }
+
+    protected virtual void ConfigureIdentity(DbModelBuilder modelBuilder)
+    {
+        var user = modelBuilder.Entity<IdentityUser>();
+        user.ToTable("AbpUsers");
+        user.HasKey(x => x.Id);
+        user.Ignore(x => x.Roles);
+        user.Ignore(x => x.Claims);
+        user.Property(x => x.UserName).IsRequired().HasMaxLength(256);
+        user.Property(x => x.NormalizedUserName).IsRequired().HasMaxLength(256);
+        user.Property(x => x.Email).IsRequired().HasMaxLength(256);
+        user.Property(x => x.NormalizedEmail).IsRequired().HasMaxLength(256);
+        user.Property(x => x.Name).HasMaxLength(64);
+        user.Property(x => x.Surname).HasMaxLength(64);
+        user.Property(x => x.PasswordHash).HasMaxLength(256);
+        user.Property(x => x.SecurityStamp).HasMaxLength(128);
+        user.Property(x => x.PhoneNumber).HasMaxLength(32);
+        user.HasIndex(x => x.NormalizedUserName).IsUnique();
+        user.HasIndex(x => x.NormalizedEmail).IsUnique();
+
+        var role = modelBuilder.Entity<IdentityRole>();
+        role.ToTable("AbpRoles");
+        role.HasKey(x => x.Id);
+        role.Ignore(x => x.Claims);
+        role.Property(x => x.Name).IsRequired().HasMaxLength(256);
+        role.Property(x => x.NormalizedName).IsRequired().HasMaxLength(256);
+        role.HasIndex(x => x.NormalizedName).IsUnique();
+
+        var userRole = modelBuilder.Entity<IdentityUserRole>();
+        userRole.ToTable("AbpUserRoles");
+        userRole.HasKey(x => x.Id);
+        userRole.HasIndex(x => new { x.UserId, x.RoleId }).IsUnique();
+
+        var userClaim = modelBuilder.Entity<IdentityUserClaim>();
+        userClaim.ToTable("AbpUserClaims");
+        userClaim.HasKey(x => x.Id);
+        userClaim.Property(x => x.ClaimType).IsRequired().HasMaxLength(256);
+        userClaim.Property(x => x.ClaimValue).HasMaxLength(1024);
+
+        var roleClaim = modelBuilder.Entity<IdentityRoleClaim>();
+        roleClaim.ToTable("AbpRoleClaims");
+        roleClaim.HasKey(x => x.Id);
+        roleClaim.Property(x => x.ClaimType).IsRequired().HasMaxLength(256);
+        roleClaim.Property(x => x.ClaimValue).HasMaxLength(1024);
+    }
+
+    protected virtual void ConfigurePermissionManagement(DbModelBuilder modelBuilder)
+    {
+        var grant = modelBuilder.Entity<PermissionGrant>();
+        grant.ToTable("AbpPermissionGrants");
+        grant.HasKey(x => x.Id);
+        grant.Property(x => x.Name).IsRequired().HasMaxLength(128);
+        grant.Property(x => x.ProviderName).IsRequired().HasMaxLength(64);
+        grant.Property(x => x.ProviderKey).IsRequired().HasMaxLength(256);
+        grant.HasIndex(x => new { x.Name, x.ProviderName, x.ProviderKey }).IsUnique();
+    }
+}

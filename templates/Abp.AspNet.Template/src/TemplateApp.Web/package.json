@@ -1,0 +1,28 @@
+{
+  "name": "abp-aspnet-app-web",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "libs": "gulp install-libs",
+    "libs:clean": "gulp clean",
+    "libs:install": "pnpm install --frozen-lockfile && pnpm run libs"
+  },
+  "dependencies": {
+    "@fortawesome/fontawesome-free": "6.5.2",
+    "bootstrap": "5.3.3",
+    "datatables.net": "1.13.8",
+    "datatables.net-bs5": "1.13.8",
+    "datatables.net-responsive": "2.5.0",
+    "datatables.net-responsive-bs5": "2.5.0",
+    "jquery": "3.7.1",
+    "jquery-validation": "1.20.0",
+    "jquery-validation-unobtrusive": "4.0.0",
+    "signalr": "2.4.3",
+    "sweetalert2": "11.27.0",
+    "timeago.js": "4.3.1"
+  },
+  "devDependencies": {
+    "del": "6.1.1",
+    "gulp": "5.0.1"
+  }
+}

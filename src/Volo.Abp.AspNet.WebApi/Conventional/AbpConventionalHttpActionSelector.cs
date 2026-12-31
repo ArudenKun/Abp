@@ -69,14 +69,54 @@ public class AbpConventionalHttpActionSelector : IHttpActionSelector
             throw new HttpResponseException(System.Net.HttpStatusCode.MethodNotAllowed);
         }
 
-        // Prefer Get(id) when an id route value is present, or GetList() when absent.
+        var queryKeys = new HashSet<string>(
+            controllerContext.Request.GetQueryNameValuePairs().Select(pair => pair.Key),
+            StringComparer.OrdinalIgnoreCase
+        );
+
+        // Prefer the action whose route/query parameters best match the request.
+        // This keeps REST routes such as GET /api/app/IdentityUser?filter=... and
+        // GET /api/app/IdentityUser?userName=... unambiguous when a service has
+        // multiple GET actions.
         var match = candidates
-            .OrderByDescending(action => hasId
+            .OrderByDescending(action => GetQueryMatchScore(action, queryKeys))
+            .ThenByDescending(action => hasId
                 ? action.Parameters.Any(p => p.BindingSource == ConventionalApiBindingSource.Path)
                 : action.Parameters.All(p => p.BindingSource != ConventionalApiBindingSource.Path))
+            .ThenBy(action => action.Parameters.Count)
             .First();
 
         return new ConventionalHttpActionDescriptor(conventionalDescriptor, match);
+    }
+
+    private static int GetQueryMatchScore(
+        ConventionalApiActionMetadata action,
+        HashSet<string> queryKeys
+    )
+    {
+        var score = 0;
+
+        foreach (var parameter in action.Parameters)
+        {
+            if (parameter.BindingSource == ConventionalApiBindingSource.Path)
+            {
+                continue;
+            }
+
+            if (queryKeys.Contains(parameter.Name))
+            {
+                score += 2;
+                continue;
+            }
+
+            var properties = parameter.ParameterType.GetProperties(BindingFlags.Instance | BindingFlags.Public);
+            if (properties.Any(property => property.CanRead && queryKeys.Contains(property.Name)))
+            {
+                score += 1;
+            }
+        }
+
+        return score;
     }
 
     public ILookup<string, HttpActionDescriptor> GetActionMapping(HttpControllerDescriptor controllerDescriptor)

@@ -1,0 +1,29 @@
+@using TemplateApp
+@using TemplateApp.Books
+@{
+    ViewBag.Title = "Books";
+}
+@section content_toolbar {
+    @if (Html.IsGranted(TemplatePrefixPermissions.Books.Create))
+    {
+        <a id="CreateBookButton" class="btn btn-primary" href="#">
+            <i class="fa fa-plus"></i> New book
+        </a>
+    }
+}
+<div id="BooksPage" class="card"
+     data-create-modal-url="@Url.Action("CreateModal", "Books")"
+     data-edit-modal-url="@Url.Action("EditModal", "Books")"
+     data-create-script-url="@Url.AssetUrl("~/Views/Books/CreateModal.cshtml.js")"
+     data-edit-script-url="@Url.AssetUrl("~/Views/Books/EditModal.cshtml.js")">
+    <div class="card-header">
+        <h5 class="m-0">Books</h5>
+    </div>
+    <div class="card-body">
+        <table id="BooksTable" class="table table-striped table-bordered w-100"></table>
+    </div>
+</div>
+
+@section scripts {
+    <script src="@Url.AssetUrl("~/Views/Books/Index.cshtml.js")"></script>
+}

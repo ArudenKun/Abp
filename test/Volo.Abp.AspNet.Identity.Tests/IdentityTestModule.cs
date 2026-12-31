@@ -1,0 +1,58 @@
+using System.Data.Common;
+using Microsoft.Extensions.DependencyInjection;
+using Volo.Abp.Authorization.Permissions;
+using Volo.Abp.EntityFramework.DependencyInjection;
+using Volo.Abp.Identity;
+using Volo.Abp.Identity.EntityFramework;
+using Volo.Abp.Identity.Owin;
+using Volo.Abp.Localization;
+using Volo.Abp.Modularity;
+using Volo.Abp.MultiTenancy;
+using Volo.Abp.PermissionManagement;
+
+namespace Volo.Abp.AspNet.Identity.Tests;
+
+public class TestIdentityDbContext : AbpIdentityDbContext<TestIdentityDbContext>
+{
+    public TestIdentityDbContext(DbConnection connection)
+        : base(connection, contextOwnsConnection: false)
+    {
+    }
+}
+
+public class TestPermissionDefinitionProvider : PermissionDefinitionProvider
+{
+    public const string TestPermission = "Test.Permission";
+
+    public override void Define(IPermissionDefinitionContext context)
+    {
+        var group = context.AddGroup("Test", new FixedLocalizableString("Test"));
+        group.AddPermission(TestPermission, new FixedLocalizableString("Test permission"));
+    }
+}
+
+[DependsOn(
+    typeof(AbpAspNetIdentityApplicationModule),
+    typeof(AbpAspNetIdentityOwinModule),
+    typeof(AbpAspNetIdentityEntityFrameworkModule),
+    typeof(AbpAspNetPermissionManagementApplicationModule)
+)]
+public class IdentityTestModule : AbpModule
+{
+    public override void ConfigureServices(ServiceConfigurationContext context)
+    {
+        context.Services.AddSingleton<DbConnection>(_ =>
+            Effort.DbConnectionFactory.CreateTransient()
+        );
+
+        context.Services.AddAbpDbContext<TestIdentityDbContext>(options =>
+        {
+            options.AddDefaultRepositories(includeAllEntities: true);
+        });
+
+        context.Services.AddTransient<IIdentityUserRepository, EfIdentityUserRepository<TestIdentityDbContext>>();
+        context.Services.AddTransient<IIdentityRoleRepository, EfIdentityRoleRepository<TestIdentityDbContext>>();
+        context.Services.AddTransient<IPermissionGrantRepository, EfPermissionGrantRepository<TestIdentityDbContext>>();
+        context.Services.AddTransient<IPermissionDefinitionProvider, TestPermissionDefinitionProvider>();
+    }
+}

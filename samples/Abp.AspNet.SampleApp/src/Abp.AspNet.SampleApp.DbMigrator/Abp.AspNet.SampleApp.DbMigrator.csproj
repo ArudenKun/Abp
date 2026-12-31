@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Abp.AspNet.SampleApp.DbMigrator</AssemblyName>
+    <RootNamespace>Abp.AspNet.SampleApp.DbMigrator</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Abp.AspNet.SampleApp.EntityFramework\Abp.AspNet.SampleApp.EntityFramework.csproj" />
+    <ProjectReference Include="..\Abp.AspNet.SampleApp.Application\Abp.AspNet.SampleApp.Application.csproj" />
+    <ProjectReference Include="..\Abp.AspNet.SampleApp.Application.Contracts\Abp.AspNet.SampleApp.Application.Contracts.csproj" />
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Extensions.Logging" />
+    <PackageReference Include="Serilog.Settings.Configuration" />
+    <PackageReference Include="Serilog.Sinks.Console" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

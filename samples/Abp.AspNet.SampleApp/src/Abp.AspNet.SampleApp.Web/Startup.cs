@@ -1,14 +1,15 @@
 using System;
 using System.IO;
-using System.Security.Claims;
 using System.Web.Http;
-using Abp.AspNet.SampleApp.Controllers;
+using Hangfire.Dashboard;
 using Microsoft.Owin;
 using Owin;
 using Volo.Abp.AspNet.Owin;
 using Volo.Abp.AspNet.SignalR;
 using Volo.Abp.AspNet.WebApi;
-using Volo.Abp.Security.Claims;
+using Volo.Abp.AspNet.BackgroundJobs.Hangfire;
+using Volo.Abp.AspNet.Hangfire;
+using Volo.Abp.Identity.Owin;
 
 [assembly: OwinStartup(typeof(Abp.AspNet.SampleApp.Startup))]
 
@@ -25,29 +26,24 @@ public class Startup
             context => !IsStaticFileRequest(context.Request),
             abpApp =>
             {
-                abpApp.Use(async (context, next) =>
-                {
-                    var userName = context.Request.Cookies[AccountController.AuthCookieName];
-                    if (!string.IsNullOrWhiteSpace(userName))
-                    {
-                        var claims = new[]
-                        {
-                            new Claim(AbpClaimTypes.UserId, "11111111-1111-1111-1111-111111111111"),
-                            new Claim(AbpClaimTypes.UserName, userName),
-                            new Claim(ClaimTypes.Name, userName),
-                            new Claim(ClaimTypes.Email, "admin@sampleapp.local"),
-                            new Claim(ClaimTypes.Role, "admin")
-                        };
-
-                        context.Request.User = new ClaimsPrincipal(
-                            new ClaimsIdentity(claims, "SampleAppCookie")
-                        );
-                    }
-
-                    await next();
-                });
+                abpApp.UseAbpIdentityOwin();
 
                 abpApp.UseAbp();
+
+                abpApp.UseAbpHangfireDashboard(
+                    "/hangfire",
+                    options =>
+                    {
+                        options.AsyncAuthorization = new IDashboardAsyncAuthorizationFilter[]
+                        {
+                            new AbpHangfireAuthorizationFilter(
+                                enableTenant: false,
+                                requiredPermissionName: null,
+                                requiredRoleNames: new[] { "admin" }
+                            )
+                        };
+                    }
+                );
 
                 abpApp.UseAbpSignalR();
 
@@ -69,6 +65,11 @@ public class Startup
     private static bool IsStaticFileRequest(IOwinRequest request)
     {
         var path = request.Path.Value ?? string.Empty;
+
+        if (path.StartsWith("/hangfire", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
 
         if (path.StartsWith("/Content/", StringComparison.OrdinalIgnoreCase))
         {

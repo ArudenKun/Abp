@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Volo.Abp.AspNet.FluentValidation</AssemblyName>
+    <RootNamespace>Volo.Abp.AspNet.FluentValidation</RootNamespace>
+    <PackageId>Volo.Abp.AspNet.FluentValidation</PackageId>
+    <Description>FluentValidation integration for ABP Framework on ASP.NET (.NET Framework 4.8).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.Validation" />
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="System.ComponentModel.Annotations" />
+  </ItemGroup>
+
+</Project>

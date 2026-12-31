@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Volo.Abp.AspNet.BackgroundJobs.HangFire</AssemblyName>
+    <RootNamespace>Volo.Abp.AspNet.BackgroundJobs.Hangfire</RootNamespace>
+    <PackageId>Volo.Abp.AspNet.BackgroundJobs.HangFire</PackageId>
+    <Description>Hangfire background job manager integration for ABP Framework on ASP.NET (.NET Framework 4.8).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Volo.Abp.AspNet.HangFire\Volo.Abp.AspNet.HangFire.csproj" />
+    <ProjectReference Include="..\Volo.Abp.AspNet.Owin\Volo.Abp.AspNet.Owin.csproj" />
+    <PackageReference Include="Volo.Abp.Core" />
+    <PackageReference Include="Volo.Abp.BackgroundJobs.Abstractions" />
+    <PackageReference Include="Hangfire.Core" />
+    <PackageReference Include="Microsoft.Owin" />
+  </ItemGroup>
+
+</Project>

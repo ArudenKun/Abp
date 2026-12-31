@@ -10,7 +10,16 @@
   <ItemGroup>
     <ProjectReference Include="..\Abp.AspNet.SampleApp.Application.Contracts\Abp.AspNet.SampleApp.Application.Contracts.csproj" />
     <ProjectReference Include="..\Abp.AspNet.SampleApp.Domain\Abp.AspNet.SampleApp.Domain.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Identity.Application\Volo.Abp.AspNet.Identity.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.PermissionManagement.Application\Volo.Abp.AspNet.PermissionManagement.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.FluentValidation\Volo.Abp.AspNet.FluentValidation.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Validly\Volo.Abp.AspNet.Validly.csproj" />
     <PackageReference Include="Volo.Abp.Ddd.Application" />
+    <PackageReference Include="Volo.Abp.Mapperly" />
+    <PackageReference Include="Riok.Mapperly" />
+    <PackageReference Include="Volo.Abp.Emailing" />
+    <PackageReference Include="Volo.Abp.BackgroundWorkers" />
+    <PackageReference Include="Volo.Abp.BlobStoring" />
   </ItemGroup>
 
 </Project>

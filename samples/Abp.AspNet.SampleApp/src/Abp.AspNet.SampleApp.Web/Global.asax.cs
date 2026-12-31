@@ -1,7 +1,11 @@
 using System;
+using System.IO;
+using System.Web.Hosting;
 using System.Web.Mvc;
 using System.Web.Routing;
-using Volo.Abp;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Serilog;
 using Volo.Abp.AspNet.Owin;
 
 namespace Abp.AspNet.SampleApp;
@@ -15,8 +19,34 @@ public class SampleAppWebApplication : AbpWebApplication<SampleAppWebModule>
         RouteTable.Routes.MapRoute(
             name: "Default",
             url: "{controller}/{action}/{id}",
-            defaults: new { controller = "Home", action = "Index", id = UrlParameter.Optional }
+            defaults: new
+            {
+                controller = "Home",
+                action = "Index",
+                id = UrlParameter.Optional,
+            }
         );
+
+        ConfigureBootstrapper(options =>
+        {
+            var baseDirectory = AppDomain.CurrentDomain.BaseDirectory;
+            var logBasePath = HostingEnvironment.MapPath("~/") ?? baseDirectory;
+            logBasePath = logBasePath.TrimEnd('\\', '/');
+
+            Directory.CreateDirectory(Path.Combine(logBasePath, "AppData", "Logs"));
+            Environment.SetEnvironmentVariable("LOG_BASE_PATH", logBasePath);
+
+            options.Configuration.BasePath = baseDirectory;
+            options.Configuration.Optional = false;
+
+            options.Services.AddSerilog(
+                (serviceProvider, loggerConfiguration) =>
+                {
+                    var configuration = serviceProvider.GetRequiredService<IConfiguration>();
+                    loggerConfiguration.ReadFrom.Configuration(configuration);
+                }
+            );
+        });
 
         base.Application_Start(sender, e);
     }

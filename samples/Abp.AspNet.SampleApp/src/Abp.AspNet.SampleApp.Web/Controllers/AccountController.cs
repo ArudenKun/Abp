@@ -1,64 +1,113 @@
-using System;
-using System.Web;
+using System.ComponentModel.DataAnnotations;
+using System.Threading.Tasks;
 using System.Web.Mvc;
 using Volo.Abp.AspNet.Mvc.Controllers;
+using Volo.Abp.Identity.Owin;
 
 namespace Abp.AspNet.SampleApp.Controllers;
 
 public class LoginModel
 {
-    public string UserName { get; set; } = "admin";
+    [Required]
+    [Display(Name = "User name")]
+    public string UserName { get; set; } = string.Empty;
 
-    public string Password { get; set; } = "1q2w3E*";
+    [Required]
+    [DataType(DataType.Password)]
+    public string Password { get; set; } = string.Empty;
+
+    public bool RememberMe { get; set; }
 }
 
 public class AccountController : AbpController
 {
-    public const string AuthCookieName = "SampleApp.UserName";
+    private readonly IdentityLogInManager _logInManager;
+    private readonly IdentitySignInManager _signInManager;
+
+    public AccountController(
+        IdentityLogInManager logInManager,
+        IdentitySignInManager signInManager
+    )
+    {
+        _logInManager = logInManager;
+        _signInManager = signInManager;
+    }
 
     [HttpGet]
     public ActionResult Login(string? returnUrl = null)
     {
+        if (User?.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToLocalOrHome(returnUrl);
+        }
+
         ViewBag.ReturnUrl = returnUrl ?? Url.Action("Index", "Home");
         return View(new LoginModel());
     }
 
     [HttpPost]
-    public ActionResult Login(LoginModel model, string? returnUrl = null)
+    [ValidateAntiForgeryToken]
+    public async Task<ActionResult> Login(LoginModel model, string? returnUrl = null)
     {
-        if (string.IsNullOrWhiteSpace(model.UserName))
+        ViewBag.ReturnUrl = returnUrl ?? Url.Action("Index", "Home");
+
+        if (!ModelState.IsValid)
         {
-            ModelState.AddModelError(nameof(model.UserName), "User name is required.");
-            ViewBag.ReturnUrl = returnUrl ?? Url.Action("Index", "Home");
             return View(model);
         }
 
-        var cookie = new HttpCookie(AuthCookieName, model.UserName)
+        var loginResult = await _logInManager.LoginAsync(model.UserName, model.Password);
+        if (loginResult.Result != IdentityLoginResultType.Success)
         {
-            Path = "/",
-            HttpOnly = true
-        };
-        Response.Cookies.Add(cookie);
-
-        if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
-        {
-            return Redirect(returnUrl!);
+            AddLoginError(loginResult.Result);
+            return View(model);
         }
 
-        return RedirectToAction("Index", "Home");
+        await _signInManager.SignInWithClaimsAsync(
+            loginResult.User!,
+            model.RememberMe,
+            loginResult.Identity!
+        );
+
+        return RedirectToLocalOrHome(returnUrl);
     }
 
     [HttpGet]
     public ActionResult Logout()
     {
-        if (Request.Cookies[AuthCookieName] != null)
+        _signInManager.SignOut();
+        return RedirectToAction("Index", "Home");
+    }
+
+    private void AddLoginError(IdentityLoginResultType result)
+    {
+        switch (result)
         {
-            var expired = new HttpCookie(AuthCookieName, string.Empty)
-            {
-                Path = "/",
-                Expires = DateTime.UtcNow.AddDays(-1)
-            };
-            Response.Cookies.Add(expired);
+            case IdentityLoginResultType.LockedOut:
+                ModelState.AddModelError(
+                    string.Empty,
+                    "This account is locked out due to repeated failed login attempts. Please try again later."
+                );
+                break;
+            case IdentityLoginResultType.UserIsNotActive:
+                ModelState.AddModelError(string.Empty, "This user account is not active.");
+                break;
+            case IdentityLoginResultType.UserEmailIsNotConfirmed:
+                ModelState.AddModelError(string.Empty, "This user's email address is not confirmed.");
+                break;
+            case IdentityLoginResultType.InvalidPassword:
+            case IdentityLoginResultType.InvalidUserNameOrEmailAddress:
+            default:
+                ModelState.AddModelError(string.Empty, "Invalid user name or password.");
+                break;
+        }
+    }
+
+    private ActionResult RedirectToLocalOrHome(string? returnUrl)
+    {
+        if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
+        {
+            return Redirect(returnUrl!);
         }
 
         return RedirectToAction("Index", "Home");

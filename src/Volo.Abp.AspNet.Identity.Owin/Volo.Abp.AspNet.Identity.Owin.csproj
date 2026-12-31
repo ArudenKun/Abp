@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Volo.Abp.AspNet.Identity.Owin</AssemblyName>
+    <RootNamespace>Volo.Abp.Identity.Owin</RootNamespace>
+    <PackageId>Volo.Abp.AspNet.Identity.Owin</PackageId>
+    <Description>OWIN cookie authentication integration for ASP.NET Identity on ABP Framework (.NET Framework 4.8).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Volo.Abp.AspNet.Identity\Volo.Abp.AspNet.Identity.csproj" />
+    <ProjectReference Include="..\Volo.Abp.AspNet.Owin\Volo.Abp.AspNet.Owin.csproj" />
+    <PackageReference Include="Microsoft.AspNet.Identity.Owin" />
+    <PackageReference Include="Microsoft.Owin.Security.Cookies" />
+  </ItemGroup>
+
+</Project>

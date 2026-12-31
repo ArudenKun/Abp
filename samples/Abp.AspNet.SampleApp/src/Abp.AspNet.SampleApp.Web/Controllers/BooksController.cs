@@ -2,10 +2,12 @@ using System;
 using System.Threading.Tasks;
 using System.Web.Mvc;
 using Abp.AspNet.SampleApp.Books;
+using Volo.Abp.AspNet.Mvc.Authorization;
 using Volo.Abp.AspNet.Mvc.Controllers;
 
 namespace Abp.AspNet.SampleApp.Controllers;
 
+[AbpMvcAuthorize(SampleAppPermissions.Books.Default)]
 public class BooksController : AbpController
 {
     private readonly IBookAppService _bookAppService;
@@ -15,15 +17,9 @@ public class BooksController : AbpController
         _bookAppService = bookAppService;
     }
 
-    public async Task<ActionResult> Index()
+    public virtual ActionResult Index()
     {
-        var result = await _bookAppService.GetListAsync(new GetBookListDto
-        {
-            MaxResultCount = 1000,
-            Sorting = "Name"
-        });
-
-        return View(result.Items);
+        return View();
     }
 
     [HttpGet]
