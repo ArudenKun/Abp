@@ -9,13 +9,13 @@ public class CreateUpdateAuthorDtoValidator : AbstractValidator<CreateUpdateAuth
     {
         RuleFor(x => x.Name)
             .NotEmpty()
-            .MaximumLength(64);
+            .MaximumLength(AuthorConsts.MaxNameLength);
 
         RuleFor(x => x.BirthDate)
             .LessThanOrEqualTo(_ => DateTime.Today)
             .WithMessage("Birth date cannot be in the future.");
 
         RuleFor(x => x.ShortBio)
-            .MaximumLength(256);
+            .MaximumLength(AuthorConsts.MaxShortBioLength);
     }
 }

@@ -1,0 +1,37 @@
+@model Abp.AspNet.SampleApp.Models.EditBookModalModel
+@using System.Collections.Generic
+@using System.Linq
+@using System.Web.Mvc
+@using Abp.AspNet.SampleApp
+@using Volo.Abp.AspNet.Mvc.DynamicForms
+@{
+    var authorList = ViewBag.AuthorList as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
+    var formOptions = new AbpDynamicFormOptions
+    {
+        ModuleName = "SampleApp",
+        EntityName = "Book",
+        IsEditForm = true
+    };
+    formOptions.Items["AuthorId"] = authorList;
+}
+<div class="modal fade" id="EditBookModal" tabindex="-1" aria-labelledby="EditBookModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="EditBookForm" action="@Url.Action("EditModal", "Books", new { id = Model.Id })" method="post" data-check-form-on-close="true" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" value="@Model.Id" />
+                <div class="modal-header">
+                    <h5 class="modal-title" id="EditBookModalLabel">@SampleAppLocalizer.L("Edit")</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@SampleAppLocalizer.L("Close")"></button>
+                </div>
+                <div class="modal-body">
+                    @Html.AbpDynamicFormFields(Model.Book, formOptions)
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@SampleAppLocalizer.L("Cancel")</button>
+                    <button type="submit" class="btn btn-primary">@SampleAppLocalizer.L("Save")</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

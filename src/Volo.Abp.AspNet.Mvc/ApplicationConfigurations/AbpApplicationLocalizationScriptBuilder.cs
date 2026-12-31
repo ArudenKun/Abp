@@ -144,7 +144,18 @@ public class AbpApplicationLocalizationScriptBuilder
                 StringLocalizerFactory.CreateByResourceNameOrNull(resourceName!);
 
                 var localizedStrings = new Dictionary<string, LocalizedString>();
-                await resource.Contributors.FillAsync(culture.Name, localizedStrings);
+                foreach (var candidateCultureName in GetCultureCandidates(culture, languageInfos))
+                {
+                    var candidateStrings = new Dictionary<string, LocalizedString>();
+                    await resource.Contributors.FillAsync(candidateCultureName, candidateStrings);
+                    foreach (var pair in candidateStrings)
+                    {
+                        if (!localizedStrings.ContainsKey(pair.Key))
+                        {
+                            localizedStrings[pair.Key] = pair.Value;
+                        }
+                    }
+                }
 
                 var dictionary = localizedStrings.ToDictionary(
                     pair => pair.Key,
@@ -204,6 +215,29 @@ public class AbpApplicationLocalizationScriptBuilder
 
         script.AppendLine("})(window.abp = window.abp || {});");
         return script.ToString();
+    }
+
+    protected virtual List<string> GetCultureCandidates(CultureInfo culture, IReadOnlyList<LanguageInfo> languages)
+    {
+        var candidates = new List<string>();
+        for (var current = culture; current != null && !string.IsNullOrEmpty(current.Name); current = current.Parent)
+        {
+            if (!candidates.Contains(current.Name, StringComparer.OrdinalIgnoreCase))
+            {
+                candidates.Add(current.Name);
+            }
+        }
+
+        foreach (var language in languages)
+        {
+            if (!string.IsNullOrWhiteSpace(language.CultureName) &&
+                !candidates.Contains(language.CultureName, StringComparer.OrdinalIgnoreCase))
+            {
+                candidates.Add(language.CultureName);
+            }
+        }
+
+        return candidates;
     }
 
     protected virtual CultureInfo ResolveCulture(string? cultureName)

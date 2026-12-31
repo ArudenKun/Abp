@@ -1,12 +1,18 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using TemplateApp.Books;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Caching.Distributed;
+using MiniExcelLibs;
+using TemplateApp.Books;
+using TemplateApp.Shared;
 using Volo.Abp;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Application.Services;
+using Volo.Abp.Authorization;
+using Volo.Abp.Caching;
 using Volo.Abp.ObjectExtending;
 
 namespace TemplateApp.Authors;
@@ -15,14 +21,14 @@ namespace TemplateApp.Authors;
 public class AuthorAppService : ApplicationService, IAuthorAppService
 {
     private readonly IAuthorRepository _authorRepository;
-    private readonly IBookRepository _bookRepository;
+    private readonly IDistributedCache<AuthorExcelDownloadTokenCacheItem, string> _excelDownloadTokenCache;
 
     public AuthorAppService(
         IAuthorRepository authorRepository,
-        IBookRepository bookRepository)
+        IDistributedCache<AuthorExcelDownloadTokenCacheItem, string> excelDownloadTokenCache)
     {
         _authorRepository = authorRepository;
-        _bookRepository = bookRepository;
+        _excelDownloadTokenCache = excelDownloadTokenCache;
     }
 
     public virtual async Task<PagedResultDto<AuthorDto>> GetListAsync(GetAuthorListDto input)
@@ -73,7 +79,7 @@ public class AuthorAppService : ApplicationService, IAuthorAppService
         return MapToDto(author);
     }
 
-    [Authorize(TemplatePrefixPermissions.Authors.Update)]
+    [Authorize(TemplatePrefixPermissions.Authors.Edit)]
     public virtual async Task<AuthorDto> UpdateAsync(Guid id, CreateUpdateAuthorDto input)
     {
         var author = await _authorRepository.GetAsync(id);
@@ -89,13 +95,43 @@ public class AuthorAppService : ApplicationService, IAuthorAppService
     [Authorize(TemplatePrefixPermissions.Authors.Delete)]
     public virtual async Task DeleteAsync(Guid id)
     {
-        var books = await _bookRepository.GetListAsync();
-        if (books.Any(book => book.AuthorId == id))
+        await _authorRepository.DeleteAsync(id, autoSave: true);
+    }
+
+    [AllowAnonymous]
+    public virtual async Task<byte[]> GetListAsExcelFileAsync(AuthorExcelDownloadDto input)
+    {
+        var downloadToken = await _excelDownloadTokenCache.GetAsync(input.DownloadToken);
+        if (downloadToken == null || input.DownloadToken != downloadToken.Token)
         {
-            throw new UserFriendlyException("This author has books and cannot be deleted.");
+            throw new AbpAuthorizationException("Invalid download token: " + input.DownloadToken);
         }
 
-        await _authorRepository.DeleteAsync(id, autoSave: true);
+        var authors = SortAuthors(await _authorRepository.GetListAsync(), input.Sorting)
+            .Select(author => new AuthorExcelDto
+            {
+                Name = author.Name,
+                BirthDate = author.BirthDate,
+                ShortBio = author.ShortBio
+            }).ToList();
+
+        using var memoryStream = new MemoryStream();
+        await memoryStream.SaveAsAsync(authors);
+        memoryStream.Seek(0, SeekOrigin.Begin);
+        return memoryStream.ToArray();
+    }
+
+    public virtual async Task<DownloadTokenResultDto> GetDownloadTokenAsync()
+    {
+        var token = GuidGenerator.Create().ToString("N");
+        await _excelDownloadTokenCache.SetAsync(
+            token,
+            new AuthorExcelDownloadTokenCacheItem { Token = token },
+            new DistributedCacheEntryOptions
+            {
+                AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(30)
+            });
+        return new DownloadTokenResultDto { Token = token };
     }
 
     protected virtual List<Author> SortAuthors(List<Author> authors, string? sorting)
@@ -135,6 +171,9 @@ public class AuthorAppService : ApplicationService, IAuthorAppService
 
     protected virtual AuthorDto MapToDto(Author author)
     {
-        return ObjectMapper.Map<Author, AuthorDto>(author);
+        var dto = ObjectMapper.Map<Author, AuthorDto>(author);
+        dto.CreationTime = author.CreationTime;
+        dto.LastModificationTime = author.LastModificationTime;
+        return dto;
     }
 }

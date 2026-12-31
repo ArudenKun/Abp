@@ -1,0 +1,89 @@
+@model Abp.AspNet.SampleApp.Controllers.RealTimePageModel
+@using Abp.AspNet.SampleApp
+@{
+    ViewBag.Title = "RealTime";
+}
+<div id="RealTimePage" class="row" data-clients-url="@Url.Action("Clients", "RealTime")">
+    <div class="col-lg-7 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="m-0">Real-time notification</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-4">
+                    Online clients are tracked by <code>IOnlineClientManager</code> through
+                    <code>AbpCommonHub</code>. Signalling uses ASP.NET SignalR 2 and
+                    <code>IRealTimeNotifier</code> pushes the <code>getNotification</code>
+                    callback to all connections of the target user.
+                </p>
+                <p class="mb-4">
+                    Connection state: <span id="RealtimeConnectionState" class="badge bg-secondary">Connecting...</span>
+                </p>
+                @using (Html.BeginForm("SendTest", "RealTime", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label for="NotificationMessage" class="form-label">Notification message</label>
+                        <input id="NotificationMessage" name="message" class="form-control" maxlength="256" placeholder="Hello from SampleApp!" />
+                    </div>
+                    <button id="SendTestNotificationButton" type="submit" class="btn btn-primary">
+                        <i class="bi bi-bell-fill"></i> Send test notification to me
+                    </button>
+                }
+                <div id="RealtimeNotifications" class="mt-4"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="m-0">Online clients (<span id="OnlineClientsCount">@Model.OnlineCount</span>)</h5>
+            </div>
+            <div class="card-body">
+                <div id="OnlineClientsContainer">
+                    @if (Model.Clients.Count == 0)
+                    {
+                        <div class="alert alert-info mb-0">
+                            No online clients yet. Open a browser tab on this page and the list updates automatically.
+                        </div>
+                    }
+                    else
+                    {
+                        <table class="table table-sm table-striped mb-0" id="OnlineClientsTable">
+                            <thead>
+                                <tr>
+                                    <th>Connection</th>
+                                    <th>User</th>
+                                    <th>IP</th>
+                                    <th>Connected (UTC)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var client in Model.Clients)
+                                {
+                                    <tr>
+                                        <td title="@client.ConnectionId">@(client.ConnectionId.Length > 12 ? client.ConnectionId.Substring(0, 12) + "..." : client.ConnectionId)</td>
+                                        <td>@(client.UserId?.ToString() ?? "anonymous")</td>
+                                        <td>@(string.IsNullOrWhiteSpace(client.IpAddress) ? "-" : client.IpAddress)</td>
+                                        <td>
+                                            <time class="timeago" datetime="@client.ConnectTime.ToString("O")">
+                                                @client.ConnectTime.ToString("yyyy-MM-dd HH:mm:ss")
+                                            </time>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+                <div class="form-text mt-2">Refreshes automatically every 3 seconds.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="@Url.Content("~/Content/libs/signalr/jquery.signalR.min.js")"></script>
+    <script src="@Url.Content("~/signalr/hubs")"></script>
+    <script src="@Url.AssetUrl("~/Views/RealTime/Index.cshtml.js")"></script>
+}

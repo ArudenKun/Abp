@@ -25,34 +25,9 @@
                 processing: true,
                 paging: true,
                 searching: true,
-                order: [[0, 'asc']],
+                order: [[1, 'asc']],
                 ajax: abp.libs.datatables.createAjax(abp.services.app.identityUser.getList),
                 columnDefs: [
-                    {
-                        title: 'User name',
-                        data: 'userName'
-                    },
-                    {
-                        title: 'Email',
-                        data: 'email'
-                    },
-                    {
-                        title: 'Name',
-                        data: 'name'
-                    },
-                    {
-                        title: 'Surname',
-                        data: 'surname'
-                    },
-                    {
-                        title: 'Active',
-                        data: 'isActive',
-                        render: function (data) {
-                            return data
-                                ? '<span class="badge bg-success">Active</span>'
-                                : '<span class="badge bg-secondary">Passive</span>';
-                        }
-                    },
                     {
                         title: 'Actions',
                         rowAction: {
@@ -61,7 +36,7 @@
                                 if (canUpdate) {
                                     items.push({
                                         text: 'Edit',
-                                        iconClass: 'fa fa-edit',
+                                        iconClass: window.appIcons.edit,
                                         action: function (data) {
                                             editModal.open({ id: data.record.id });
                                         }
@@ -70,7 +45,7 @@
                                 if (canDelete) {
                                     items.push({
                                         text: 'Delete',
-                                        iconClass: 'fa fa-trash',
+                                        iconClass: window.appIcons.trash,
                                         visible: function (data) {
                                             return data.userName !== 'admin';
                                         },
@@ -96,6 +71,31 @@
                                 }
                                 return items;
                             })()
+                        }
+                    },
+                    {
+                        title: 'User name',
+                        data: 'userName'
+                    },
+                    {
+                        title: 'Email',
+                        data: 'email'
+                    },
+                    {
+                        title: 'Name',
+                        data: 'name'
+                    },
+                    {
+                        title: 'Surname',
+                        data: 'surname'
+                    },
+                    {
+                        title: 'Active',
+                        data: 'isActive',
+                        render: function (data) {
+                            return data
+                                ? '<span class="badge bg-success">Active</span>'
+                                : '<span class="badge bg-secondary">Passive</span>';
                         }
                     }
                 ].concat(abp.ui.extensions.tableColumns.get('identity.user').columns.toArray())

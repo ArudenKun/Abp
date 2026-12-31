@@ -41,6 +41,7 @@
     <PackageVersion Include="Validly" Version="1.3.0" />
     <PackageVersion Include="Validly.Extensions.Validators" Version="1.3.0" />
     <PackageVersion Include="Validly.SourceGenerator" Version="1.3.0" />
+    <PackageVersion Include="MiniExcel" Version="1.41.4" />
     <PackageVersion Include="Volo.Abp.BlobStoring" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.BlobStoring.FileSystem" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.Guids" Version="11.0.1" />

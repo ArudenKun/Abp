@@ -7,14 +7,22 @@ The template keeps the ABP-compatible browser base and client package workflow w
 ## Included features
 
 - Cookie authentication with login and logout
-- Books and Authors CRUD with a Book→Author relationship, DataTables, Bootstrap modals, Dynamic Forms, ASP.NET MVC validation, FluentValidation and Validly
+- Reference-parity Getting Started Home page and Book Store navigation group (Home, Books, Authors) plus Administration
+- Books and Authors CRUD with a Book-Author relationship, DataTables (Actions column first), reference card headers with Export to Excel and New actions, Bootstrap modals posting to MVC controller actions, Dynamic Forms, ASP.NET MVC validation, FluentValidation and Validly
+- Excel export for Books and Authors using MiniExcel with short-lived download tokens and Web API endpoints
+- Localized UI strings (menus, columns, modals, confirmations, notifications and enum labels) through the `TemplatePrefixResource` JSON resource
 - Administration pages for Users, Roles and Permissions backed by ASP.NET Identity and ABP permissions
 - EF6 Code First migrations plus a `DbMigrator` console application with seed data
-- Basic Theme layout with self-hosted Lexend fonts (no external Google Fonts requests)
+- Selectable UI theme: Basic Theme (default) or AdminLTE 4, with self-hosted Lexend fonts (no external Google Fonts requests)
+- Selectable icon pack: Font Awesome (default), Bootstrap Icons, or both
 - ABP-provided JavaScript/CSS from `@abp/*` 11.0.1 packs in `Content/abp` and MVC 5 compatibility/glue in `Content/abp/mvc5`
 - Client package management with pnpm, Gulp, `pnpm-lock.yaml`, `abp.resourcemapping.js` and `gulpfile.js`
 
-The template intentionally omits Home, Jobs/Hangfire, BlobStoring pages, VirtualFiles, RealTime/SignalR pages, MailKit and localization UI. The reusable framework modules for those features remain in the repository if you want to add them back.
+The template intentionally omits Jobs/Hangfire, BlobStoring pages, VirtualFiles, RealTime/SignalR pages, MailKit, multi-language UI and a language switcher; the English localization resource is still used by Razor views and client scripts. The reusable framework modules for the omitted application features remain in the repository if you want to add them back.
+
+## ABP Studio 4.0.2 MVC template parity
+
+The template mirrors the portable UI and behavior of the ABP Studio 4.0.2 MVC standard template with the `books_sample` option: Getting Started Home page, Book Store menu group, reference Books/Authors tables and modals, localized confirmation/success messages and enum labels, Excel export buttons and download endpoints, `AuthorLookupDto`/`AuthorConsts`, permissions grouped as `TemplatePrefix`, and audit `CreationTime` values exposed on the DTOs. The template keeps its additive features (Selectable Basic/AdminLTE theme, icon pack choice, `Isbn` object-extension demo, Dynamic Forms, FluentValidation/Validly). Platform-specific pieces of the Studio template are mapped or omitted: Razor Pages are MVC 5 controllers/views, modern ABP packages for AuthServer/OpenIddict, Blazor, MAUI and tenant/SaaS modules are not applicable to this single-tenant MVC 5 + OWIN + Web API 2 host. MiniExcel replaces `IRemoteStreamContent` with a `byte[]` response written by an attribute-routed Web API controller (`GET /api/app/book/as-excel-file?downloadToken=...` and `/api/app/author/as-excel-file`).
 
 ## Layered structure
 
@@ -77,7 +85,22 @@ From the repository root:
 
 ```powershell
 ./templates/New-AbpAspNetApp.ps1 -Name Acme.BookStore
+
+# AdminLTE 4 theme with Bootstrap Icons
+./templates/New-AbpAspNetApp.ps1 -Name Acme.BookStore -UiTheme adminlte -IconPack bootstrap-icons
+
+# Basic Theme with both Font Awesome and Bootstrap Icons
+./templates/New-AbpAspNetApp.ps1 -Name Acme.BookStore -UiTheme basic -IconPack both
 ```
+
+Supported template options:
+
+| Option | Values | Default | Description |
+| --- | --- | --- | --- |
+| `-UiTheme` / `--uiTheme` | `basic`, `adminlte` | `basic` | Basic Theme top navigation or AdminLTE 4 sidebar layout. |
+| `-IconPack` / `--iconPack` | `font-awesome`, `bootstrap-icons`, `both` | `font-awesome` | Icon font included by the layouts and used by generated views/scripts. |
+
+AdminLTE uses the npm `admin-lte` 4.x distribution (`Content/libs/admin-lte`) and the template includes AdminLTE layouts under `Views/Shared` with theme integration assets in `Content/abp/themes/adminlte`. Bootstrap Icons uses the npm `bootstrap-icons` distribution under `Content/libs/bootstrap-icons`; when Bootstrap Icons is selected without Font Awesome, a small `Content/css/bootstrap-icons-compat.css` maps the Font Awesome classes used internally by the unmodified upstream ABP Theme.Shared scripts.
 
 This creates a linked application under `samples/Acme.BookStore`.
 
@@ -240,9 +263,33 @@ Framework integration:
 
 - MVC 5: `AbpExtraPropertiesDictionaryModelBinderProvider` binds `ExtraProperties[...]` form/query values; `AbpMvcValidationFilter` converts nested request values; `AbpExtensionPropertiesHtmlHelper` (`@Html.AbpExtensionProperties(...)`) renders configured fields; modals in `Views/Books`, `Views/Users` and `Views/Roles` call the helper.
 - Web API 2: `AbpApiExtraPropertiesFilter` normalizes JSON tokens and converts extension properties before validation.
-- Client metadata: `CachedObjectExtensionsDtoService` adds `objectExtensions` to `/Abp/ApplicationConfigurationScript`; the upstream `Content/abp/theme-shared/ui-extensions.js` exposes `abp.ui.extensions.tableColumns` / `entityActions` from that metadata (for example `abp.ui.extensions.tableColumns.get('templateApp.book').columns.toArray()`). `Content/abp/mvc5/abp.mvc5.js` keeps the MVC 5 configuration/metadata adapter, `abp.objectExtensions.serializeForm(...)` and the `abp.utils.common.LinkedList` shim used by `ui-extensions.js`; `Content/abp/mvc5/abp.validation.js` maps `ExtraProperties[...]` server member names to inputs.
+- Client metadata: `CachedObjectExtensionsDtoService` adds `objectExtensions` to `/Abp/ApplicationConfigurationScript`; the upstream `Content/abp/theme-shared/ui-extensions.js` exposes `abp.ui.extensions.tableColumns` / `entityActions` from that metadata (for example `abp.ui.extensions.tableColumns.get(abp.utils.toCamelCase('TemplatePrefix') + '.book').columns.toArray()`). `Content/abp/mvc5/abp.mvc5.js` keeps the MVC 5 configuration/metadata adapter, `abp.objectExtensions.serializeForm(...)` and the `abp.utils.common.LinkedList` shim used by `ui-extensions.js`; `Content/abp/mvc5/abp.validation.js` maps `ExtraProperties[...]` server member names to inputs.
 - Remote-lookup extension properties render as `.auto-complete-select` markup with `data-autocomplete-*` attributes; upstream `dom-event-handlers.js` initializes Select2 and creates the hidden `_Text` input.
 
+## Typed lambda-expression helpers
+
+`Volo.Abp.AspNet.Mvc.Expressions` provides our own strongly typed controller-action lambda helpers inspired by `System.Web.Mvc.Expressions` (MIT, Ivaylo Kenov). No NuGet dependency is required and the namespace is imported in `Views/Web.config`.
+
+```csharp
+using Volo.Abp.AspNet.Mvc.Expressions;
+
+Url.Action<BooksController>(c => c.EditModal(id))
+Html.ActionLink<BooksController>("Books", c => c.Index())
+Html.BeginForm<BooksController>(c => c.CreateModal(), FormMethod.Post)
+Ajax.ActionLink<BooksController>("Books", c => c.Index(), ajaxOptions: new AjaxOptions())
+RedirectToAction<HomeController>(c => c.Index())
+ModelState.AddModelError<CreateUpdateBookDto>(m => m.Name, "Invalid name.");
+```
+
+Supported helpers:
+
+- `UrlHelper.Action<TController>` (`Expression<Action<TController>>` and async `Func<TController, Task>`)
+- `HtmlHelper.ActionLink`, `BeginForm`, `RenderAction`, `Action` (sync and async action expressions)
+- `AjaxHelper.ActionLink`, `BeginForm` (sync and async action expressions)
+- `Controller.RedirectToAction` / `RedirectToActionPermanent` for same-controller and cross-controller redirects
+- `ModelStateDictionary.AddModelError<TModel>` for properties, nested properties, indexers and exceptions
+
+The implementation supports `[ActionName]`, `[RouteArea]`, `Areas.<Area>` namespaces, closures/captured variables, enums/nullable parameters and explicit route values. Controller/action/area metadata is cached and simple expression arguments are evaluated without compiling a delegate when possible.
 ## Dynamic Forms
 
 MVC 5 equivalent of modern ABP's `abp-dynamic-form` tag helper, exposed as an HTML Helper extension in `Volo.Abp.AspNet.Mvc.DynamicForms`:
@@ -260,7 +307,7 @@ MVC 5 equivalent of modern ABP's `abp-dynamic-form` tag helper, exposed as an HT
 })
 ```
 
-`@Html.AbpDynamicForm(Model, ...)` renders a complete `<form>` with antiforgery token and optional submit button; `@Html.AbpDynamicFormFields(Model, ...)` renders fields only for existing modal forms; `@Html.AbpFormContent(Model, ...)` is the MVC 5 equivalent of `<abp-form-content />`. `AbpDynamicFormOptions.BeforeFieldsHtml` and `AfterFieldsHtml` place custom content before/after the generated fields. The Books and Authors create/edit modals use the fields helper and upstream `modal-manager.js`; modal forms mark custom-submit forms with `data-ajaxForm="false"` and serialize fields with upstream `$form.serializeFormToObject(true)`. The Book modals select an author through `AbpDynamicFormOptions.Items["AuthorId"]`, and the `TemplatePrefixApplicationModule` configured `Isbn` extension property is rendered automatically when `ModuleName`/`EntityName` are provided. Date fields render `<abp-date-picker>` / `<abp-date-range-picker>` markup initialized by upstream `date-range-picker-extensions.js`; table extension columns use `abp.ui.extensions.tableColumns.get('templateApp.book').columns.toArray()`.
+`@Html.AbpDynamicForm(Model, ...)` renders a complete `<form>` with antiforgery token and optional submit button; `@Html.AbpDynamicFormFields(Model, ...)` renders fields only for existing modal forms; `@Html.AbpFormContent(Model, ...)` is the MVC 5 equivalent of `<abp-form-content />`. `AbpDynamicFormOptions.BeforeFieldsHtml` and `AfterFieldsHtml` place custom content before/after the generated fields. The Books and Authors create/edit modals are standard MVC partial forms that post to `BooksController`/`AuthorsController` `CreateModal`/`EditModal` actions with an antiforgery token; upstream `modal-manager.js` + `jquery-form-extensions.js` submit them through `abpAjaxForm` and `dom-event-handlers.js` attaches unobtrusive client validation, so no custom modal scripts are needed. The Book modals select an author through `AbpDynamicFormOptions.Items["AuthorId"]`, and the `TemplatePrefixApplicationModule` configured `Isbn` extension property is rendered automatically when `ModuleName`/`EntityName` are provided. Date fields render `<abp-date-picker>` / `<abp-date-range-picker>` markup initialized by upstream `date-range-picker-extensions.js`; table extension columns use `abp.ui.extensions.tableColumns.get(abp.utils.toCamelCase('TemplatePrefix') + '.book').columns.toArray()`.
 
 Supported annotations include `[DisplayOrder]`, `[DynamicFormIgnore]`, `[Display]`, `[Required]`, `[StringLength]`, `[MinLength]`, `[MaxLength]`, `[Range]`, `[RegularExpression]`, `[DataType]`, `[Placeholder]`, `[TextArea]`, `[InputInfoText]`, `[SelectItems]`, `[AbpRadioButton]`, `[AutoCompleteSelect]`, `[DatePicker]`, `[DateRangePicker]`, `[DisabledInput]`, `[ReadOnlyInput]`, `[FormControlSize]`, `[AutoFocus]`, and `[DisplayFormat]`. Generated controls include unobtrusive `data-val-*` validation attributes, proper `disabled`/`readonly` state, `autofocus`, custom `id`/`name`, and formatted values.
 
@@ -389,15 +436,15 @@ pnpm libs:clean  # remove generated Content/libs files
 
 ## Frontend notes
 
-- Static frontend assets under `Content/` use plain `Url.Content` URLs because they are served as versioned library files. View-specific `Views/**/*.cshtml.js` scripts, including modal scripts, use the shared `Url.AssetUrl` helper to append a last-write timestamp for cache busting.
+- Static frontend assets under `Content/` use plain `Url.Content` URLs because they are served as versioned library files. View-specific `Views/**/*.cshtml.js` scripts use the shared `Url.AssetUrl` extension from `Volo.Abp.AspNet.Mvc.Extensions` to append a last-write timestamp for cache busting; permission-gated UI uses the `Html.IsGranted` extension (`Volo.Abp.AspNet.Mvc.Authorization`) that resolves `IPermissionChecker` from the current OWIN request.
 - `Content/abp/themes/basic/fonts/lexend/` contains the self-hosted Lexend WOFF2 files used by `googlefonts.css`. No external font service is requested at runtime.
 - Page scripts live next to their views as `Views/**/*.cshtml.js`; user custom CSS/JS belongs under `Content/css`/`Content/js` or any application folder.
 
 ## Content layout
 
-- `Content/abp/` - ABP-provided client files copied from `@abp/*` 11.0.1 packs (`core`, `jquery`, `jquery-validation`, `jquery-validation-unobtrusive`, `timeago`, `luxon`, `bootstrap`, `bootstrap-datepicker`, `bootstrap-daterangepicker`) and the Basic Theme under `Content/abp/themes/basic`. Managed folders are cleaned/re-copied by `pnpm libs`.
+- `Content/abp/` - ABP-provided client files copied from `@abp/*` 11.0.1 packs (`core`, `jquery`, `jquery-validation`, `jquery-validation-unobtrusive`, `timeago`, `luxon`, `bootstrap`, `bootstrap-datepicker`, `bootstrap-daterangepicker`) and theme assets under `Content/abp/themes/basic` and `Content/abp/themes/adminlte`. Managed folders are cleaned/re-copied by `pnpm libs`.
 - `Content/abp/theme-shared/` - upstream ABP 11.0.1 Theme.Shared client files (`jquery-extensions.js`, `jquery-form-extensions.js`, `abp-sweetalert2.js`, `abp-toast.js`, `abp-toast.css`, `dom-event-handlers.js`, `datatables-extensions.js`, `datatables-styles.css`, `ui-extensions.js`, `modal-manager.js`, `date-range-picker-extensions.js`, `date-range-picker-styles.css`, `widget-manager.js`, `authentication-state-listener.js`).
 - `Content/abp/mvc5/` - System.Web MVC 5 compatibility/glue only (`abp.mvc5.js`, `abp.ajax.js`, `abp.validation.js`). Never touched by `gulp clean`.
 - `Content/libs/` - pure third-party vendor libraries copied from npm.
 - `Content/css/` and `Content/js/` - application custom code (`Content/css/datatables-extensions.css` is the project-provided custom stylesheet).
-- Request-localization UI is disabled in the template (`EnableRequestLocalization = false`) and the UI is English-only; `/Abp/ApplicationLocalizationScript` still provides the English `AbpUi` strings required by the upstream Theme.Shared scripts.
+- Request-localization UI is disabled in the template (`EnableRequestLocalization = false`) and the UI is English-only. `/Abp/ApplicationLocalizationScript` provides the English `TemplatePrefix` resource values (menus, columns, actions, enum labels, confirmations and notifications from `Localization/TemplatePrefix/en.json`) plus `AbpUi` strings required by the upstream Theme.Shared scripts, with culture fallback (for example `en-US` to `en`).

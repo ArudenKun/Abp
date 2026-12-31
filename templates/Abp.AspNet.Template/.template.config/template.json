@@ -19,6 +19,46 @@
       "defaultValue": "App",
       "replaces": "TemplatePrefix",
       "isRequired": true
+    },
+    "uiTheme": {
+      "type": "parameter",
+      "datatype": "choice",
+      "description": "The UI theme to use (basic or adminlte).",
+      "defaultValue": "basic",
+      "choices": [
+        {
+          "choice": "basic",
+          "description": "ABP Basic Theme with top navigation."
+        },
+        {
+          "choice": "adminlte",
+          "description": "AdminLTE 4 theme with sidebar navigation."
+        }
+      ],
+      "replaces": "TemplateUiTheme",
+      "isRequired": false
+    },
+    "iconPack": {
+      "type": "parameter",
+      "datatype": "choice",
+      "description": "The icon pack to include (font-awesome, bootstrap-icons or both).",
+      "defaultValue": "font-awesome",
+      "choices": [
+        {
+          "choice": "font-awesome",
+          "description": "Font Awesome 6."
+        },
+        {
+          "choice": "bootstrap-icons",
+          "description": "Bootstrap Icons."
+        },
+        {
+          "choice": "both",
+          "description": "Both Font Awesome and Bootstrap Icons."
+        }
+      ],
+      "replaces": "TemplateIconPack",
+      "isRequired": false
     }
   }
 }

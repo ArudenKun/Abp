@@ -88,7 +88,7 @@ public class TemplatePrefixDataSeedContributor : IDataSeedContributor, ITransien
                 new Book(
                     Guid.NewGuid(),
                     "Clean Architecture",
-                    BookType.Classic,
+                    BookType.Fantastic,
                     new DateTime(2017, 9, 20),
                     42.50f,
                     robert.Id

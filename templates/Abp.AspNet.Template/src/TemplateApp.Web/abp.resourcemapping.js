@@ -7,6 +7,8 @@ module.exports = {
     clean: [
         "@libs/bootstrap",
         "@libs/font-awesome",
+        "@libs/admin-lte",
+        "@libs/bootstrap-icons",
         "@libs/jquery",
         "@libs/signalr",
         "@libs/sweetalert2",
@@ -34,6 +36,13 @@ module.exports = {
 
         "@node_modules/@fortawesome/fontawesome-free/css/all.min.css": "@libs/font-awesome/css/",
         "@node_modules/@fortawesome/fontawesome-free/webfonts/*": "@libs/font-awesome/webfonts/",
+
+        "@node_modules/admin-lte/dist/css/adminlte.min.css": "@libs/admin-lte/css/",
+        "@node_modules/admin-lte/dist/js/adminlte.min.js": "@libs/admin-lte/js/",
+        "@node_modules/admin-lte/dist/assets/*": "@libs/admin-lte/assets/",
+
+        "@node_modules/bootstrap-icons/font/bootstrap-icons.min.css": "@libs/bootstrap-icons/font/",
+        "@node_modules/bootstrap-icons/font/fonts/*": "@libs/bootstrap-icons/font/fonts/",
 
         "@node_modules/jquery/dist/jquery.min.js": "@libs/jquery/",
         "@node_modules/jquery-validation/dist/jquery.validate.min.js": "@libs/jquery/",

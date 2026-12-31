@@ -1,0 +1,33 @@
+/* Minimal Font Awesome class aliases for upstream ABP Theme.Shared scripts and helpers when only Bootstrap Icons is selected. */
+.fa,
+.fa::before {
+    display: inline-block;
+    font-family: "bootstrap-icons" !important;
+    font-style: normal;
+    font-weight: 400 !important;
+    font-variant: normal;
+    line-height: 1;
+    text-transform: none;
+    vertical-align: -0.125em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.fa-check::before { content: "\f272"; }
+.fa-info-circle::before { content: "\f431"; }
+.fa-exclamation-triangle::before { content: "\f33b"; }
+.fa-exclamation-circle::before { content: "\f333"; }
+.fa-times::before,
+.fa-close::before { content: "\f659"; }
+.fa-calendar::before { content: "\f1e8"; }
+.fa-cog::before { content: "\f3e5"; }
+.fa-spinner::before { content: "\f130"; }
+
+.fa-spin {
+    animation: bootstrap-icons-fa-spin 2s infinite linear;
+}
+
+@keyframes bootstrap-icons-fa-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}

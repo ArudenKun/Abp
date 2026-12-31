@@ -25,9 +25,54 @@
                 processing: true,
                 paging: true,
                 searching: true,
-                order: [[0, 'asc']],
+                order: [[1, 'asc']],
                 ajax: abp.libs.datatables.createAjax(abp.services.app.identityRole.getList),
                 columnDefs: [
+                    {
+                        title: 'Actions',
+                        rowAction: {
+                            items: (function () {
+                                var items = [];
+                                if (canUpdate) {
+                                    items.push({
+                                        text: 'Edit',
+                                        iconClass: window.appIcons.edit,
+                                        action: function (data) {
+                                            editModal.open({ id: data.record.id });
+                                        }
+                                    });
+                                }
+                                if (canDelete) {
+                                    items.push({
+                                        text: 'Delete',
+                                        iconClass: window.appIcons.trash,
+                                        visible: function (data) {
+                                            return !data.isStatic;
+                                        },
+                                        confirmMessage: function (data) {
+                                            return 'Are you sure you want to delete role "' +
+                                                data.record.name + '"?';
+                                        },
+                                        action: function (data) {
+                                            abp.services.app.identityRole['delete'](data.record.id)
+                                                .done(function () {
+                                                    abp.notify.success('Role deleted.');
+                                                    dataTable.ajax.reloadEx();
+                                                });
+                                        }
+                                    });
+                                }
+                                if (items.length === 0) {
+                                    items.push({
+                                        text: 'Actions',
+                                        enabled: function () { return false; },
+                                        action: function () { }
+                                    });
+                                }
+                                return items;
+                            })()
+                        }
+                    },
                     {
                         title: 'Role name',
                         data: 'name'
@@ -55,51 +100,6 @@
                         title: 'Creation time',
                         data: 'creationTime',
                         dataFormat: 'datetime'
-                    },
-                    {
-                        title: 'Actions',
-                        rowAction: {
-                            items: (function () {
-                                var items = [];
-                                if (canUpdate) {
-                                    items.push({
-                                        text: 'Edit',
-                                        iconClass: 'fa fa-edit',
-                                        action: function (data) {
-                                            editModal.open({ id: data.record.id });
-                                        }
-                                    });
-                                }
-                                if (canDelete) {
-                                    items.push({
-                                        text: 'Delete',
-                                        iconClass: 'fa fa-trash',
-                                        visible: function (data) {
-                                            return !data.isStatic;
-                                        },
-                                        confirmMessage: function (data) {
-                                            return 'Are you sure you want to delete role "' +
-                                                data.record.name + '"?';
-                                        },
-                                        action: function (data) {
-                                            abp.services.app.identityRole['delete'](data.record.id)
-                                                .done(function () {
-                                                    abp.notify.success('Role deleted.');
-                                                    dataTable.ajax.reloadEx();
-                                                });
-                                        }
-                                    });
-                                }
-                                if (items.length === 0) {
-                                    items.push({
-                                        text: 'Actions',
-                                        enabled: function () { return false; },
-                                        action: function () { }
-                                    });
-                                }
-                                return items;
-                            })()
-                        }
                     }
                 ].concat(abp.ui.extensions.tableColumns.get('identity.role').columns.toArray())
             })

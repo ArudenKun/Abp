@@ -2,21 +2,11 @@
     'use strict';
 
     $(function () {
-        var $page = $('#AuthorsPage');
-
-        var createModal = new abp.ModalManager({
-            viewUrl: $page.data('createModalUrl'),
-            scriptUrl: $page.data('createScriptUrl'),
-            modalClass: 'AuthorCreateModal'
-        });
-
-        var editModal = new abp.ModalManager({
-            viewUrl: $page.data('editModalUrl'),
-            scriptUrl: $page.data('editScriptUrl'),
-            modalClass: 'AuthorEditModal'
-        });
-
-        var canUpdate = abp.auth.isGranted('SampleApp.Authors.Update');
+        var l = abp.localization.getResource('SampleApp');
+        var authorService = abp.services.app.author;
+        var createModal = new abp.ModalManager(abp.appPath + 'Authors/CreateModal');
+        var editModal = new abp.ModalManager(abp.appPath + 'Authors/EditModal');
+        var canEdit = abp.auth.isGranted('SampleApp.Authors.Update');
         var canDelete = abp.auth.isGranted('SampleApp.Authors.Delete');
 
         var dataTable = $('#AuthorsTable').DataTable(
@@ -24,69 +14,67 @@
                 serverSide: true,
                 processing: true,
                 paging: true,
-                searching: true,
-                order: [[0, 'asc']],
-                ajax: abp.libs.datatables.createAjax(abp.services.app.author.getList),
+                order: [[1, 'asc']],
+                searching: false,
+                scrollX: true,
+                ajax: abp.libs.datatables.createAjax(authorService.getList),
                 columnDefs: [
-                    { title: 'Name', data: 'name' },
-                    { title: 'Birth date', data: 'birthDate', dataFormat: 'date' },
-                    { title: 'Short bio', data: 'shortBio' },
                     {
-                        title: 'Actions',
+                        title: l('Actions'),
                         rowAction: {
-                            items: (function () {
-                                var items = [];
-                                if (canUpdate) {
-                                    items.push({
-                                        text: 'Edit',
-                                        iconClass: 'fa fa-edit',
-                                        action: function (data) {
-                                            editModal.open({ id: data.record.id });
-                                        }
-                                    });
+                            items: [
+                                {
+                                    text: l('Edit'),
+                                    iconClass: window.appIcons.edit,
+                                    visible: canEdit,
+                                    action: function (data) {
+                                        editModal.open({ id: data.record.id });
+                                    }
+                                },
+                                {
+                                    text: l('Delete'),
+                                    iconClass: window.appIcons.trash,
+                                    visible: canDelete,
+                                    confirmMessage: function (data) {
+                                        return l('AuthorDeletionConfirmationMessage', data.record.name);
+                                    },
+                                    action: function (data) {
+                                        authorService['delete'](data.record.id).then(function () {
+                                            abp.notify.success(l('DeletedSuccessfully'));
+                                            dataTable.ajax.reload();
+                                        });
+                                    }
                                 }
-                                if (canDelete) {
-                                    items.push({
-                                        text: 'Delete',
-                                        iconClass: 'fa fa-trash',
-                                        confirmMessage: function (data) {
-                                            return 'Are you sure you want to delete author "' + data.record.name + '"?';
-                                        },
-                                        action: function (data) {
-                                            abp.services.app.author['delete'](data.record.id)
-                                                .done(function () {
-                                                    abp.notify.success('Author deleted.');
-                                                    dataTable.ajax.reloadEx();
-                                                });
-                                        }
-                                    });
-                                }
-                                if (items.length === 0) {
-                                    items.push({
-                                        text: 'Actions',
-                                        enabled: function () { return false; },
-                                        action: function () { }
-                                    });
-                                }
-                                return items;
-                            })()
+                            ]
                         }
-                    }
+                    },
+                    { title: l('Name'), data: 'name' },
+                    { title: l('BirthDate'), data: 'birthDate', dataFormat: 'datetime' },
+                    { title: l('ShortBio'), data: 'shortBio' },
+                    { title: l('CreationTime'), data: 'creationTime', dataFormat: 'datetime' }
                 ]
             })
         );
 
         createModal.onResult(function () {
-            dataTable.ajax.reloadEx();
+            abp.notify.success(l('CreatedSuccessfully'));
+            dataTable.ajax.reload();
         });
-
         editModal.onResult(function () {
-            dataTable.ajax.reloadEx();
+            abp.notify.success(l('SavedSuccessfully'));
+            dataTable.ajax.reload();
         });
 
-        $('#CreateAuthorButton').on('click', function (e) {
+        $('#NewAuthorButton').on('click', function (e) {
             e.preventDefault();
             createModal.open();
+        });
+
+        $('#ExportAuthorsToExcelButton').on('click', function (e) {
+            e.preventDefault();
+            authorService.getDownloadToken().then(function (result) {
+                window.location.href = abp.appPath + 'api/app/author/as-excel-file?downloadToken=' + encodeURIComponent(result.token);
+            });
         });
     });
 

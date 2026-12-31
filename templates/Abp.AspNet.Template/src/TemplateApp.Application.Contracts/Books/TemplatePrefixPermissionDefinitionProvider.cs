@@ -1,3 +1,4 @@
+using TemplateApp.Localization;
 using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.Localization;
 using Volo.Abp.MultiTenancy;
@@ -8,58 +9,21 @@ public class TemplatePrefixPermissionDefinitionProvider : PermissionDefinitionPr
 {
     public override void Define(IPermissionDefinitionContext context)
     {
-        var bookGroup = context.AddGroup(
-            TemplatePrefixPermissions.BooksGroup,
-            new FixedLocalizableString("Books")
-        );
+        var myGroup = context.AddGroup(TemplatePrefixPermissions.GroupName, L("Permission:TemplatePrefix"));
 
-        var books = bookGroup.AddPermission(
-            TemplatePrefixPermissions.Books.Default,
-            new FixedLocalizableString("Books"),
-            MultiTenancySides.Both
-        );
+        var booksPermission = myGroup.AddPermission(TemplatePrefixPermissions.Books.Default, L("Permission:Books"));
+        booksPermission.AddChild(TemplatePrefixPermissions.Books.Create, L("Permission:Books.Create"));
+        booksPermission.AddChild(TemplatePrefixPermissions.Books.Edit, L("Permission:Books.Edit"));
+        booksPermission.AddChild(TemplatePrefixPermissions.Books.Delete, L("Permission:Books.Delete"));
 
-        books.AddChild(
-            TemplatePrefixPermissions.Books.Create,
-            new FixedLocalizableString("Create"),
-            MultiTenancySides.Both
-        );
-        books.AddChild(
-            TemplatePrefixPermissions.Books.Update,
-            new FixedLocalizableString("Update"),
-            MultiTenancySides.Both
-        );
-        books.AddChild(
-            TemplatePrefixPermissions.Books.Delete,
-            new FixedLocalizableString("Delete"),
-            MultiTenancySides.Both
-        );
+        var authorsPermission = myGroup.AddPermission(TemplatePrefixPermissions.Authors.Default, L("Permission:Authors"));
+        authorsPermission.AddChild(TemplatePrefixPermissions.Authors.Create, L("Permission:Authors.Create"));
+        authorsPermission.AddChild(TemplatePrefixPermissions.Authors.Edit, L("Permission:Authors.Edit"));
+        authorsPermission.AddChild(TemplatePrefixPermissions.Authors.Delete, L("Permission:Authors.Delete"));
+    }
 
-        var authorGroup = context.AddGroup(
-            TemplatePrefixPermissions.AuthorsGroup,
-            new FixedLocalizableString("Authors")
-        );
-
-        var authors = authorGroup.AddPermission(
-            TemplatePrefixPermissions.Authors.Default,
-            new FixedLocalizableString("Authors"),
-            MultiTenancySides.Both
-        );
-
-        authors.AddChild(
-            TemplatePrefixPermissions.Authors.Create,
-            new FixedLocalizableString("Create"),
-            MultiTenancySides.Both
-        );
-        authors.AddChild(
-            TemplatePrefixPermissions.Authors.Update,
-            new FixedLocalizableString("Update"),
-            MultiTenancySides.Both
-        );
-        authors.AddChild(
-            TemplatePrefixPermissions.Authors.Delete,
-            new FixedLocalizableString("Delete"),
-            MultiTenancySides.Both
-        );
+    private static LocalizableString L(string name)
+    {
+        return LocalizableString.Create<TemplatePrefixResource>(name);
     }
 }

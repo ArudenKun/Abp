@@ -433,7 +433,7 @@ internal static class AbpFormFieldRenderer
         AppendInfoAria(select, field);
 
         var options = new StringBuilder();
-        if (!field.Multiple)
+        if (!field.Multiple && !field.Required)
         {
             options.AppendLine("        <option value=\"\"></option>");
         }

@@ -62,12 +62,18 @@ importers:
       '@fortawesome/fontawesome-free':
         specifier: 6.5.2
         version: 6.5.2
+      admin-lte:
+        specifier: 4.10.6
+        version: 4.10.6(bootstrap@5.3.8(@popperjs/core@2.11.8))
       bootstrap:
-        specifier: 5.3.3
-        version: 5.3.3(@popperjs/core@2.11.8)
+        specifier: 5.3.8
+        version: 5.3.8(@popperjs/core@2.11.8)
       bootstrap-datepicker:
         specifier: 1.10.1
         version: 1.10.1
+      bootstrap-icons:
+        specifier: 1.13.2
+        version: 1.13.2
       datatables.net:
         specifier: 2.3.8
         version: 2.3.8
@@ -215,6 +221,12 @@ packages:
     resolution: {integrity: sha512-h8lQ8tacZYnR3vNQTgibj+tODHI5/+l06Au2Pcriv/Gmet0eaj4TwWH41sO9wnHDiQsEj19q0drzdWdeAHtweg==}
     engines: {node: '>=6.5'}
 
+  admin-lte@4.10.6:
+    resolution: {integrity: sha512-lrUk310OwOOzzwMl9mw0oVO8W4YXL6yamKeLSs/gDtIRgI4wVnRmYCY9A+oVG0B5Bcz2QroTTuMR7xBGHD8ldw==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      bootstrap: ^5.3.8
+
   aggregate-error@3.1.0:
     resolution: {integrity: sha512-4I7Td01quW/RpocfNayFdFVk1qSuoh0E7JrbRJ16nH01HhKFQ88INq9Sd+nd72zqRySlr9BmDA8xlEJ6vJMrYA==}
     engines: {node: '>=8'}
@@ -287,8 +299,11 @@ packages:
   bootstrap-datepicker@1.10.1:
     resolution: {integrity: sha512-GIe+fsLp9Hi30oW7L2v2Q9/a4+aojrIA2p4ZagtLuKw2lpfQgjJjM0L6vl/lYQydGXWUbpoKbEC/O5tzWIkEKQ==}
 
-  bootstrap@5.3.3:
-    resolution: {integrity: sha512-8HLCdWgyoMguSO9o+aH+iuZ+aht+mzW0u3HIMzVu7Srrpv7EBBxTnrFlSCskwdY1+EOFQSm7uMJhNQHkdPcmjg==}
+  bootstrap-icons@1.13.2:
+    resolution: {integrity: sha512-fAU1Ly3dH7hwRg+CB8EZ0Vl0fF80zgXHeUVJyfUOKzoURr+TbwISbCW5tKUoQLERaWYG2emTCybcPbD96hdD1A==}
+
+  bootstrap@5.3.8:
+    resolution: {integrity: sha512-HP1SZDqaLDPwsNiqRqi5NcP0SSXciX2s9E+RyqJIIqGo+vJeN5AJVM98CXmW/Wux0nQ5L7jeWUdplCEf0Ee+tg==}
     peerDependencies:
       '@popperjs/core': ^2.11.8
 
@@ -1143,6 +1158,10 @@ snapshots:
     dependencies:
       event-target-shim: 5.0.1
 
+  admin-lte@4.10.6(bootstrap@5.3.8(@popperjs/core@2.11.8)):
+    dependencies:
+      bootstrap: 5.3.8(@popperjs/core@2.11.8)
+
   aggregate-error@3.1.0:
     dependencies:
       clean-stack: 2.2.0
@@ -1201,7 +1220,9 @@ snapshots:
     dependencies:
       jquery: 3.7.1
 
-  bootstrap@5.3.3(@popperjs/core@2.11.8):
+  bootstrap-icons@1.13.2: {}
+
+  bootstrap@5.3.8(@popperjs/core@2.11.8):
     dependencies:
       '@popperjs/core': 2.11.8
 
@@ -1738,7 +1759,7 @@ snapshots:
 
   select2-bootstrap-5-theme@1.3.0(@popperjs/core@2.11.8):
     dependencies:
-      bootstrap: 5.3.3(@popperjs/core@2.11.8)
+      bootstrap: 5.3.8(@popperjs/core@2.11.8)
     transitivePeerDependencies:
       - '@popperjs/core'
 

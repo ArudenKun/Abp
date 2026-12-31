@@ -1,0 +1,113 @@
+@using Abp.AspNet.SampleApp
+@{
+    Layout = null;
+    var appName = SampleAppLocalizer.L("AppName");
+    var pageTitle = ViewBag.Title == null ? appName : ViewBag.Title + " | " + appName;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    @Html.Partial("_AdminLteColorMode")
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <link rel="icon" href="@Url.Content("~/Content/abp/themes/adminlte/favicon.svg")" type="image/svg+xml" />
+    <title>@pageTitle</title>
+    <link rel="stylesheet" href="@Url.Content("~/Content/libs/bootstrap/bootstrap.min.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/libs/bootstrap-icons/font/bootstrap-icons.min.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/css/bootstrap-icons-compat.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/libs/admin-lte/css/adminlte.min.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/libs/datatables/dataTables.bootstrap5.min.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/libs/datatables/responsive.bootstrap5.min.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/abp/theme-shared/datatables-styles.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/abp/theme-shared/date-range-picker-styles.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/css/datatables-extensions.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/abp/core/abp.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/abp/theme-shared/abp-toast.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/libs/sweetalert2/sweetalert2.min.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/libs/select2/css/select2.min.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/libs/select2/css/select2-bootstrap-5-theme.min.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/libs/bootstrap-datepicker/bootstrap-datepicker3.min.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/abp/bootstrap-daterangepicker/daterangepicker.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/abp/themes/adminlte/googlefonts.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/abp/themes/adminlte/layout.css")" />
+    @RenderSection("styles", false)
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+    <div class="app-wrapper">
+        @Html.Partial("_AdminLteHeader")
+        @Html.Partial("_AdminLteSidebar")
+        <main class="app-main">
+            <div class="app-content-header">
+                <div class="container-fluid">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h3 class="mb-0 app-header-title">@ViewBag.Title</h3>
+                        </div>
+                        <div class="col-auto text-end">
+                            @RenderSection("content_toolbar", false)
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="app-content">
+                <div class="container-fluid">
+                    @Html.Partial("_PageAlerts")
+                    @RenderBody()
+                </div>
+            </div>
+        </main>
+        <footer class="app-footer">
+            <div class="float-end d-none d-sm-inline">@appName</div>
+            <strong>&copy; @DateTime.Now.Year</strong>
+        </footer>
+    </div>
+
+    <script src="@Url.Content("~/Content/libs/jquery/jquery.min.js")"></script>
+    <script src="@Url.Content("~/Content/libs/bootstrap/bootstrap.bundle.min.js")"></script>
+    <script src="@Url.Content("~/Content/libs/admin-lte/js/adminlte.min.js")"></script>
+    <script src="@Url.Content("~/Content/libs/moment/moment.min.js")"></script>
+    <script src="@Url.Content("~/Content/libs/luxon/luxon.min.js")"></script>
+    <script src="@Url.Content("~/Content/libs/select2/js/select2.min.js")"></script>
+    <script src="@Url.Content("~/Content/abp/bootstrap-datepicker/bootstrap-datepicker.js")"></script>
+    <script src="@Url.Content("~/Content/abp/bootstrap-daterangepicker/daterangepicker.js")"></script>
+    <script src="@Url.Content("~/Content/libs/datatables/dataTables.min.js")"></script>
+    <script src="@Url.Content("~/Content/libs/datatables/dataTables.bootstrap5.min.js")"></script>
+    <script src="@Url.Content("~/Content/libs/datatables/dataTables.responsive.min.js")"></script>
+    <script src="@Url.Content("~/Content/libs/datatables/responsive.bootstrap5.min.js")"></script>
+    <script src="@Url.Content("~/Content/libs/jquery/jquery.validate.min.js")"></script>
+    <script src="@Url.Content("~/Content/abp/jquery-validation/abp.jquery.validate.js")"></script>
+    <script src="@Url.Content("~/Content/abp/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js")"></script>
+    <script src="@Url.Content("~/Content/libs/sweetalert2/sweetalert2.all.min.js")"></script>
+    <script src="@Url.Content("~/Content/abp/core/abp.js")"></script>
+    <script src="@Url.Content("~/Content/abp/jquery/abp.jquery.js")"></script>
+    <script src="@Url.Content("~/Content/abp/mvc5/abp.mvc5.js")"></script>
+    <script src="@Url.Content("~/Content/abp/theme-shared/jquery-extensions.js")"></script>
+    <script src="@Url.Content("~/Content/abp/theme-shared/jquery-form-extensions.js")"></script>
+    <script src="@Url.Content("~/Content/abp/luxon/abp.luxon.js")"></script>
+    <script src="@Url.Content("~/Content/abp/mvc5/abp.ajax.js")"></script>
+    <script src="@Url.Content("~/Content/abp/mvc5/abp.validation.js")"></script>
+    <script src="@Url.Content("~/Content/libs/timeago/timeago.full.min.js")"></script>
+    <script src="@Url.Content("~/Content/abp/timeago/abp.timeago.js")"></script>
+    <script src="@Url.Content("~/Content/abp/theme-shared/abp-sweetalert2.js")"></script>
+    <script src="@Url.Content("~/Content/abp/theme-shared/abp-toast.js")"></script>
+    <script src="@Url.Content("~/Content/abp/theme-shared/dom-event-handlers.js")"></script>
+    <script src="@Url.Content("~/Content/abp/theme-shared/datatables-extensions.js")"></script>
+    <script src="@Url.Content("~/Content/abp/theme-shared/ui-extensions.js")"></script>
+    <script src="@Url.Content("~/Content/abp/theme-shared/modal-manager.js")"></script>
+    <script src="@Url.Content("~/Content/abp/theme-shared/date-range-picker-extensions.js")"></script>
+    <script src="@Url.Content("~/Content/abp/theme-shared/widget-manager.js")"></script>
+    <script src="@Url.Content("~/Content/abp/themes/adminlte/layout.js")"></script>
+    <script src="@Url.Content("~/Abp/ApplicationLocalizationScript")"></script>
+    <script src="@Url.Content("~/Abp/ApplicationConfigurationScript")"></script>
+    <script src="@Url.Content("~/Abp/ServiceProxyScript")"></script>
+    <script src="@Url.Content("~/Content/abp/theme-shared/authentication-state-listener.js")"></script>
+    <script>
+        window.appIcons = {
+            edit: '@SampleAppUi.Icon("edit")',
+            trash: '@SampleAppUi.Icon("trash")'
+        };
+    </script>
+    @RenderSection("scripts", false)
+</body>
+</html>

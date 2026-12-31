@@ -1,5 +1,7 @@
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.Threading.Tasks;
+using TemplateApp.Shared;
 using Validly;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.ObjectExtending;
@@ -17,13 +19,17 @@ public class AuthorDto : ExtensibleEntityDto<Guid>
     [Display(Name = "Short bio")]
     [DataType(DataType.MultilineText)]
     public string ShortBio { get; set; } = string.Empty;
+
+    public DateTime CreationTime { get; set; }
+
+    public DateTime? LastModificationTime { get; set; }
 }
 
 [Validatable]
 public partial class CreateUpdateAuthorDto : ExtensibleObject
 {
     [Required]
-    [StringLength(64)]
+    [StringLength(AuthorConsts.MaxNameLength)]
     [Display(Name = "Name")]
     public string Name { get; set; } = string.Empty;
 
@@ -32,7 +38,7 @@ public partial class CreateUpdateAuthorDto : ExtensibleObject
     [Display(Name = "Birth date")]
     public DateTime BirthDate { get; set; } = DateTime.Today;
 
-    [StringLength(256)]
+    [StringLength(AuthorConsts.MaxShortBioLength)]
     [DataType(DataType.MultilineText)]
     [Display(Name = "Short bio")]
     public string ShortBio { get; set; } = string.Empty;
@@ -43,15 +49,32 @@ public class GetAuthorListDto : PagedAndSortedResultRequestDto
     public string? Filter { get; set; }
 }
 
+public class AuthorExcelDto
+{
+    public string Name { get; set; } = string.Empty;
+    public DateTime BirthDate { get; set; }
+    public string? ShortBio { get; set; }
+}
+
+public class AuthorExcelDownloadDto
+{
+    public string DownloadToken { get; set; } = string.Empty;
+    public string? Sorting { get; set; }
+}
+
 public interface IAuthorAppService : Volo.Abp.Application.Services.IApplicationService
 {
-    System.Threading.Tasks.Task<PagedResultDto<AuthorDto>> GetListAsync(GetAuthorListDto input);
+    Task<PagedResultDto<AuthorDto>> GetListAsync(GetAuthorListDto input);
 
-    System.Threading.Tasks.Task<AuthorDto> GetAsync(Guid id);
+    Task<AuthorDto> GetAsync(Guid id);
 
-    System.Threading.Tasks.Task<AuthorDto> CreateAsync(CreateUpdateAuthorDto input);
+    Task<AuthorDto> CreateAsync(CreateUpdateAuthorDto input);
 
-    System.Threading.Tasks.Task<AuthorDto> UpdateAsync(Guid id, CreateUpdateAuthorDto input);
+    Task<AuthorDto> UpdateAsync(Guid id, CreateUpdateAuthorDto input);
 
-    System.Threading.Tasks.Task DeleteAsync(Guid id);
+    Task DeleteAsync(Guid id);
+
+    Task<byte[]> GetListAsExcelFileAsync(AuthorExcelDownloadDto input);
+
+    Task<DownloadTokenResultDto> GetDownloadTokenAsync();
 }

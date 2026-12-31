@@ -1,0 +1,32 @@
+@using Abp.AspNet.SampleApp
+@using Abp.AspNet.SampleApp.Books
+@{
+    ViewBag.Title = SampleAppLocalizer.L("Menu:Books");
+}
+<div id="BooksPage" class="card">
+    <div class="card-header">
+        <div class="row">
+            <div class="col-md-6">
+                <h5 class="m-0">@SampleAppLocalizer.L("Books")</h5>
+            </div>
+            <div class="col-md-6 text-end">
+                <button id="ExportBooksToExcelButton" type="button" class="btn btn-secondary">
+                    <i class="@SampleAppUi.Icon("download")"></i> @SampleAppLocalizer.L("ExportToExcel")
+                </button>
+                @if (Html.IsGranted(SampleAppPermissions.Books.Create))
+                {
+                    <button id="NewBookButton" type="button" class="btn btn-primary ms-2">
+                        <i class="@SampleAppUi.Icon("plus")"></i> @SampleAppLocalizer.L("NewBook")
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <table id="BooksTable" class="table table-striped table-bordered w-100"></table>
+    </div>
+</div>
+
+@section scripts {
+    <script src="@Url.AssetUrl("~/Views/Books/Index.cshtml.js")"></script>
+}

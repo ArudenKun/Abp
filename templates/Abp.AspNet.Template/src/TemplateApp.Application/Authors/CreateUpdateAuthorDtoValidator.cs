@@ -16,6 +16,6 @@ public class CreateUpdateAuthorDtoValidator : AbstractValidator<CreateUpdateAuth
             .WithMessage("Birth date cannot be in the future.");
 
         RuleFor(x => x.ShortBio)
-            .MaximumLength(256);
+            .MaximumLength(AuthorConsts.MaxShortBioLength);
     }
 }

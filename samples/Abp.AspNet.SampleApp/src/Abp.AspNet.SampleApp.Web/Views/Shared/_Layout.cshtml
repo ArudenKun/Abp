@@ -1,6 +1,8 @@
+@using Abp.AspNet.SampleApp
 @{
     Layout = null;
-    var pageTitle = ViewBag.Title == null ? "SampleApp" : ViewBag.Title + " | SampleApp";
+    var appName = SampleAppLocalizer.L("AppName");
+    var pageTitle = ViewBag.Title == null ? appName : ViewBag.Title + " | " + appName;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -86,6 +88,12 @@
     <script src="@Url.Content("~/Abp/ApplicationConfigurationScript")"></script>
     <script src="@Url.Content("~/Abp/ServiceProxyScript")"></script>
     <script src="@Url.Content("~/Content/abp/theme-shared/authentication-state-listener.js")"></script>
+    <script>
+        window.appIcons = {
+            edit: '@SampleAppUi.Icon("edit")',
+            trash: '@SampleAppUi.Icon("trash")'
+        };
+    </script>
     @RenderSection("scripts", false)
 </body>
 </html>

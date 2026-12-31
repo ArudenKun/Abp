@@ -1,0 +1,66 @@
+<Project Sdk="MSBuild.SDK.SystemWeb/4.0.104">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Abp.AspNet.SampleApp.Web.AdminLte</AssemblyName>
+    <RootNamespace>Abp.AspNet.SampleApp</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(MSBuildRuntimeType)' == 'Core'">
+    <!--
+      MSBuild.SDK.SystemWeb expects Visual Studio's WebApplications targets when hosted in
+      full MSBuild. Provide an empty target file and skip AspNetCompiler when building with
+      the dotnet CLI so the solution builds without Visual Studio-specific targets.
+    -->
+    <WebApplicationsTargetPath>$(MSBuildProjectDirectory)\MSBuild\Microsoft.WebApplication.targets</WebApplicationsTargetPath>
+    <MvcBuildViews>false</MvcBuildViews>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Abp.AspNet.SampleApp.Application.Contracts\Abp.AspNet.SampleApp.Application.Contracts.csproj" />
+    <ProjectReference Include="..\Abp.AspNet.SampleApp.Application\Abp.AspNet.SampleApp.Application.csproj" />
+    <ProjectReference Include="..\Abp.AspNet.SampleApp.EntityFramework\Abp.AspNet.SampleApp.EntityFramework.csproj" />
+    <ProjectReference Include="..\Abp.AspNet.SampleApp.HttpApi\Abp.AspNet.SampleApp.HttpApi.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Mvc\Volo.Abp.AspNet.Mvc.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.SignalR\Volo.Abp.AspNet.SignalR.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.WebApi\Volo.Abp.AspNet.WebApi.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Identity.Owin\Volo.Abp.AspNet.Identity.Owin.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Identity.Application\Volo.Abp.AspNet.Identity.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.PermissionManagement.Application\Volo.Abp.AspNet.PermissionManagement.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Identity.EntityFramework\Volo.Abp.AspNet.Identity.EntityFramework.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.Log4Net\Volo.Abp.Log4Net.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.HangFire\Volo.Abp.AspNet.HangFire.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.BackgroundJobs.HangFire\Volo.Abp.AspNet.BackgroundJobs.HangFire.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.BackgroundWorkers.Hangfire\Volo.Abp.AspNet.BackgroundWorkers.Hangfire.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.RealTime\Volo.Abp.AspNet.RealTime.csproj" />
+    <PackageReference Include="Volo.Abp.MailKit" />
+    <PackageReference Include="Volo.Abp.BlobStoring.FileSystem" />
+    <PackageReference Include="Hangfire.SqlServer" />
+    <PackageReference Include="Microsoft.Owin.Host.SystemWeb" />
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Extensions.Logging" />
+    <PackageReference Include="Serilog.Settings.Configuration" />
+    <PackageReference Include="Serilog.Sinks.Async" />
+    <PackageReference Include="Serilog.Sinks.Console" />
+    <PackageReference Include="Serilog.Sinks.File" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Abstractions" />
+    <Reference Include="System.Web.Routing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Content\**\*" />
+    <Content Include="Views\**\*.js" />
+    <Content Include="appsettings.json" />
+    <Content Include="log4net.config" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Properties\" />
+  </ItemGroup>
+
+</Project>

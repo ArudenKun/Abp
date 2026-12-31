@@ -1,0 +1,79 @@
+@model Abp.AspNet.SampleApp.Controllers.VirtualFilesPageModel
+@{
+    ViewBag.Title = "Virtual Files";
+}
+<div class="row">
+    <div class="col-lg-7 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="m-0">Virtual File System</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-4">
+                    Files under <code>VirtualFiles</code> in
+                    <code>Abp.AspNet.SampleApp.Domain.Shared</code> are embedded into the assembly and
+                    registered with <code>AbpVirtualFileSystemOptions.FileSets.AddEmbedded&lt;SampleAppDomainSharedModule&gt;()</code>.
+                    This page reads them through <code>IVirtualFileProvider</code>.
+                </p>
+
+                @if (Model.Files.Count == 0)
+                {
+                    <div class="alert alert-warning mb-0">No virtual files were found.</div>
+                }
+                else
+                {
+                    <table class="table table-sm table-striped mb-0" id="VirtualFilesTable">
+                        <thead>
+                            <tr>
+                                <th>Virtual path</th>
+                                <th>Size</th>
+                                <th>Last modified (UTC)</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var file in Model.Files)
+                            {
+                                <tr>
+                                    <td><code>@file.Path</code></td>
+                                    <td>@file.Length bytes</td>
+                                    <td>@file.LastModified.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                    <td>
+                                        <a class="btn btn-sm btn-outline-primary"
+                                           href="@Url.Action("Open", "VirtualFiles", new { path = file.Path })"
+                                           target="_blank" rel="noopener">Open</a>
+                                        <a class="btn btn-sm btn-outline-secondary"
+                                           href="@Url.Action("Download", "VirtualFiles", new { path = file.Path })">Download</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="m-0">
+                    Preview
+                    @if (!string.IsNullOrWhiteSpace(Model.PreviewPath))
+                    {
+                        <small class="text-muted ms-1">@Model.PreviewPath</small>
+                    }
+                </h5>
+            </div>
+            <div class="card-body">
+                @if (string.IsNullOrWhiteSpace(Model.PreviewContent))
+                {
+                    <div class="alert alert-info mb-0">No text preview is available.</div>
+                }
+                else
+                {
+                    <pre class="mb-0" style="white-space: pre-wrap;">@Model.PreviewContent</pre>
+                }
+            </div>
+        </div>
+    </div>
+</div>

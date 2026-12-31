@@ -1,17 +1,41 @@
+@using TemplateApp
 @{
     Layout = null;
-    var pageTitle = ViewBag.Title == null ? "TemplateApp" : ViewBag.Title + " | TemplateApp";
+    var isAdminLte = TemplatePrefixTheme.IsAdminLte;
+    var themePath = isAdminLte ? "~/Content/abp/themes/adminlte" : "~/Content/abp/themes/basic";
+    var bodyClass = isAdminLte ? "layout-fixed sidebar-expand-lg bg-body-tertiary" : "abp-application-layout";
+    var appName = TemplatePrefixLocalizer.L("AppName");
+    var pageTitle = ViewBag.Title == null ? appName : ViewBag.Title + " | " + appName;
 }
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    @if (isAdminLte)
+    {
+        @Html.Partial("_AdminLteColorMode")
+    }
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <link rel="icon" href="@Url.Content("~/Content/abp/themes/basic/favicon.svg")" type="image/svg+xml" />
+    <link rel="icon" href="@Url.Content(themePath + "/favicon.svg")" type="image/svg+xml" />
     <title>@pageTitle</title>
     <link rel="stylesheet" href="@Url.Content("~/Content/libs/bootstrap/bootstrap.min.css")" />
-    <link rel="stylesheet" href="@Url.Content("~/Content/libs/font-awesome/css/all.min.css")" />
+    @if (TemplatePrefixTheme.HasFontAwesome)
+    {
+        <link rel="stylesheet" href="@Url.Content("~/Content/libs/font-awesome/css/all.min.css")" />
+    }
+    @if (TemplatePrefixTheme.HasBootstrapIcons)
+    {
+        <link rel="stylesheet" href="@Url.Content("~/Content/libs/bootstrap-icons/font/bootstrap-icons.min.css")" />
+    }
+    @if (TemplatePrefixTheme.NeedsFontAwesomeCompatibilityShim)
+    {
+        <link rel="stylesheet" href="@Url.Content("~/Content/css/bootstrap-icons-compat.css")" />
+    }
+    @if (isAdminLte)
+    {
+        <link rel="stylesheet" href="@Url.Content("~/Content/libs/admin-lte/css/adminlte.min.css")" />
+    }
     <link rel="stylesheet" href="@Url.Content("~/Content/libs/datatables/dataTables.bootstrap5.min.css")" />
     <link rel="stylesheet" href="@Url.Content("~/Content/libs/datatables/responsive.bootstrap5.min.css")" />
     <link rel="stylesheet" href="@Url.Content("~/Content/abp/theme-shared/datatables-styles.css")" />
@@ -24,32 +48,69 @@
     <link rel="stylesheet" href="@Url.Content("~/Content/libs/select2/css/select2-bootstrap-5-theme.min.css")" />
     <link rel="stylesheet" href="@Url.Content("~/Content/libs/bootstrap-datepicker/bootstrap-datepicker3.min.css")" />
     <link rel="stylesheet" href="@Url.Content("~/Content/abp/bootstrap-daterangepicker/daterangepicker.css")" />
-    <link rel="stylesheet" href="@Url.Content("~/Content/abp/themes/basic/googlefonts.css")" />
-    <link rel="stylesheet" href="@Url.Content("~/Content/abp/themes/basic/layout.css")" />
+    <link rel="stylesheet" href="@Url.Content(themePath + "/googlefonts.css")" />
+    <link rel="stylesheet" href="@Url.Content(themePath + "/layout.css")" />
     @RenderSection("styles", false)
 </head>
-<body class="abp-application-layout">
-    @Html.Partial("_MainNavbar")
-
-    <div class="container">
-        @Html.Partial("_PageAlerts")
-        <div id="AbpContentToolbar">
-            <div class="row mb-2">
-                <div class="col">
-                    <h4>@ViewBag.Title</h4>
+<body class="@bodyClass">
+    @if (isAdminLte)
+    {
+        <div class="app-wrapper">
+            @Html.Partial("_AdminLteHeader")
+            @Html.Partial("_AdminLteSidebar")
+            <main class="app-main">
+                <div class="app-content-header">
+                    <div class="container-fluid">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h3 class="mb-0 app-header-title">@ViewBag.Title</h3>
+                            </div>
+                            <div class="col-auto text-end">
+                                @RenderSection("content_toolbar", false)
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="col">
-                    <div class="text-end">
-                        @RenderSection("content_toolbar", false)
+                <div class="app-content">
+                    <div class="container-fluid">
+                        @Html.Partial("_PageAlerts")
+                        @RenderBody()
+                    </div>
+                </div>
+            </main>
+            <footer class="app-footer">
+                <div class="float-end d-none d-sm-inline">@appName</div>
+                <strong>&copy; @DateTime.Now.Year</strong>
+            </footer>
+        </div>
+    }
+    else
+    {
+        @Html.Partial("_MainNavbar")
+
+        <div class="container">
+            @Html.Partial("_PageAlerts")
+            <div id="AbpContentToolbar">
+                <div class="row mb-2">
+                    <div class="col">
+                        <h4>@ViewBag.Title</h4>
+                    </div>
+                    <div class="col">
+                        <div class="text-end">
+                            @RenderSection("content_toolbar", false)
+                        </div>
                     </div>
                 </div>
             </div>
+            @RenderBody()
         </div>
-        @RenderBody()
-    </div>
-
+    }
     <script src="@Url.Content("~/Content/libs/jquery/jquery.min.js")"></script>
     <script src="@Url.Content("~/Content/libs/bootstrap/bootstrap.bundle.min.js")"></script>
+    @if (isAdminLte)
+    {
+        <script src="@Url.Content("~/Content/libs/admin-lte/js/adminlte.min.js")"></script>
+    }
     <script src="@Url.Content("~/Content/libs/moment/moment.min.js")"></script>
     <script src="@Url.Content("~/Content/libs/luxon/luxon.min.js")"></script>
     <script src="@Url.Content("~/Content/libs/select2/js/select2.min.js")"></script>
@@ -81,11 +142,17 @@
     <script src="@Url.Content("~/Content/abp/theme-shared/modal-manager.js")"></script>
     <script src="@Url.Content("~/Content/abp/theme-shared/date-range-picker-extensions.js")"></script>
     <script src="@Url.Content("~/Content/abp/theme-shared/widget-manager.js")"></script>
-    <script src="@Url.Content("~/Content/abp/themes/basic/layout.js")"></script>
+    <script src="@Url.Content(themePath + "/layout.js")"></script>
     <script src="@Url.Content("~/Abp/ApplicationLocalizationScript")"></script>
     <script src="@Url.Content("~/Abp/ApplicationConfigurationScript")"></script>
     <script src="@Url.Content("~/Abp/ServiceProxyScript")"></script>
     <script src="@Url.Content("~/Content/abp/theme-shared/authentication-state-listener.js")"></script>
+    <script>
+        window.appIcons = {
+            edit: '@TemplatePrefixTheme.Icon("edit")',
+            trash: '@TemplatePrefixTheme.Icon("trash")'
+        };
+    </script>
     @RenderSection("scripts", false)
 </body>
 </html>

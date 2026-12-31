@@ -1,0 +1,141 @@
+@using System
+@using Abp.AspNet.SampleApp
+@using Abp.AspNet.SampleApp.Books
+@{
+    var isAuthenticated = User != null && User.Identity != null && User.Identity.IsAuthenticated;
+    var canViewBooks = isAuthenticated && Html.IsGranted(SampleAppPermissions.Books.Default);
+    var canViewAuthors = isAuthenticated && Html.IsGranted(SampleAppPermissions.Authors.Default);
+    var canManageUsers = isAuthenticated && Html.IsGranted("AbpIdentity.Users");
+    var canManageRoles = isAuthenticated && Html.IsGranted("AbpIdentity.Roles");
+    var canManagePermissions = isAuthenticated && Html.IsGranted("AbpIdentity.Roles.ManagePermissions");
+    var canViewJobs = isAuthenticated && Html.IsGranted("AbpIdentity.Users");
+    var showAdministration = canManageUsers || canManageRoles || canManagePermissions || canViewJobs;
+
+    var currentPath = (Request.Path ?? "/").TrimEnd('/');
+    if (string.IsNullOrEmpty(currentPath))
+    {
+        currentPath = "/";
+    }
+
+    Func<string, bool> isPathActive = path =>
+    {
+        var normalized = (path ?? "/").TrimEnd('/');
+        if (string.IsNullOrEmpty(normalized))
+        {
+            normalized = "/";
+        }
+
+        return string.Equals(currentPath, normalized, StringComparison.OrdinalIgnoreCase) ||
+               (normalized != "/" && currentPath.StartsWith(normalized + "/", StringComparison.OrdinalIgnoreCase));
+    };
+
+    var homeActive = string.Equals(currentPath, "/", StringComparison.OrdinalIgnoreCase) || isPathActive("/Home");
+    var booksActive = isPathActive("/Books");
+    var authorsActive = isPathActive("/Authors");
+    var storeOpen = booksActive || authorsActive;
+    var blobActive = isPathActive("/Blob");
+    var virtualFilesActive = isPathActive("/VirtualFiles");
+    var realTimeActive = isPathActive("/RealTime");
+    var jobsActive = isPathActive("/Jobs");
+    var usersActive = isPathActive("/Users");
+    var rolesActive = isPathActive("/Roles");
+    var permissionsActive = isPathActive("/Permissions");
+    var hangfireActive = isPathActive("/hangfire");
+    var adminOpen = usersActive || rolesActive || permissionsActive || hangfireActive;
+}
+<aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+    <div class="sidebar-brand">
+        <a href="@Url.Content("~/")" class="brand-link">
+            <img src="@Url.Content("~/Content/abp/themes/adminlte/logo.svg")" class="brand-image" alt="@SampleAppLocalizer.L("AppName")" />
+            <span class="brand-text fw-light">@SampleAppLocalizer.L("AppName")</span>
+        </a>
+    </div>
+    <div class="sidebar-wrapper">
+        <nav class="mt-2">
+            <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="navigation" aria-label="Main navigation" data-accordion="false">
+                <li class="nav-item">
+                    <a class="nav-link @(homeActive ? "active" : "")" href="@Url.Content("~/")">
+                        <i class="nav-icon @SampleAppUi.Icon("home")"></i>
+                        <p>@SampleAppLocalizer.L("Menu:Home")</p>
+                    </a>
+                </li>
+                @if (canViewBooks || canViewAuthors)
+                {
+                    <li class="nav-item @(storeOpen ? "menu-open" : "")">
+                        <a class="nav-link @(storeOpen ? "active" : "")" href="#">
+                            <i class="nav-icon @SampleAppUi.Icon("book")"></i>
+                            <p>@SampleAppLocalizer.L("Menu:SampleApp") <i class="nav-arrow @SampleAppUi.Icon("chevronRight")"></i></p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            @if (canViewBooks)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(booksActive ? "active" : "")" href="@Url.Content("~/Books")"><i class="nav-icon @SampleAppUi.Icon("book")"></i><p>@SampleAppLocalizer.L("Menu:Books")</p></a>
+                                </li>
+                            }
+                            @if (canViewAuthors)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(authorsActive ? "active" : "")" href="@Url.Content("~/Authors")"><i class="nav-icon @SampleAppUi.Icon("userTag")"></i><p>@SampleAppLocalizer.L("Menu:Authors")</p></a>
+                                </li>
+                            }
+                        </ul>
+                    </li>
+                }
+                @if (canViewBooks)
+                {
+                    <li class="nav-item">
+                        <a class="nav-link @(blobActive ? "active" : "")" href="@Url.Content("~/Blob")"><i class="nav-icon bi bi-cloud-arrow-up"></i><p>@SampleAppLocalizer.L("Blob")</p></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(virtualFilesActive ? "active" : "")" href="@Url.Content("~/VirtualFiles")"><i class="nav-icon bi bi-folder2-open"></i><p>@SampleAppLocalizer.L("VirtualFiles")</p></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(realTimeActive ? "active" : "")" href="@Url.Content("~/RealTime")"><i class="nav-icon bi bi-broadcast"></i><p>@SampleAppLocalizer.L("RealTime")</p></a>
+                    </li>
+                }
+                @if (canViewJobs)
+                {
+                    <li class="nav-item">
+                        <a class="nav-link @(jobsActive ? "active" : "")" href="@Url.Content("~/Jobs")"><i class="nav-icon bi bi-speedometer2"></i><p>@SampleAppLocalizer.L("Jobs")</p></a>
+                    </li>
+                }
+                @if (showAdministration)
+                {
+                    <li class="nav-item @(adminOpen ? "menu-open" : "")">
+                        <a class="nav-link @(adminOpen ? "active" : "")" href="#">
+                            <i class="nav-icon @SampleAppUi.Icon("users")"></i>
+                            <p>@SampleAppLocalizer.L("Administration") <i class="nav-arrow @SampleAppUi.Icon("chevronRight")"></i></p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            @if (canManageUsers)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(usersActive ? "active" : "")" href="@Url.Content("~/Users")"><i class="nav-icon @SampleAppUi.Icon("users")"></i><p>@SampleAppLocalizer.L("Users")</p></a>
+                                </li>
+                            }
+                            @if (canManageRoles)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(rolesActive ? "active" : "")" href="@Url.Content("~/Roles")"><i class="nav-icon @SampleAppUi.Icon("userTag")"></i><p>@SampleAppLocalizer.L("Roles")</p></a>
+                                </li>
+                            }
+                            @if (canManagePermissions)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(permissionsActive ? "active" : "")" href="@Url.Content("~/Permissions")"><i class="nav-icon @SampleAppUi.Icon("key")"></i><p>@SampleAppLocalizer.L("Permissions")</p></a>
+                                </li>
+                            }
+                            @if (canViewJobs)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(hangfireActive ? "active" : "")" href="@Url.Content("~/hangfire")" target="_blank" rel="noopener"><i class="nav-icon bi bi-speedometer2"></i><p>Hangfire Dashboard</p></a>
+                                </li>
+                            }
+                        </ul>
+                    </li>
+                }
+            </ul>
+        </nav>
+    </div>
+</aside>

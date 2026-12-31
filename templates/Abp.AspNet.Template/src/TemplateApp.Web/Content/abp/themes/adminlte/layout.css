@@ -1,0 +1,96 @@
+/* ABP MVC 5 integration styles for the AdminLTE 4 theme. */
+.app-sidebar .sidebar-brand .brand-link {
+    gap: .55rem;
+    color: #fff;
+}
+
+.app-sidebar .sidebar-brand .brand-link:hover {
+    color: #fff;
+}
+
+.app-sidebar .sidebar-brand .brand-image {
+    height: 32px;
+    width: 32px;
+    max-height: 32px;
+}
+
+.app-sidebar .sidebar-brand .brand-text {
+    margin-left: 0;
+    color: #fff;
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+
+.app-header .user-menu .user-image {
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+.app-header .user-menu .user-avatar-icon {
+    font-size: 4rem;
+}
+
+.app-header .app-header-title {
+    font-weight: 600;
+}
+
+.app-content .card {
+    box-shadow: 0 .125rem .25rem rgba(0, 0, 0, .075);
+}
+
+.app-content .card-header {
+    display: block;
+}
+
+.app-content .card-header > .row {
+    align-items: center;
+}
+
+.app-content .card-header h5 {
+    margin: 0;
+}
+
+.input-validation-error {
+    border-color: #dc3545;
+}
+
+.field-validation-error {
+    font-size: .8em;
+}
+
+.dataTables_scrollBody {
+    min-height: 248px;
+}
+
+div.dataTables_wrapper div.dataTables_info {
+    padding-top: 11px;
+    white-space: nowrap;
+}
+
+div.dataTables_wrapper div.dataTables_length label {
+    margin-bottom: 0;
+    padding-top: 10px;
+}
+
+.daterangepicker,
+.datepicker-dropdown {
+    z-index: 2000 !important;
+}
+
+.login-page .login-box {
+    margin: 7% auto;
+    max-width: 440px;
+}
+
+.login-page .login-box .brand-container {
+    text-align: center;
+}
+
+.login-page .login-box .brand-logo {
+    height: 64px;
+    width: 64px;
+}
+
+.login-page .login-box .card {
+    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .15);
+}

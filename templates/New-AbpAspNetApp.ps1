@@ -4,6 +4,12 @@ param(
 
     [string]$OutputPath,
 
+    [ValidateSet('basic', 'adminlte')]
+    [string]$UiTheme = 'basic',
+
+    [ValidateSet('font-awesome', 'bootstrap-icons', 'both')]
+    [string]$IconPack = 'font-awesome',
+
     [switch]$CopyFramework,
 
     [switch]$NoBuild,
@@ -132,7 +138,7 @@ if (-not (Test-Path $outputParent)) {
 }
 
 Write-Host "Generating '$Name' in '$OutputPath'..."
-& dotnet new abp-aspnet -n $Name --safeName $safeName -o $OutputPath
+& dotnet new abp-aspnet -n $Name --safeName $safeName --uiTheme $UiTheme --iconPack $IconPack -o $OutputPath
 if ($LASTEXITCODE -ne 0) {
     throw "dotnet new abp-aspnet failed."
 }

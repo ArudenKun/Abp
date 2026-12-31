@@ -2,29 +2,11 @@
     'use strict';
 
     $(function () {
-        var $page = $('#BooksPage');
-        var bookTypes = {
-            1: 'Adventure',
-            2: 'Biography',
-            3: 'Dystopia',
-            4: 'Classic',
-            5: 'ScienceFiction'
-        };
-
-        var createModal = new abp.ModalManager({
-            viewUrl: $page.data('createModalUrl'),
-            scriptUrl: $page.data('createScriptUrl'),
-            modalClass: 'BookCreateModal'
-        });
-
-        var editModal = new abp.ModalManager({
-            viewUrl: $page.data('editModalUrl'),
-            scriptUrl: $page.data('editScriptUrl'),
-            modalClass: 'BookEditModal'
-        });
-
-        var canCreate = abp.auth.isGranted('TemplatePrefix.Books.Create');
-        var canUpdate = abp.auth.isGranted('TemplatePrefix.Books.Update');
+        var l = abp.localization.getResource('TemplatePrefix');
+        var bookService = abp.services.app.book;
+        var createModal = new abp.ModalManager(abp.appPath + 'Books/CreateModal');
+        var editModal = new abp.ModalManager(abp.appPath + 'Books/EditModal');
+        var canEdit = abp.auth.isGranted('TemplatePrefix.Books.Edit');
         var canDelete = abp.auth.isGranted('TemplatePrefix.Books.Delete');
 
         var dataTable = $('#BooksTable').DataTable(
@@ -32,101 +14,75 @@
                 serverSide: true,
                 processing: true,
                 paging: true,
-                searching: true,
-                order: [[0, 'asc']],
-                ajax: abp.libs.datatables.createAjax(abp.services.app.book.getList),
+                order: [[1, 'asc']],
+                searching: false,
+                scrollX: true,
+                ajax: abp.libs.datatables.createAjax(bookService.getList),
                 columnDefs: [
                     {
-                        title: 'Name',
-                        data: 'name'
+                        title: l('Actions'),
+                        rowAction: {
+                            items: [
+                                {
+                                    text: l('Edit'),
+                                    iconClass: window.appIcons.edit,
+                                    visible: canEdit,
+                                    action: function (data) {
+                                        editModal.open({ id: data.record.id });
+                                    }
+                                },
+                                {
+                                    text: l('Delete'),
+                                    iconClass: window.appIcons.trash,
+                                    visible: canDelete,
+                                    confirmMessage: function (data) {
+                                        return l('BookDeletionConfirmationMessage', data.record.name);
+                                    },
+                                    action: function (data) {
+                                        bookService['delete'](data.record.id).then(function () {
+                                            abp.notify.success(l('DeletedSuccessfully'));
+                                            dataTable.ajax.reload();
+                                        });
+                                    }
+                                }
+                            ]
+                        }
                     },
+                    { title: l('Name'), data: 'name' },
+                    { title: l('AuthorName'), data: 'authorName' },
                     {
-                        title: 'Type',
+                        title: l('Type'),
                         data: 'type',
                         render: function (data) {
-                            return bookTypes[data] || data || '';
+                            return l('Enum:BookType.' + data);
                         }
                     },
-                    {
-                        title: 'Publish Date',
-                        data: 'publishDate',
-                        dataFormat: 'date'
-                    },
-                    {
-                        title: 'Price',
-                        data: 'price',
-                        render: function (data) {
-                            return data === null || data === undefined
-                                ? ''
-                                : Number(data).toFixed(2);
-                        }
-                    },
-                    {
-                        title: 'Author',
-                        data: 'authorName'
-                    },
-                    {
-                        title: 'Actions',
-                        rowAction: {
-                            items: (function () {
-                                var items = [];
-                                if (canUpdate) {
-                                    items.push({
-                                        text: 'Edit',
-                                        iconClass: 'fa fa-edit',
-                                        action: function (data) {
-                                            editModal.open({ id: data.record.id });
-                                        }
-                                    });
-                                }
-                                if (canDelete) {
-                                    items.push({
-                                        text: 'Delete',
-                                        iconClass: 'fa fa-trash',
-                                        confirmMessage: function () {
-                                            return 'Are you sure you want to delete this item?';
-                                        },
-                                        action: function (data) {
-                                            abp.ui.setBusy();
-                                            abp.services.app.book['delete'](data.record.id)
-                                                .done(function () {
-                                                    abp.notify.success('Book deleted.');
-                                                    dataTable.ajax.reloadEx();
-                                                })
-                                                .always(function () {
-                                                    abp.ui.clearBusy();
-                                                });
-                                        }
-                                    });
-                                }
-                                if (items.length === 0) {
-                                    items.push({
-                                        text: 'Actions',
-                                        enabled: function () { return false; },
-                                        action: function () { }
-                                    });
-                                }
-                                return items;
-                            })()
-                        }
-                    }
-                ].concat(abp.ui.extensions.tableColumns.get('templateApp.book').columns.toArray())
+                    { title: l('PublishDate'), data: 'publishDate', dataFormat: 'datetime' },
+                    { title: l('Price'), data: 'price' },
+                    { title: l('CreationTime'), data: 'creationTime', dataFormat: 'datetime' }
+                ].concat(abp.ui.extensions.tableColumns.get(abp.utils.toCamelCase('TemplatePrefix') + '.book').columns.toArray())
             })
         );
 
         createModal.onResult(function () {
-            dataTable.ajax.reloadEx();
+            abp.notify.success(l('CreatedSuccessfully'));
+            dataTable.ajax.reload();
         });
-
         editModal.onResult(function () {
-            dataTable.ajax.reloadEx();
+            abp.notify.success(l('SavedSuccessfully'));
+            dataTable.ajax.reload();
         });
 
-        $('#CreateBookButton').on('click', function (e) {
+        $('#NewBookButton').on('click', function (e) {
             e.preventDefault();
-            if (canCreate) {
-                createModal.open();
-            }
+            createModal.open();
+        });
+
+        $('#ExportBooksToExcelButton').on('click', function (e) {
+            e.preventDefault();
+            bookService.getDownloadToken().then(function (result) {
+                window.location.href = abp.appPath + 'api/app/book/as-excel-file?downloadToken=' + encodeURIComponent(result.token);
+            });
         });
     });
 

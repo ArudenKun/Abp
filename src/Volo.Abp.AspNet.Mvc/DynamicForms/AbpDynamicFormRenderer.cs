@@ -539,7 +539,7 @@ public static class AbpDynamicFormRenderer
                 .Select(value => new SelectListItem
                 {
                     Value = Convert.ToInt64(value, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture),
-                    Text = Enum.GetName(underlyingType, value) ?? value.ToString()
+                    Text = GetEnumDisplayName(underlyingType, value)
                 })
                 .ToList();
         }
@@ -576,6 +576,14 @@ public static class AbpDynamicFormRenderer
         }
 
         return new List<SelectListItem>();
+    }
+
+    private static string GetEnumDisplayName(Type enumType, object value)
+    {
+        var name = Enum.GetName(enumType, value) ?? value.ToString() ?? string.Empty;
+        var field = enumType.GetField(name, BindingFlags.Public | BindingFlags.Static);
+        var displayName = field?.GetCustomAttribute<DisplayAttribute>()?.GetName();
+        return string.IsNullOrWhiteSpace(displayName) ? name : displayName!;
     }
 
     private static bool IsRenderableType(Type type)

@@ -14,7 +14,7 @@
 }
 <nav class="navbar navbar-expand-md navbar-dark bg-dark shadow-sm flex-column flex-md-row mb-4" id="main-navbar" style="min-height: 4rem;">
     <div class="container">
-        <a class="navbar-brand" href="@Url.Content("~/Books")">TemplateApp</a>
+        <a class="navbar-brand" href="@Url.Content("~/")">@TemplatePrefixLocalizer.L("AppName")</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                 data-bs-target="#main-navbar-collapse" aria-controls="main-navbar-collapse"
                 aria-expanded="false" aria-label="Toggle navigation">
@@ -22,36 +22,47 @@
         </button>
         <div class="collapse navbar-collapse" id="main-navbar-collapse">
             <ul class="navbar-nav mx-auto">
-                @if (canViewBooks)
+                <li class="nav-item">
+                    <a class="nav-link" href="@Url.Content("~/")">
+                        <i class="@(TemplatePrefixTheme.Icon("home"))"></i> @TemplatePrefixLocalizer.L("Menu:Home")
+                    </a>
+                </li>
+                @if (canViewBooks || canViewAuthors)
                 {
-                    <li class="nav-item">
-                        <a class="nav-link" href="@Url.Content("~/Books")">Books</a>
-                    </li>
-                }
-                @if (canViewAuthors)
-                {
-                    <li class="nav-item">
-                        <a class="nav-link" href="@Url.Content("~/Authors")">Authors</a>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" id="bookStoreMenuLink" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="@(TemplatePrefixTheme.Icon("book"))"></i> @TemplatePrefixLocalizer.L("Menu:TemplatePrefix")
+                        </a>
+                        <div class="dropdown-menu border-0 shadow-sm" aria-labelledby="bookStoreMenuLink">
+                            @if (canViewBooks)
+                            {
+                                <a class="dropdown-item" href="@Url.Content("~/Books")"><i class="@(TemplatePrefixTheme.Icon("book"))"></i> @TemplatePrefixLocalizer.L("Menu:Books")</a>
+                            }
+                            @if (canViewAuthors)
+                            {
+                                <a class="dropdown-item" href="@Url.Content("~/Authors")"><i class="@(TemplatePrefixTheme.Icon("userTag"))"></i> @TemplatePrefixLocalizer.L("Menu:Authors")</a>
+                            }
+                        </div>
                     </li>
                 }
                 @if (showAdministration)
                 {
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" id="administrationMenuLink" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            Administration
+                            @TemplatePrefixLocalizer.L("Administration")
                         </a>
                         <div class="dropdown-menu border-0 shadow-sm" aria-labelledby="administrationMenuLink">
                             @if (canManageUsers)
                             {
-                                <a class="dropdown-item" href="@Url.Content("~/Users")"><i class="fa fa-users"></i> Users</a>
+                                <a class="dropdown-item" href="@Url.Content("~/Users")"><i class="@(TemplatePrefixTheme.Icon("users"))"></i> @TemplatePrefixLocalizer.L("Users")</a>
                             }
                             @if (canManageRoles)
                             {
-                                <a class="dropdown-item" href="@Url.Content("~/Roles")"><i class="fa fa-user-tag"></i> Roles</a>
+                                <a class="dropdown-item" href="@Url.Content("~/Roles")"><i class="@(TemplatePrefixTheme.Icon("userTag"))"></i> @TemplatePrefixLocalizer.L("Roles")</a>
                             }
                             @if (canManagePermissions)
                             {
-                                <a class="dropdown-item" href="@Url.Content("~/Permissions")"><i class="fa fa-key"></i> Permissions</a>
+                                <a class="dropdown-item" href="@Url.Content("~/Permissions")"><i class="@(TemplatePrefixTheme.Icon("key"))"></i> @TemplatePrefixLocalizer.L("Permissions")</a>
                             }
                         </div>
                     </li>
@@ -66,13 +77,12 @@
                                 @userName
                             </a>
                             <div class="dropdown-menu border-0 shadow-sm" aria-labelledby="userMenuLink">
-                                <a class="dropdown-item" href="@Url.Action("Index", "Books")"><i class="fa fa-book"></i> Books</a>
-                                <a class="dropdown-item" href="@Url.Action("Logout", "Account")"><i class="fa fa-sign-out-alt"></i> Logout</a>
+                                <a class="dropdown-item" href="@Url.Action("Logout", "Account")"><i class="@(TemplatePrefixTheme.Icon("signOut"))"></i> @TemplatePrefixLocalizer.L("Logout")</a>
                             </div>
                         }
                         else
                         {
-                            <a class="nav-link" href="@Url.Action("Login", "Account", new { returnUrl })"><i class="fa fa-sign-in-alt"></i> Login</a>
+                            <a class="nav-link" href="@Url.Action("Login", "Account", new { returnUrl })"><i class="@(TemplatePrefixTheme.Icon("signIn"))"></i> @TemplatePrefixLocalizer.L("Login")</a>
                         }
                     </div>
                 </li>

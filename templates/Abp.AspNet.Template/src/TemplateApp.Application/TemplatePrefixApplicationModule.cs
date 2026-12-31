@@ -5,6 +5,7 @@ using TemplateApp.Books;
 using Volo.Abp.Application;
 using Volo.Abp.AspNet.FluentValidation;
 using Volo.Abp.AspNet.Validly;
+using Volo.Abp.Caching;
 using Volo.Abp.Domain.Entities.Caching;
 using Volo.Abp.Identity;
 using Volo.Abp.Localization;
@@ -22,6 +23,7 @@ namespace TemplateApp;
     typeof(AbpObjectExtendingModule),
     typeof(AbpAspNetIdentityApplicationModule),
     typeof(AbpAspNetPermissionManagementApplicationModule),
+    typeof(AbpCachingModule),
     typeof(AbpMapperlyModule),
     typeof(AbpFluentValidationModule),
     typeof(AbpValidlyModule),
@@ -30,13 +32,14 @@ namespace TemplateApp;
 )]
 public class TemplatePrefixApplicationModule : AbpModule
 {
-    public const string ModuleName = "TemplateApp";
+    public const string ModuleName = "TemplatePrefix";
     public const string BookEntityName = "Book";
 
     private static readonly OneTimeRunner OneTimeRunner = new();
 
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
+        context.Services.AddDistributedMemoryCache();
         context.Services.AddEntityCache<Book, BookDto, Guid>();
 
         ObjectExtensionManager.Instance.Modules().ConfigureModule<ModuleExtensionConfiguration>(

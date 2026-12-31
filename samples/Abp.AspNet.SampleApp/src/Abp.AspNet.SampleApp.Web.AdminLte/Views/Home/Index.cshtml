@@ -1,0 +1,104 @@
+@using Abp.AspNet.SampleApp
+@using Abp.AspNet.SampleApp.Books
+@{
+    ViewBag.Title = "Home";
+}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="m-0">Welcome to SampleApp</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-4">
+                    Modern ABP Framework running on ASP.NET MVC 5, Web API 2, SignalR 2 and OWIN
+                    on .NET Framework 4.8, hosted with <code>MSBuild.SDK.SystemWeb</code>.
+                </p>
+                <div class="row mb-4">
+                    <div class="col-sm-4 mb-3">
+                        <div class="card border-primary">
+                            <div class="card-body">
+                                <div class="text-muted text-uppercase small">Books</div>
+                                <h3 class="mb-0">@ViewBag.BookCount</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4 mb-3">
+                        <div class="card border-success">
+                            <div class="card-body">
+                                <div class="text-muted text-uppercase small">REST API</div>
+                                <h5 class="mb-0"><a href="@Url.Content("~/api/app/book")">/api/app/book</a></h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4 mb-3">
+                        <div class="card border-info">
+                            <div class="card-body">
+                                <div class="text-muted text-uppercase small">SignalR</div>
+                                <h5 class="mb-0"><a href="@Url.Content("~/signalr/hubs")">/signalr</a></h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @if (User.Identity != null && User.Identity.IsAuthenticated && Html.IsGranted(SampleAppPermissions.Books.Default))
+                {
+                    <a class="btn btn-primary" href="@Url.Action("Index", "Books")">
+                        <i class="bi bi-book"></i> Manage books
+                    </a>
+                }
+                else
+                {
+                    <a class="btn btn-primary" href="@Url.Action("Login", "Account", new { returnUrl = Url.Action("Index", "Books") })">
+                        <i class="bi bi-box-arrow-in-right"></i> Sign in to manage books
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="m-0">JavaScript API</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-6">Current user</dt>
+                    <dd class="col-6" id="apiCurrentUser">-</dd>
+                    <dt class="col-6">Roles</dt>
+                    <dd class="col-6" id="apiRoles">-</dd>
+                    <dt class="col-6">Welcome setting</dt>
+                    <dd class="col-6" id="apiWelcomeSetting">-</dd>
+                    <dt class="col-6">Max books setting</dt>
+                    <dd class="col-6" id="apiMaxBooksSetting">-</dd>
+                    <dt class="col-6">Create permission</dt>
+                    <dd class="col-6" id="apiAuth">-</dd>
+                    <dt class="col-6">Client proxy</dt>
+                    <dd class="col-6" id="apiProxy">-</dd>
+                    <dt class="col-6">Clock</dt>
+                    <dd class="col-6" id="apiClock">-</dd>
+                    <dt class="col-6">ResourceLoader</dt>
+                    <dd class="col-6" id="apiResourceLoader">-</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="m-0">Layered sample</h5>
+            </div>
+            <div class="card-body">
+                <ul class="mb-0 ps-3">
+                    <li>Domain.Shared / Domain</li>
+                    <li>Application.Contracts / Application</li>
+                    <li>EntityFramework (Effort in-memory)</li>
+                    <li>HttpApi (conventional Web API)</li>
+                    <li>Web (MVC 5 + Basic Theme look)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="@Url.AssetUrl("~/Views/Home/Index.cshtml.js")"></script>
+}

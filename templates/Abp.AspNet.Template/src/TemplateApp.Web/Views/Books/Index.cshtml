@@ -1,23 +1,28 @@
 @using TemplateApp
 @using TemplateApp.Books
 @{
-    ViewBag.Title = "Books";
-}
-@section content_toolbar {
-    @if (Html.IsGranted(TemplatePrefixPermissions.Books.Create))
-    {
-        <a id="CreateBookButton" class="btn btn-primary" href="#">
-            <i class="fa fa-plus"></i> New book
-        </a>
-    }
+    ViewBag.Title = TemplatePrefixLocalizer.L("Menu:Books");
 }
 <div id="BooksPage" class="card"
      data-create-modal-url="@Url.Action("CreateModal", "Books")"
-     data-edit-modal-url="@Url.Action("EditModal", "Books")"
-     data-create-script-url="@Url.AssetUrl("~/Views/Books/CreateModal.cshtml.js")"
-     data-edit-script-url="@Url.AssetUrl("~/Views/Books/EditModal.cshtml.js")">
+     data-edit-modal-url="@Url.Action("EditModal", "Books")">
     <div class="card-header">
-        <h5 class="m-0">Books</h5>
+        <div class="row">
+            <div class="col-md-6">
+                <h5 class="m-0">@TemplatePrefixLocalizer.L("Menu:Books")</h5>
+            </div>
+            <div class="col-md-6 text-end">
+                <button id="ExportBooksToExcelButton" type="button" class="btn btn-secondary">
+                    <i class="@(TemplatePrefixTheme.Icon("download"))"></i> @TemplatePrefixLocalizer.L("ExportToExcel")
+                </button>
+                @if (Html.IsGranted(TemplatePrefixPermissions.Books.Create))
+                {
+                    <button id="NewBookButton" type="button" class="btn btn-primary ms-2">
+                        <i class="@(TemplatePrefixTheme.Icon("plus"))"></i> @TemplatePrefixLocalizer.L("NewBook")
+                    </button>
+                }
+            </div>
+        </div>
     </div>
     <div class="card-body">
         <table id="BooksTable" class="table table-striped table-bordered w-100"></table>

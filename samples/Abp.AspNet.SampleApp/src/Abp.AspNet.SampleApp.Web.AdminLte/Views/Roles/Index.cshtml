@@ -1,0 +1,32 @@
+@using Abp.AspNet.SampleApp
+@{
+    ViewBag.Title = SampleAppLocalizer.L("Roles");
+}
+<div id="RolesPage" class="card"
+     data-create-modal-url="@Url.Action("CreateModal", "Roles")"
+     data-edit-modal-url="@Url.Action("EditModal", "Roles")"
+     data-create-script-url="@Url.AssetUrl("~/Views/Roles/CreateModal.cshtml.js")"
+     data-edit-script-url="@Url.AssetUrl("~/Views/Roles/EditModal.cshtml.js")">
+    <div class="card-header">
+        <div class="row">
+            <div class="col-md-6">
+                <h5 class="m-0">@SampleAppLocalizer.L("Roles")</h5>
+            </div>
+            <div class="col-md-6 text-end">
+                @if (Html.IsGranted("AbpIdentity.Users.Create"))
+                {
+                    <button id="CreateRoleButton" type="button" class="btn btn-primary">
+                        <i class="@SampleAppUi.Icon("plus")"></i> @SampleAppLocalizer.L("NewRole")
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <table id="RolesTable" class="table table-striped table-bordered w-100"></table>
+    </div>
+</div>
+
+@section scripts {
+    <script src="@Url.AssetUrl("~/Views/Roles/Index.cshtml.js")"></script>
+}

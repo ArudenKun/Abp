@@ -44,5 +44,6 @@
     <Project Path="samples/Abp.AspNet.SampleApp/src/Abp.AspNet.SampleApp.HttpApi/Abp.AspNet.SampleApp.HttpApi.csproj" />
     <Project Path="samples/Abp.AspNet.SampleApp/src/Abp.AspNet.SampleApp.DbMigrator/Abp.AspNet.SampleApp.DbMigrator.csproj" />
     <Project Path="samples/Abp.AspNet.SampleApp/src/Abp.AspNet.SampleApp.Web/Abp.AspNet.SampleApp.Web.csproj" />
+    <Project Path="samples/Abp.AspNet.SampleApp/src/Abp.AspNet.SampleApp.Web.AdminLte/Abp.AspNet.SampleApp.Web.AdminLte.csproj" />
   </Folder>
 </Solution>

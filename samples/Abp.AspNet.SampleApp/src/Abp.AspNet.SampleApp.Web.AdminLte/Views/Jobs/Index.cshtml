@@ -1,0 +1,97 @@
+@model Abp.AspNet.SampleApp.Jobs.BookStatisticsSnapshot
+@{
+    ViewBag.Title = "Jobs";
+}
+<div class="row">
+    <div class="col-lg-7 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="m-0">Hangfire background job demo</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-4">
+                    This page enqueues a <code>BookReportJob</code> through ABP's
+                    <code>IBackgroundJobManager</code>. The job is executed by Hangfire in the
+                    <code>sampleapp_default</code> queue and optionally sends an HTML book report
+                    through MailKit using the <code>Abp.Mailing.*</code> settings.
+                </p>
+                @using (Html.BeginForm("Enqueue", "Jobs", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label for="Email" class="form-label">Email address <span class="text-muted">(optional)</span></label>
+                        <input id="Email" name="Email" type="email" class="form-control" maxlength="256" placeholder="reports@example.com" />
+                        <div class="form-text">
+                            Leave empty to generate and log the report without sending an email.
+                        </div>
+                    </div>
+                    <button id="EnqueueBookReportButton" type="submit" class="btn btn-primary">
+                        <i class="bi bi-send"></i> Enqueue book report job
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5 mb-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="m-0">Background worker</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-3">
+                    <code>BookStatisticsWorker</code> is a recurring worker registered as a Hangfire
+                    recurring job (<code>*/1 * * * *</code> / every 60 seconds).
+                </p>
+                <dl class="row mb-0">
+                    <dt class="col-7">Last worker run</dt>
+                    <dd class="col-5" id="LastWorkerRunTime">
+                        @if (Model.LastWorkerRunTime.HasValue)
+                        {
+                            <time class="timeago" datetime="@Model.LastWorkerRunTime.Value.ToString("O")">
+                                @Model.LastWorkerRunTime.Value.ToString("yyyy-MM-dd HH:mm:ss 'UTC'")
+                            </time>
+                        }
+                        else
+                        {
+                            @("Not yet run")
+                        }
+                    </dd>
+                    <dt class="col-7">Last worker book count</dt>
+                    <dd class="col-5" id="LastWorkerBookCount">@(Model.LastWorkerBookCount?.ToString() ?? "-")</dd>
+                    <dt class="col-7">Last report run</dt>
+                    <dd class="col-5" id="LastReportRunTime">
+                        @if (Model.LastReportRunTime.HasValue)
+                        {
+                            <time class="timeago" datetime="@Model.LastReportRunTime.Value.ToString("O")">
+                                @Model.LastReportRunTime.Value.ToString("yyyy-MM-dd HH:mm:ss 'UTC'")
+                            </time>
+                        }
+                        else
+                        {
+                            @("Not yet run")
+                        }
+                    </dd>
+                    <dt class="col-7">Last report book count</dt>
+                    <dd class="col-5" id="LastReportBookCount">@(Model.LastReportBookCount?.ToString() ?? "-")</dd>
+                    <dt class="col-7">Last report email</dt>
+                    <dd class="col-5" id="LastReportEmail">@(string.IsNullOrWhiteSpace(Model.LastReportEmail) ? "-" : Model.LastReportEmail)</dd>
+                </dl>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <h5 class="m-0">Hangfire Dashboard</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-3">
+                    Inspect enqueued, processing, succeeded and failed jobs, servers and recurring jobs.
+                    The dashboard is protected by the <code>AbpHangfireAuthorizationFilter</code>
+                    and requires an authenticated user in the <code>admin</code> role.
+                </p>
+                <a class="btn btn-outline-primary" href="@Url.Content("~/hangfire")" target="_blank" rel="noopener">
+                    <i class="bi bi-speedometer2"></i> Open Hangfire Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

@@ -19,8 +19,11 @@ src/
   Abp.AspNet.SampleApp.EntityFramework   (SQL Server EF6 DbContext, migrations, data seed contributor)
   Abp.AspNet.SampleApp.HttpApi            (conventional Web API endpoints)
   Abp.AspNet.SampleApp.DbMigrator         (console migrator: apply migrations, seed data, generate SQL scripts)
-  Abp.AspNet.SampleApp.Web                (MVC 5 host + OWIN + SignalR)
+  Abp.AspNet.SampleApp.Web                (MVC 5 host + OWIN + SignalR, Basic Theme + Font Awesome)
+  Abp.AspNet.SampleApp.Web.AdminLte       (AdminLTE 4 + Bootstrap Icons host sharing the same backend projects and database)
 ```
+
+The default `Abp.AspNet.SampleApp.Web` sample uses the Basic Theme + Font Awesome. The separate `Abp.AspNet.SampleApp.Web.AdminLte` project demonstrates the AdminLTE 4 theme with Bootstrap Icons (`Content/abp/themes/adminlte`, `Content/libs/admin-lte`, `Content/libs/bootstrap-icons`, `Content/css/bootstrap-icons-compat.css`) and the same Books, Authors, administration, BlobStoring, VirtualFiles, RealTime and Jobs pages, including the same template-parity Books/Authors card headers, action-first tables, localized UI, server-POST modals and Excel exports. Host it on a separate IIS Express port (for example `60723`) while reusing the same database; the template exposes the same choices through `-UiTheme basic|adminlte` and `-IconPack font-awesome|bootstrap-icons|both`.
 
 Related reusable packages in the repository (`../../src`):
 
@@ -345,7 +348,7 @@ Supported attributes:
 
 `@Html.AbpFormContent(Model, options)` is the MVC 5 equivalent of `<abp-form-content />` and renders the dynamic fields at a chosen location; `AbpDynamicFormOptions.BeforeFieldsHtml` / `AfterFieldsHtml` place custom content around the generated fields. Generated fields include unobtrusive `data-val-*` attributes, `disabled`/`readonly` state, `autofocus`, custom `id`/`name`, and display formatting.
 
-The Books and Authors create/edit modals in this sample use `@Html.AbpDynamicFormFields(...)`, including the configured `Book` `Isbn` object-extension property and the Book author selector. The modal scripts serialize generated fields with the upstream `$form.serializeFormToObject(true)` helper and copy extra properties with `abp.objectExtensions.serializeForm(...)`. Date fields render modern ABP `<abp-date-picker>` / `<abp-date-range-picker>` markup with hidden ISO inputs, initialized by the upstream `date-range-picker-extensions.js`; `[DatePicker]` and DateTime/DateTimeOffset properties use this widget, while plain `<input type="date">` elements are enhanced by `dom-event-handlers.js`.
+The Books and Authors create/edit modals in this sample use `@Html.AbpDynamicFormFields(...)`, including the configured `Book` `Isbn` object-extension property and the Book author selector. They are standard MVC partial forms posting to `BooksController`/`AuthorsController` `CreateModal`/`EditModal` actions with antiforgery tokens; upstream `modal-manager.js` and `jquery-form-extensions.js` submit them with `abpAjaxForm`, and `dom-event-handlers.js` attaches unobtrusive validation to the AJAX-loaded modal content, so no custom modal scripts are required. Date fields render modern ABP `<abp-date-picker>` / `<abp-date-range-picker>` markup with hidden ISO inputs, initialized by the upstream `date-range-picker-extensions.js`; `[DatePicker]` and DateTime/DateTimeOffset properties use this widget, while plain `<input type="date">` elements are enhanced by `dom-event-handlers.js`. Enum selects use `[Display]` labels and required selects omit the empty placeholder.
 
 Client widgets are self-hosted through pnpm + Gulp under `Content/libs`:
 
@@ -389,6 +392,9 @@ The modern ABP Bootstrap tag-helper components are available as MVC 5 HtmlHelper
 
 Disposable container helpers write to the Razor view output (`using (Html.AbpCard(...)) { ... }`); list-based helpers return `IHtmlString` (for example `@Html.AbpAlert("Saved", AbpAlertType.Success)`). All output is built with MVC `TagBuilder` without a runtime AngleSharp dependency.
 
+## Typed lambda-expression helpers
+
+`Volo.Abp.AspNet.Mvc.Expressions` provides strongly typed controller-action lambda helpers (no external NuGet package): `Url.Action<TController>`, `Html.ActionLink/BeginForm/RenderAction/Action<TController>`, `Ajax.ActionLink/BeginForm<TController>`, `RedirectToAction` / `RedirectToActionPermanent<TController>`, and `ModelState.AddModelError<TModel>` for properties, nested properties and indexers. The namespace is imported in `Views/Web.config`; the sample `AccountController` uses `Url.Action<HomeController>` and `RedirectToAction<HomeController>` as examples.
 ## Entity caching
 
 Entity caching uses modern ABP's `Volo.Abp.Domain.Entities.Caching` APIs (`AddEntityCache`, `IEntityCache<TEntityCacheItem, TKey>`) on top of `Volo.Abp.Caching`'s `IDistributedCache`. The EF6 integration supplies the missing piece for .NET Framework 4.8: automatic cache invalidation when entities are inserted, updated, soft-deleted or hard-deleted through `AbpDbContext`.
@@ -576,25 +582,32 @@ var dataTable = $('#BooksTable').DataTable(
     abp.libs.datatables.normalizeConfiguration({
         serverSide: true,
         processing: true,
-        searching: true,
-        order: [[0, 'asc']],
+        paging: true,
+        order: [[1, 'asc']],
+        searching: false,
+        scrollX: true,
         ajax: abp.libs.datatables.createAjax(abp.services.app.book.getList),
         columnDefs: [
-            { title: l('Name'), data: 'name' },
             {
                 title: l('Actions'),
                 rowAction: {
                     items: [
-                        { text: l('Edit'), iconClass: 'fa fa-edit', action: function (data) { /* ... */ } },
+                        { text: l('Edit'), iconClass: window.appIcons.edit, action: function (data) { /* ... */ } },
                         {
                             text: l('Delete'),
-                            iconClass: 'fa fa-trash',
-                            confirmMessage: function () { return l('AreYouSureYouWantToDelete'); },
+                            iconClass: window.appIcons.trash,
+                            confirmMessage: function (data) { return l('BookDeletionConfirmationMessage', data.record.name); },
                             action: function (data) { /* ... */ }
                         }
                     ]
                 }
-            }
+            },
+            { title: l('Name'), data: 'name' },
+            { title: l('AuthorName'), data: 'authorName' },
+            { title: l('Type'), data: 'type', render: function (data) { return l('Enum:BookType.' + data); } },
+            { title: l('PublishDate'), data: 'publishDate', dataFormat: 'datetime' },
+            { title: l('Price'), data: 'price' },
+            { title: l('CreationTime'), data: 'creationTime', dataFormat: 'datetime' }
         ].concat(abp.ui.extensions.tableColumns.get('sampleApp.book').columns.toArray())
     })
 );
@@ -642,12 +655,12 @@ The sample layouts include a complete ABP-compatible JavaScript API surface for 
 Additional client APIs and infrastructure:
 
 - `/Abp/ApplicationConfigurationScript` - current user, current tenant, multi-tenancy, client-visible settings, features, auth granted policies, clock/timing and application info.
-- The sample is English-only: there is no language switcher or request-localization UI. `/Abp/ApplicationLocalizationScript` is loaded with the English `AbpUi` strings (including `DefaultErrorMessage*`, pager/DataTables labels, dialog buttons, date-picker `Today`/`Clear`/`Apply` and validation messages) so the reused upstream ABP Theme.Shared scripts work unchanged.
+- The sample is English-only: there is no language switcher or request-localization UI. `/Abp/ApplicationLocalizationScript` is loaded with the English `SampleApp` resource strings from `Domain.Shared/Localization/SampleApp/en.json` (menus, columns, actions, enum labels, confirmation/success messages) plus the `AbpUi` strings (including `DefaultErrorMessage*`, pager/DataTables labels, dialog buttons, date-picker `Today`/`Clear`/`Apply` and validation messages) so the reused upstream ABP Theme.Shared scripts work unchanged; the localization script builder falls back from the current culture (for example `en-US`) to the available language (`en`).
 - `abp.utils.common.LinkedList` / `ListNode` - MVC bridge for the documented `@abp/utils` doubly-linked-list API (`addTail`, `addManyTail`, `addAfter`, `dropHead`, `find`, `toArray`, iterable, etc.) used by upstream `ui-extensions.js`.
 - `$.fn.buttonBusy`, `$.fn.abpAjaxForm`, `$.fn.serializeFormToObject`, `$.fn.needConfirmationOnUnsavedClose`, `$.fn.focusEndOfText`, `$.fn.findWithSelf` from upstream Theme.Shared.
 - `abp.utils.createNamespace`, `formatString`, `htmlEscape`, `trim`, `buildQueryString`, `getQueryStringValue`, `isString`, `isFunction`.
 
-The Books page uses `abp.ModalManager` with AJAX-loaded `CreateModal`/`EditModal` partial views, `abp.services.app.book` proxies for create/update/delete, `abp.message.confirm` for deletes, `abp.ui.setBusy`/`clearBusy` for page busy state, DataTables `rowAction` + `reloadEx()` for refresh and `abp.notify` for feedback. The Home page shows live values read from `abp.currentUser`, `abp.setting`, `abp.auth`, `abp.clock` and `abp.ResourceLoader`.
+The Books and Authors pages follow the ABP Studio 4.0.2 MVC template layout: card headers contain the localized Export to Excel and New actions, the Actions ray column is first and rows sort by the second column (`order: [[1, "asc"]]`), create/edit modals post to MVC controller actions through `abp.ModalManager` + `abpAjaxForm`, and deletes use localized `abp.message.confirm` dialogs, service proxies, `abp.ui.setBusy`/`clearBusy` and `abp.notify` success messages. Export buttons call `getDownloadToken()` and redirect to `api/app/book/as-excel-file?downloadToken=...` or the author equivalent, where MiniExcel writes the `.xlsx` file. The sample still keeps its extra showcase pages and live Home dashboard values read from `abp.currentUser`, `abp.setting`, `abp.auth`, `abp.clock` and `abp.ResourceLoader`.
 
 Sample settings visible to clients are defined in `SampleSettings.cs` (`SampleApp.WelcomeMessage`, `SampleApp.MaxBookCount`, `SampleApp.EnableNotifications`). The demo login cookie is mapped to a `ClaimsPrincipal`, so `abp.currentUser` reflects the signed-in demo user.
 
@@ -831,9 +844,9 @@ ASP.NET Boilerplate's real-time feature is ported in `src/Volo.Abp.AspNet.RealTi
 - Theme assets: `Content/abp/themes/basic/{layout.css,layout.js,googlefonts.css,favicon.svg,logo.svg}` from ABP 11.0.1 Basic Theme.
 - Fonts are self-hosted: `googlefonts.css` defines local `@font-face` rules for the Lexend variable font using WOFF2 files under `Content/abp/themes/basic/fonts/lexend/`. No Google Fonts or other external font requests are made at runtime.
 - Local front-end packages: Bootstrap 5.3.3, Font Awesome 6.5.2, jQuery 3.7.1, jQuery Validation/Unobtrusive, DataTables 2.3.8 (Bootstrap 5 integration + Responsive 3.0.8), SweetAlert2 11, timeago.js 4.3.1, and Swiper 14.5.0 (`@abp/swiper` 11.0.1 pack mapped to `Content/libs/swiper`).
-- ABP-provided client files: `Content/abp/core/{abp.js,abp.css}`, `Content/abp/jquery/abp.jquery.js`, `Content/abp/jquery-validation/abp.jquery.validate.js`, `Content/abp/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js`, `Content/abp/timeago/abp.timeago.js`, `Content/abp/luxon/abp.luxon.js`, `Content/abp/bootstrap/bootstrap.enable.{tooltips,popovers}.everywhere.js`, ABP-patched `Content/abp/bootstrap-datepicker/bootstrap-datepicker.js`, `Content/abp/bootstrap-daterangepicker/{daterangepicker.js,daterangepicker.css}`, and all upstream Theme.Shared files under `Content/abp/theme-shared/` (`jquery-extensions.js`, `jquery-form-extensions.js`, `abp-sweetalert2.js`, `abp-toast.js`/`.css`, `dom-event-handlers.js`, `datatables-extensions.js`, `datatables-styles.css`, `ui-extensions.js`, `modal-manager.js`, `date-range-picker-extensions.js`/`.css`, `widget-manager.js`, `authentication-state-listener.js`).
+- ABP-provided client files: `Content/abp/core/{abp.js,abp.css}`, `Content/abp/jquery/abp.jquery.js`, `Content/abp/jquery-validation/abp.jquery.validate.js`, `Content/abp/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js`, `Content/abp/timeago/abp.timeago.js`, `Content/abp/luxon/abp.luxon.js`, `Content/abp/bootstrap/bootstrap.enable.{tooltips,popovers}.everywhere.js`, ABP-patched `Content/abp/bootstrap-datepicker/bootstrap-datepicker.js`, `Content/abp/bootstrap-daterangepicker/{daterangepicker.js,daterangepicker.css}`, and all upstream Theme.Shared files under `Content/abp/theme-shared/` (`jquery-extensions.js`, `jquery-form-extensions.js`, `abp-sweetalert2.js`, `abp-toast.js`/`.css`, `dom-event-handlers.js`, `datatables-extensions.js`, `datatables-styles.css`, `ui-extensions.js`, `modal-manager.js`, `date-range-picker-extensions.js`/`.css`, `widget-manager.js`, `authentication-state-listener.js`). The AdminLTE sample additionally uses `Content/abp/themes/adminlte`, `Content/libs/admin-lte`, `Content/libs/bootstrap-icons` and `Content/css/bootstrap-icons-compat.css`.
 - MVC 5 compatibility/glue under `Content/abp/mvc5/` only: `abp.mvc5.js` (application-configuration/object-extension metadata adapter and `LinkedList` shim), `abp.ajax.js` (System.Web antiforgery and legacy/MVC 5 error-envelope bridge) and `abp.validation.js` (service-proxy modal validation mapping). Upstream Theme.Shared scripts replace the previous local ports of jQuery extensions, SweetAlert messages, toasts, DOM event handlers, DataTables extensions, modal manager, dynamic forms/widget initialization, UI extensions, date range picker and widget manager.
-- Page-specific scripts are co-located with views following the modern ABP convention: `Views/Books/Index.cshtml.js`, `Views/Books/CreateModal.cshtml.js`, `Views/Books/EditModal.cshtml.js`, and the equivalent Roles, Users, Home, Permissions, and RealTime scripts. Modal managers load co-located modal scripts through `scriptUrl`; URLs that require Razor routing are passed through `data-*` attributes. `Content/abp/mvc5/abp.validation.js` is the sample-specific modal validation helper, not an ABP framework script.
+- Page-specific scripts are co-located with views following the modern ABP convention: `Views/Books/Index.cshtml.js`, `Views/Authors/Index.cshtml.js`, and the equivalent Roles, Users, Home, Permissions, RealTime, Blob, Jobs and VirtualFiles scripts. Book/Author create/edit modals are standard partial views submitted to MVC POST actions and need no modal script; Users/Roles modals still load their co-located modal scripts through `scriptUrl`. URLs that require Razor routing are passed through `data-*` attributes. `Content/abp/mvc5/abp.validation.js` remains the validation mapping helper for those modal scripts, not an ABP framework script.
 - `Views/Web.config` allows only `.js` and `.css` static files under `Views` through `System.Web.StaticFileHandler`; Razor `.cshtml` files remain blocked by `BlockViewHandler`. `Views/**/*.js` are included as Web project content so they are served and published in Release builds.
 - ABP 11 frontend alignment: Toastr was removed (ABP now uses its own toast implementation), and legacy jQuery timeago was replaced by `timeago.js` plus `@abp/timeago` (`abp.timeago.js`). The Jobs page renders worker/report timestamps with `<time class="timeago">`, and the RealTime online-client table renders and refreshes relative connection times through the DOM MutationObserver integration.
 - Layouts: `_Layout.cshtml` (Application), `_AccountLayout.cshtml` (Account), `_EmptyLayout.cshtml` (Empty).

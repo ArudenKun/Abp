@@ -21,7 +21,7 @@ public class TemplatePrefixWebApplication : AbpWebApplication<TemplatePrefixWebM
             url: "{controller}/{action}/{id}",
             defaults: new
             {
-                controller = "Books",
+                controller = "Home",
                 action = "Index",
                 id = UrlParameter.Optional,
             }

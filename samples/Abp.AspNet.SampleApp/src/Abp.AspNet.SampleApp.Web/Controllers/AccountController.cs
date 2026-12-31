@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Threading.Tasks;
 using System.Web.Mvc;
 using Volo.Abp.AspNet.Mvc.Controllers;
+using Volo.Abp.AspNet.Mvc.Expressions;
 using Volo.Abp.Identity.Owin;
 
 namespace Abp.AspNet.SampleApp.Controllers;
@@ -41,7 +42,7 @@ public class AccountController : AbpController
             return RedirectToLocalOrHome(returnUrl);
         }
 
-        ViewBag.ReturnUrl = returnUrl ?? Url.Action("Index", "Home");
+        ViewBag.ReturnUrl = returnUrl ?? Url.Action<HomeController>(c => c.Index());
         return View(new LoginModel());
     }
 
@@ -49,7 +50,7 @@ public class AccountController : AbpController
     [ValidateAntiForgeryToken]
     public async Task<ActionResult> Login(LoginModel model, string? returnUrl = null)
     {
-        ViewBag.ReturnUrl = returnUrl ?? Url.Action("Index", "Home");
+        ViewBag.ReturnUrl = returnUrl ?? Url.Action<HomeController>(c => c.Index());
 
         if (!ModelState.IsValid)
         {
@@ -76,7 +77,7 @@ public class AccountController : AbpController
     public ActionResult Logout()
     {
         _signInManager.SignOut();
-        return RedirectToAction("Index", "Home");
+        return this.RedirectToAction<HomeController>(c => c.Index());
     }
 
     private void AddLoginError(IdentityLoginResultType result)
@@ -110,6 +111,6 @@ public class AccountController : AbpController
             return Redirect(returnUrl!);
         }
 
-        return RedirectToAction("Index", "Home");
+        return this.RedirectToAction<HomeController>(c => c.Index());
     }
 }

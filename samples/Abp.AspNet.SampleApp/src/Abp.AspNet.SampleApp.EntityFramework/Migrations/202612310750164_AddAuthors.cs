@@ -1,4 +1,4 @@
-﻿namespace Abp.AspNet.SampleApp.Migrations
+namespace Abp.AspNet.SampleApp.Migrations
 {
     using System;
     using System.Data.Entity.Migrations;
@@ -16,7 +16,7 @@
                         TenantId = c.Guid(),
                         Name = c.String(nullable: false, maxLength: 64),
                         BirthDate = c.DateTime(nullable: false),
-                        ShortBio = c.String(maxLength: 256),
+                        ShortBio = c.String(maxLength: 512),
                         IsDeleted = c.Boolean(nullable: false),
                         DeleterId = c.Guid(),
                         DeletionTime = c.DateTime(),
