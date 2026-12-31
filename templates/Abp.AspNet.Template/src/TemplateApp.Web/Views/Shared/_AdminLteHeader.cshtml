@@ -29,6 +29,9 @@
                             <p>@userName</p>
                         </li>
                         <li class="user-footer">
+                            <a href="@Url.Action("ManageProfile", "Account")" class="btn btn-outline-primary float-start">
+                                <i class="@TemplatePrefixTheme.Icon("user") me-1"></i>Profile
+                            </a>
                             <a href="@Url.Action("Logout", "Account")" class="btn btn-outline-danger float-end">
                                 <i class="@TemplatePrefixTheme.Icon("signOut") me-1"></i>@TemplatePrefixLocalizer.L("Logout")
                             </a>

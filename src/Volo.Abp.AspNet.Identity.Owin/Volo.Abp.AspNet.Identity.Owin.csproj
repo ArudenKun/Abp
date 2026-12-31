@@ -12,7 +12,12 @@
     <ProjectReference Include="..\Volo.Abp.AspNet.Identity\Volo.Abp.AspNet.Identity.csproj" />
     <ProjectReference Include="..\Volo.Abp.AspNet.Owin\Volo.Abp.AspNet.Owin.csproj" />
     <PackageReference Include="Microsoft.AspNet.Identity.Owin" />
+    <PackageReference Include="Microsoft.Owin.Security" />
     <PackageReference Include="Microsoft.Owin.Security.Cookies" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Web" />
   </ItemGroup>
 
 </Project>

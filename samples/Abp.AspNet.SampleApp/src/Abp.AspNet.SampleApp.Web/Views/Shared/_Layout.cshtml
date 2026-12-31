@@ -31,6 +31,7 @@
     @RenderSection("styles", false)
 </head>
 <body class="abp-application-layout">
+    @Html.AntiForgeryToken()
     @Html.Partial("_MainNavbar")
 
     <div class="container">

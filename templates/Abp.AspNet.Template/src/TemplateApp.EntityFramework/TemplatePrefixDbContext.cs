@@ -2,7 +2,9 @@ using System.Data.Entity;
 using TemplateApp.Authors;
 using TemplateApp.Books;
 using Volo.Abp.DependencyInjection;
+using Volo.Abp.AuditLogging;
 using Volo.Abp.Identity.EntityFramework;
+using Volo.Abp.SettingManagement;
 
 namespace TemplateApp;
 
@@ -13,9 +15,22 @@ public class TemplatePrefixDbContext : AbpIdentityDbContext<TemplatePrefixDbCont
 
     public DbSet<Author> Authors { get; set; } = null!;
 
+    public DbSet<AuditLog> AuditLogs { get; set; } = null!;
+
+    public DbSet<AuditLogAction> AuditLogActions { get; set; } = null!;
+
+    public DbSet<EntityChange> EntityChanges { get; set; } = null!;
+
+    public DbSet<EntityPropertyChange> EntityPropertyChanges { get; set; } = null!;
+
+    public DbSet<Setting> Settings { get; set; } = null!;
+
     protected override void OnModelCreating(DbModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.ConfigureAuditLogging();
+        modelBuilder.ConfigureSettingManagement();
 
         var author = modelBuilder.Entity<Author>();
         author.ToTable("Authors");

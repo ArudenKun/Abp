@@ -29,6 +29,9 @@
                             <p>@userName</p>
                         </li>
                         <li class="user-footer">
+                            <a href="@Url.Action("ManageProfile", "Account")" class="btn btn-outline-primary float-start">
+                                <i class="@SampleAppUi.Icon("user") me-1"></i>Profile
+                            </a>
                             <a href="@Url.Action("Logout", "Account")" class="btn btn-outline-danger float-end">
                                 <i class="@SampleAppUi.Icon("signOut") me-1"></i>@SampleAppLocalizer.L("Logout")
                             </a>

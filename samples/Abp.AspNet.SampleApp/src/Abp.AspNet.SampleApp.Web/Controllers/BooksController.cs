@@ -43,7 +43,6 @@ public class BooksController : AbpController
     }
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
     public virtual async Task<ActionResult> CreateModal(CreateUpdateBookDto input)
     {
         await _bookAppService.CreateAsync(input);
@@ -76,7 +75,6 @@ public class BooksController : AbpController
     }
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
     public virtual async Task<ActionResult> EditModal(Guid id, CreateUpdateBookDto input)
     {
         await _bookAppService.UpdateAsync(id, input);

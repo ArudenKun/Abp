@@ -17,6 +17,7 @@ public class IdentityUserStore :
     IUserLockoutStore<IdentityUser, Guid>,
     IUserPhoneNumberStore<IdentityUser, Guid>,
     IUserSecurityStampStore<IdentityUser, Guid>,
+    IUserTwoFactorStore<IdentityUser, Guid>,
     IUserClaimStore<IdentityUser, Guid>,
     IQueryableUserStore<IdentityUser, Guid>
 {
@@ -368,5 +369,18 @@ public class IdentityUserStore :
         }
 
         return role;
+    }
+
+    public virtual Task<bool> GetTwoFactorEnabledAsync(IdentityUser user)
+    {
+        Check.NotNull(user, nameof(user));
+        return Task.FromResult(user.TwoFactorEnabled);
+    }
+
+    public virtual Task SetTwoFactorEnabledAsync(IdentityUser user, bool enabled)
+    {
+        Check.NotNull(user, nameof(user));
+        user.TwoFactorEnabled = enabled;
+        return Task.CompletedTask;
     }
 }

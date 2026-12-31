@@ -19,6 +19,8 @@
     <Project Path="src/Volo.Abp.AspNet.FluentValidation/Volo.Abp.AspNet.FluentValidation.csproj" />
     <Project Path="src/Volo.Abp.AspNet.Validly/Volo.Abp.AspNet.Validly.csproj" />
     <Project Path="src/Volo.Abp.AspNet.RealTime/Volo.Abp.AspNet.RealTime.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.AuditLogging/Volo.Abp.AspNet.AuditLogging.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.SettingManagement/Volo.Abp.AspNet.SettingManagement.csproj" />
   </Folder>
   <Folder Name="/test/">
     <Project Path="test/Volo.Abp.AspNet.Tests/Volo.Abp.AspNet.Tests.csproj" />

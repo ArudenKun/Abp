@@ -34,6 +34,7 @@
     @RenderSection("styles", false)
 </head>
 <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+    @Html.AntiForgeryToken()
     <div class="app-wrapper">
         @Html.Partial("_AdminLteHeader")
         @Html.Partial("_AdminLteSidebar")

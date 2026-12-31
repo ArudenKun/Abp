@@ -1,18 +1,22 @@
 using Abp.AspNet.SampleApp.Authors;
 using Abp.AspNet.SampleApp.Books;
 using Microsoft.Extensions.DependencyInjection;
+using Volo.Abp.AuditLogging;
 using Volo.Abp.EntityFramework;
 using Volo.Abp.EntityFramework.DependencyInjection;
 using Volo.Abp.Identity;
 using Volo.Abp.Identity.EntityFramework;
 using Volo.Abp.Modularity;
 using Volo.Abp.PermissionManagement;
+using Volo.Abp.SettingManagement;
 
 namespace Abp.AspNet.SampleApp;
 
 [DependsOn(
     typeof(AbpEntityFrameworkModule),
     typeof(AbpAspNetIdentityEntityFrameworkModule),
+    typeof(AbpAspNetAuditLoggingModule),
+    typeof(AbpAspNetSettingManagementModule),
     typeof(SampleAppDomainModule)
 )]
 public class SampleAppEntityFrameworkModule : AbpModule
@@ -38,5 +42,6 @@ public class SampleAppEntityFrameworkModule : AbpModule
         context.Services.AddTransient<IIdentityRoleRepository, EfIdentityRoleRepository<SampleDbContext>>();
         context.Services.AddTransient<IPermissionGrantRepository, EfPermissionGrantRepository<SampleDbContext>>();
         context.Services.AddTransient<SampleAppDataSeedContributor>();
+        context.Services.AddTransient<ISettingRepository, EfSettingRepository<SampleDbContext>>();
     }
 }

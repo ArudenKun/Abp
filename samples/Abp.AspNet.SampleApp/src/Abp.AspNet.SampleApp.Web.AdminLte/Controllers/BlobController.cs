@@ -46,7 +46,6 @@ public class BlobController : AbpController
     }
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
     [DisableValidation]
     public virtual async Task<ActionResult> Upload(HttpPostedFileBase? file, string? blobName)
     {
@@ -102,7 +101,6 @@ public class BlobController : AbpController
     }
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
     public virtual async Task<ActionResult> Delete(string name)
     {
         if (!string.IsNullOrWhiteSpace(name))

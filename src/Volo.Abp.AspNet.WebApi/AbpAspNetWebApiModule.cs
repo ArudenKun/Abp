@@ -7,6 +7,7 @@ using Volo.Abp.AspNet.WebApi.Authorization;
 using Volo.Abp.AspNet.WebApi.Controllers;
 using Volo.Abp.AspNet.WebApi.DependencyInjection;
 using Volo.Abp.AspNet.WebApi.ExceptionHandling;
+using Volo.Abp.AspNet.WebApi.Security.AntiForgery;
 using Volo.Abp.AspNet.ProxyScripting;
 using Volo.Abp.AspNet.WebApi.ProxyScripting;
 using Volo.Abp.AspNet.WebApi.Uow;
@@ -42,6 +43,7 @@ public class AbpAspNetWebApiModule : AbpModule
         services.TryAddSingleton<AbpApiValidationFilter>();
         services.TryAddSingleton<AbpApiUowFilter>();
         services.TryAddSingleton<AbpApiExceptionFilter>();
+        services.TryAddSingleton<AbpApiAntiForgeryFilter>();
 
         services.TryAddTransient<AbpApiErrorResultFactory>();
         services.TryAddTransient<IAbpApiModelStateValidator, AbpApiModelStateValidator>();

@@ -6,6 +6,7 @@ using System.Web.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
+using Volo.Abp.AspNet.Hosting;
 using Volo.Abp.AspNet.Owin;
 
 namespace Abp.AspNet.SampleApp;
@@ -33,18 +34,18 @@ public class SampleAppWebApplication : AbpWebApplication<SampleAppWebModule>
             var logBasePath = HostingEnvironment.MapPath("~/") ?? baseDirectory;
             logBasePath = logBasePath.TrimEnd('\\', '/');
 
-            Directory.CreateDirectory(Path.Combine(logBasePath, "AppData", "Logs"));
+            Directory.CreateDirectory(Path.Combine(logBasePath, "App_Data", "Logs"));
             Environment.SetEnvironmentVariable("LOG_BASE_PATH", logBasePath);
 
             options.Configuration.BasePath = baseDirectory;
+            options.Configuration.EnvironmentName = AbpAspNetHostEnvironment.GetEnvironmentName();
             options.Configuration.Optional = false;
 
             options.Services.AddSerilog(
                 (serviceProvider, loggerConfiguration) =>
-                {
-                    var configuration = serviceProvider.GetRequiredService<IConfiguration>();
-                    loggerConfiguration.ReadFrom.Configuration(configuration);
-                }
+                    loggerConfiguration.ReadFrom.Configuration(
+                        serviceProvider.GetRequiredService<IConfiguration>()
+                    )
             );
         });
 

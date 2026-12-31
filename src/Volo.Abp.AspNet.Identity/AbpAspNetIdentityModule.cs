@@ -26,6 +26,7 @@ public class AbpAspNetIdentityModule : AbpModule
         services.TryAddTransient<IdentityRoleStore>();
         services.TryAddTransient<IdentityUserManager>();
         services.TryAddTransient<IdentityRoleManager>();
+        services.TryAddTransient<IdentityAccountManager>();
 
         services.Configure<AbpIdentityOptions>(_ => { });
     }

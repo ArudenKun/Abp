@@ -93,7 +93,6 @@ public class RealTimeController : AbpController
     }
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
     public virtual async Task<ActionResult> SendTest(string? message)
     {
         if (CurrentUser.Id == null)

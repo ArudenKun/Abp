@@ -33,7 +33,6 @@ public class AuthorsController : AbpController
     }
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
     public virtual async Task<ActionResult> CreateModal(CreateUpdateAuthorDto input)
     {
         await _authorAppService.CreateAsync(input);
@@ -63,7 +62,6 @@ public class AuthorsController : AbpController
     }
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
     public virtual async Task<ActionResult> EditModal(Guid id, CreateUpdateAuthorDto input)
     {
         await _authorAppService.UpdateAsync(id, input);

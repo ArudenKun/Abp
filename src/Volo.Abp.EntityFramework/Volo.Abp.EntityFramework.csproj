@@ -13,6 +13,7 @@
     <PackageReference Include="EntityFramework" />
     <PackageReference Include="EntityFramework.DynamicFilters" />
     <PackageReference Include="Volo.Abp.Ddd.Domain" />
+    <PackageReference Include="Volo.Abp.EventBus" />
     <PackageReference Include="Volo.Abp.Uow" />
     <PackageReference Include="Volo.Abp.Data" />
     <PackageReference Include="Volo.Abp.ObjectExtending" />

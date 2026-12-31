@@ -7,6 +7,7 @@ using Volo.Abp.AspNet.Mvc.Authorization;
 using Volo.Abp.AspNet.Mvc.Controllers;
 using Volo.Abp.AspNet.Mvc.DependencyInjection;
 using Volo.Abp.AspNet.Mvc.ExceptionHandling;
+using Volo.Abp.AspNet.Mvc.Security.AntiForgery;
 using Volo.Abp.AspNet.Mvc.Uow;
 using Volo.Abp.AspNet.Mvc.Validation;
 using Volo.Abp.AspNet.Owin;
@@ -47,6 +48,7 @@ public class AbpAspNetMvcModule : AbpModule
         services.TryAddSingleton<AbpMvcValidationFilter>();
         services.TryAddSingleton<AbpMvcUowFilter>();
         services.TryAddSingleton<AbpMvcExceptionFilter>();
+        services.TryAddSingleton<AbpMvcAntiForgeryFilter>();
 
         services.TryAddTransient<AbpMvcErrorResultFactory>();
         services.TryAddTransient<IAbpMvcModelStateValidator, AbpMvcModelStateValidator>();

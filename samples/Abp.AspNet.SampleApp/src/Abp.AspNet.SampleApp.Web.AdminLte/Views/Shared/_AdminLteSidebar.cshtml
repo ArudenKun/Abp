@@ -8,8 +8,10 @@
     var canManageUsers = isAuthenticated && Html.IsGranted("AbpIdentity.Users");
     var canManageRoles = isAuthenticated && Html.IsGranted("AbpIdentity.Roles");
     var canManagePermissions = isAuthenticated && Html.IsGranted("AbpIdentity.Roles.ManagePermissions");
+    var canManageSettings = isAuthenticated && Html.IsGranted("AbpSettingManagement.Settings");
+    var canViewAuditLogs = isAuthenticated && Html.IsGranted("AbpAuditLogging");
     var canViewJobs = isAuthenticated && Html.IsGranted("AbpIdentity.Users");
-    var showAdministration = canManageUsers || canManageRoles || canManagePermissions || canViewJobs;
+    var showAdministration = canManageUsers || canManageRoles || canManagePermissions || canViewJobs || canManageSettings || canViewAuditLogs;
 
     var currentPath = (Request.Path ?? "/").TrimEnd('/');
     if (string.IsNullOrEmpty(currentPath))
@@ -40,8 +42,10 @@
     var usersActive = isPathActive("/Users");
     var rolesActive = isPathActive("/Roles");
     var permissionsActive = isPathActive("/Permissions");
+    var settingsActive = isPathActive("/Settings");
+    var auditLogsActive = isPathActive("/AuditLogs");
     var hangfireActive = isPathActive("/hangfire");
-    var adminOpen = usersActive || rolesActive || permissionsActive || hangfireActive;
+    var adminOpen = usersActive || rolesActive || permissionsActive || settingsActive || auditLogsActive || hangfireActive;
 }
 <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
     <div class="sidebar-brand">
@@ -124,6 +128,18 @@
                             {
                                 <li class="nav-item">
                                     <a class="nav-link @(permissionsActive ? "active" : "")" href="@Url.Content("~/Permissions")"><i class="nav-icon @SampleAppUi.Icon("key")"></i><p>@SampleAppLocalizer.L("Permissions")</p></a>
+                                </li>
+                            }
+                            @if (canManageSettings)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(settingsActive ? "active" : "")" href="@Url.Content("~/Settings")"><i class="nav-icon @SampleAppUi.Icon("key")"></i><p>Settings</p></a>
+                                </li>
+                            }
+                            @if (canViewAuditLogs)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(auditLogsActive ? "active" : "")" href="@Url.Content("~/AuditLogs")"><i class="nav-icon @SampleAppUi.Icon("gauge")"></i><p>Audit Logs</p></a>
                                 </li>
                             }
                             @if (canViewJobs)

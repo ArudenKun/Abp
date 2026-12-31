@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Volo.Abp.AspNet.MultiTenancy;
 using Volo.Abp.AspNet.Owin.Middleware;
+using Volo.Abp.AspNet.Security;
 using Volo.Abp.Modularity;
 using Volo.Abp.MultiTenancy;
 
@@ -20,6 +21,8 @@ public class AbpAspNetOwinModule : AbpModule
         context.Services.TryAddTransient<AbpOwinRequestLocalizationMiddleware>();
         context.Services.TryAddTransient<AbpOwinAuditingMiddleware>();
         context.Services.TryAddTransient<AbpOwinUnitOfWorkMiddleware>();
+        context.Services.TryAddTransient<AbpOwinSecurityMiddleware>();
+        context.Services.TryAddTransient<AbpOwinRateLimitingMiddleware>();
 
         context.Services.Replace(
             ServiceDescriptor.Singleton<ITenantResolveResultAccessor, OwinTenantResolveResultAccessor>()

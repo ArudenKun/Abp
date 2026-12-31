@@ -43,6 +43,7 @@
     <Content Include="Content\**\*" />
     <Content Include="Views\**\*.js" />
     <Content Include="appsettings.json" />
+    <Content Include="appsettings.Development.json" Condition="Exists('appsettings.Development.json')" />
     <Content Include="log4net.config" />
   </ItemGroup>
 

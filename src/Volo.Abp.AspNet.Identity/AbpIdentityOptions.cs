@@ -10,6 +10,8 @@ public class AbpIdentityOptions
 
     public bool IsEmailConfirmationRequiredForLogin { get; set; }
 
+    public bool IsSelfRegistrationEnabled { get; set; } = true;
+
     public bool UserLockoutEnabledByDefault { get; set; } = true;
 
     public TimeSpan DefaultAccountLockoutTimeSpan { get; set; } = TimeSpan.FromMinutes(5);

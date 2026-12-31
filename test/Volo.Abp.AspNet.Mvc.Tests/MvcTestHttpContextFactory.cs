@@ -64,7 +64,12 @@ internal static class MvcTestHttpContextFactory
         requestMock.SetupGet(r => r.Headers).Returns(headers);
         requestMock.SetupGet(r => r.QueryString).Returns(queryString);
         requestMock.SetupGet(r => r.Form).Returns(form);
-        requestMock.SetupGet(r => r.Cookies).Returns(new HttpCookieCollection());
+        var cookies = new HttpCookieCollection();
+        foreach (var cookie in owinContext.Request.Cookies)
+        {
+            cookies.Add(new HttpCookie(cookie.Key, cookie.Value));
+        }
+        requestMock.SetupGet(r => r.Cookies).Returns(cookies);
         requestMock.SetupGet(r => r.InputStream).Returns(Stream.Null);
         requestMock.SetupGet(r => r.Path).Returns(requestPath);
         requestMock.SetupGet(r => r.ApplicationPath).Returns(pathBase);

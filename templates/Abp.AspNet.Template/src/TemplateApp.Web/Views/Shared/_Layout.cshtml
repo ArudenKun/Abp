@@ -53,6 +53,7 @@
     @RenderSection("styles", false)
 </head>
 <body class="@bodyClass">
+    @Html.AntiForgeryToken()
     @if (isAdminLte)
     {
         <div class="app-wrapper">

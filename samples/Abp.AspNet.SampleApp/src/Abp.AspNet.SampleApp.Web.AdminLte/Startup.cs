@@ -4,9 +4,11 @@ using System.Web.Http;
 using Hangfire.Dashboard;
 using Microsoft.Owin;
 using Owin;
+using Volo.Abp.AspNet.Hosting;
 using Volo.Abp.AspNet.Owin;
 using Volo.Abp.AspNet.SignalR;
 using Volo.Abp.AspNet.WebApi;
+using Volo.Abp.AspNet.WebApi.Swagger;
 using Volo.Abp.AspNet.BackgroundJobs.Hangfire;
 using Volo.Abp.AspNet.Hangfire;
 using Volo.Abp.Identity.Owin;
@@ -49,6 +51,15 @@ public class Startup
 
                 var httpConfig = new HttpConfiguration();
                 httpConfig.MapHttpAttributeRoutes();
+
+                abpApp.UseAbpSwagger(
+                    httpConfig,
+                    options =>
+                    {
+                        options.IsEnabled = AbpAspNetHostEnvironment.IsDevelopment();
+                        options.Title = "SampleApp API";
+                    }
+                );
 
                 // UseAbpWebApi registers ABP's conventional API routes (api/app/...) first.
                 abpApp.UseAbpWebApi(httpConfig);

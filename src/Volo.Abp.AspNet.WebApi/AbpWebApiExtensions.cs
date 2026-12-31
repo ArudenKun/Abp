@@ -16,6 +16,7 @@ using Volo.Abp.AspNet.WebApi.Controllers;
 using Volo.Abp.AspNet.WebApi.DependencyInjection;
 using Volo.Abp.AspNet.WebApi.ExceptionHandling;
 using Volo.Abp.AspNet.WebApi.Results;
+using Volo.Abp.AspNet.WebApi.Security.AntiForgery;
 using Volo.Abp.AspNet.WebApi.Uow;
 using Volo.Abp.AspNet.WebApi.Validation;
 
@@ -91,6 +92,7 @@ public static class AbpWebApiExtensions
         }
 
         config.Filters.Add(serviceProvider.GetRequiredService<AbpApiAuthorizeFilter>());
+        config.Filters.Add(serviceProvider.GetRequiredService<AbpApiAntiForgeryFilter>());
         config.Filters.Add(serviceProvider.GetRequiredService<AbpApiAuditFilter>());
         config.Filters.Add(serviceProvider.GetRequiredService<AbpApiExtraPropertiesFilter>());
         config.Filters.Add(serviceProvider.GetRequiredService<AbpApiValidationFilter>());

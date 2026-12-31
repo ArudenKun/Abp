@@ -10,7 +10,9 @@
     var canManageUsers = isAuthenticated && Html.IsGranted("AbpIdentity.Users");
     var canManageRoles = isAuthenticated && Html.IsGranted("AbpIdentity.Roles");
     var canManagePermissions = isAuthenticated && Html.IsGranted("AbpIdentity.Roles.ManagePermissions");
-    var showAdministration = canManageUsers || canManageRoles || canManagePermissions;
+    var canManageSettings = isAuthenticated && Html.IsGranted("AbpSettingManagement.Settings");
+    var canViewAuditLogs = isAuthenticated && Html.IsGranted("AbpAuditLogging");
+    var showAdministration = canManageUsers || canManageRoles || canManagePermissions || canManageSettings || canViewAuditLogs;
 }
 <nav class="navbar navbar-expand-md navbar-dark bg-dark shadow-sm flex-column flex-md-row mb-4" id="main-navbar" style="min-height: 4rem;">
     <div class="container">
@@ -64,6 +66,14 @@
                             {
                                 <a class="dropdown-item" href="@Url.Content("~/Permissions")"><i class="@(TemplatePrefixTheme.Icon("key"))"></i> @TemplatePrefixLocalizer.L("Permissions")</a>
                             }
+                            @if (canManageSettings)
+                            {
+                                <a class="dropdown-item" href="@Url.Content("~/Settings")"><i class="@(TemplatePrefixTheme.Icon("key"))"></i> Settings</a>
+                            }
+                            @if (canViewAuditLogs)
+                            {
+                                <a class="dropdown-item" href="@Url.Content("~/AuditLogs")"><i class="@(TemplatePrefixTheme.Icon("gauge"))"></i> Audit Logs</a>
+                            }
                         </div>
                     </li>
                 }
@@ -77,6 +87,7 @@
                                 @userName
                             </a>
                             <div class="dropdown-menu border-0 shadow-sm" aria-labelledby="userMenuLink">
+                                <a class="dropdown-item" href="@Url.Action("ManageProfile", "Account")"><i class="@(TemplatePrefixTheme.Icon("user"))"></i> Profile</a>
                                 <a class="dropdown-item" href="@Url.Action("Logout", "Account")"><i class="@(TemplatePrefixTheme.Icon("signOut"))"></i> @TemplatePrefixLocalizer.L("Logout")</a>
                             </div>
                         }

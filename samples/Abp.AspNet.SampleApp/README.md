@@ -392,6 +392,9 @@ The modern ABP Bootstrap tag-helper components are available as MVC 5 HtmlHelper
 
 Disposable container helpers write to the Razor view output (`using (Html.AbpCard(...)) { ... }`); list-based helpers return `IHtmlString` (for example `@Html.AbpAlert("Saved", AbpAlertType.Success)`). All output is built with MVC `TagBuilder` without a runtime AngleSharp dependency.
 
+## Anti-forgery protection
+
+MVC and Web API controllers use automatic anti-forgery validation by default (`AbpAntiForgeryOptions`, `AbpMvcAntiForgeryFilter`, `AbpApiAntiForgeryFilter`). `GET`/`HEAD`/`OPTIONS`/`TRACE` are ignored; unsafe methods are validated for browser requests carrying the auth cookie or the `__RequestVerificationToken` cookie, while requests with neither cookie are skipped. Layouts expose the hidden token via `@Html.AntiForgeryToken()`, `abp.ajax.js` forwards it as `RequestVerificationToken`, and `[DisableAbpAntiForgeryTokenValidation]` / `[ValidateAbpAntiForgeryToken]` provide per-action overrides.
 ## Typed lambda-expression helpers
 
 `Volo.Abp.AspNet.Mvc.Expressions` provides strongly typed controller-action lambda helpers (no external NuGet package): `Url.Action<TController>`, `Html.ActionLink/BeginForm/RenderAction/Action<TController>`, `Ajax.ActionLink/BeginForm<TController>`, `RedirectToAction` / `RedirectToActionPermanent<TController>`, and `ModelState.AddModelError<TModel>` for properties, nested properties and indexers. The namespace is imported in `Views/Web.config`; the sample `AccountController` uses `Url.Action<HomeController>` and `RedirectToAction<HomeController>` as examples.
@@ -852,3 +855,45 @@ ASP.NET Boilerplate's real-time feature is ported in `src/Volo.Abp.AspNet.RealTi
 - Layouts: `_Layout.cshtml` (Application), `_AccountLayout.cshtml` (Account), `_EmptyLayout.cshtml` (Empty).
 - Components as partials: `_MainNavbar.cshtml`, `_PageAlerts.cshtml`.
 - Branding/assets are served from `Content/` and wired in layouts exactly in the Basic Theme style.
+
+## Development configuration and secrets
+
+- Commit only non-sensitive defaults in `appsettings.json` (LocalDB for the samples/template).
+- Local secrets and connection strings override them in `appsettings.Development.json`, which is ignored by Git. Copy the provided `appsettings.Development.json.example` in each project (`Web`, `Web.AdminLte` when present, `DbMigrator`) and adjust values.
+- The environment is selected by `ASPNETCORE_ENVIRONMENT`, `DOTNET_ENVIRONMENT`, the Web.config `Environment` app setting, or defaults to `Production`. Set it to `Development` locally (for example via `Properties/launchSettings.json` or an environment variable) so `appsettings.Development.json` is loaded.
+- The committed sample/template connection strings contain no passwords; rotate any credentials that were previously committed to Git history.
+
+## Security hardening and rate limiting
+
+- `AbpIdentityOwinOptions` supports `CookieSecure`, `CookieSameSite` (default `Lax`), `CookieHttpOnly`, sliding expiration and periodic security-stamp validation. Changing a password, email, roles or claims rotates the security stamp and invalidates existing cookies after validation.
+- `AbpAspNetSecurityOptions` adds `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, a framing-only `Content-Security-Policy`, optional HTTPS redirection (HTTP 307) and HSTS. HTTPS redirection/HSTS are enabled outside Development; trust `X-Forwarded-Proto` only when deploying behind a trusted TLS-terminating proxy (`TrustForwardedProtoHeader`).
+- Static `/Content` responses receive the same security headers through `Web.config` custom headers for the `Content` location.
+- `AbpRateLimitingOptions` enables in-memory per-client fixed-window rate limiting on Account POST endpoints and a global request limit. Exceeded requests return HTTP 429 with `Retry-After` and rate-limit headers. The auth rule only counts unsafe methods, so normal GET navigation to the login page is not penalised.
+
+## Account security flows
+
+- Registration, email confirmation/resend, forgot/reset password, profile editing, change password, and email-based two-factor authentication are available under `/Account`.
+- Identity token providers use OWIN data protection. In Production, ensure the application pool/machine key (or shared data-protection keys) is stable across restarts and web-farm nodes.
+- In Development, emails are written as `.eml` files to `App_Data/Emails` instead of being sent through SMTP. Configure SMTP settings (`Settings:Abp.Mailing.*`) and run in a non-Development environment to send real email.
+- Account/rate-limit flows require anti-forgery validation: the layouts include the hidden token and the account forms post it automatically.
+
+## Swagger / OpenAPI
+
+- Swagger is enabled in Development via `UseAbpSwagger(httpConfig, ...)`. The Swagger UI is at `/swagger/ui/index` and `/swagger` redirects there; the OpenAPI 2.0 document is at `/swagger/docs/v1`.
+- The document includes explicit Web API controllers plus ABP conventional `/api/app/...` application services. Disable or protect Swagger outside Development as appropriate.
+
+## Persistent audit logs
+
+- `Volo.Abp.AspNet.AuditLogging` implements ABP's `IAuditingStore` using the official `Volo.Abp.AuditLogging.Domain` entities mapped through EF6 (`AbpAuditLogs`, `AbpAuditLogActions`, `AbpEntityChanges`, `AbpEntityPropertyChanges`).
+- Audit logs are saved in a dedicated unit of work. Sensitive action parameters (password/secret/token/code values) are redacted before persisting.
+- Administrators with the `AbpAuditLogging` permission can browse `/AuditLogs`, filter by user/method/URL/exception, and inspect action parameters, entity changes and exception details.
+
+## Setting management
+
+- `Volo.Abp.AspNet.SettingManagement` implements `ISettingRepository` for the official setting-management domain store and maps `AbpSettings` through EF6.
+- Administrators with `AbpSettingManagement.Settings` can manage global and per-user overrides at `/Settings`; setting values update `ISettingProvider` and the client application-configuration script. Static definitions are code/config based; dynamic database setting definitions are not enabled.
+
+## Event bus and entity change events
+
+- ABP's `AbpEventBusModule` and `EntityChangeEventHelper` are active through the DDD domain module. EF6 `AbpDbContext` publishes `EntityCreatedEventData<T>`, `EntityUpdatedEventData<T>` and `EntityDeletedEventData<T>` (and their base `EntityChangedEventData<T>`) when a unit of work completes successfully; rolled-back units of work publish nothing.
+- Local handlers implementing `ILocalEventHandler<EntityChangedEventData<T>>` are auto-registered. The sample/template includes `BookEntityChangeEventHandler` as a working example. Distributed event transport is currently in-process only; broker-backed outbox/inbox is not configured.

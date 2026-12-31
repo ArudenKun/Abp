@@ -1,4 +1,6 @@
 using Volo.Abp.AspNet.WebApi;
+using Volo.Abp.AuditLogging;
+using Volo.Abp.SettingManagement;
 using Volo.Abp.Identity;
 using Volo.Abp.Modularity;
 using Volo.Abp.PermissionManagement;
@@ -19,6 +21,8 @@ public class SampleAppHttpApiModule : AbpModule
             options.ConventionalControllers.Create(typeof(SampleAppApplicationModule).Assembly);
             options.ConventionalControllers.Create(typeof(IdentityUserAppService).Assembly);
             options.ConventionalControllers.Create(typeof(PermissionAppService).Assembly);
+            options.ConventionalControllers.Create(typeof(AuditLogAppService).Assembly);
+            options.ConventionalControllers.Create(typeof(SettingAppService).Assembly);
         });
     }
 }

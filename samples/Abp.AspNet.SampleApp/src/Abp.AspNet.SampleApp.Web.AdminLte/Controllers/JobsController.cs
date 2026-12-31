@@ -37,7 +37,6 @@ public class JobsController : AbpController
     }
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
     public virtual async Task<ActionResult> Enqueue(EnqueueBookReportModel model)
     {
         if (!ModelState.IsValid)

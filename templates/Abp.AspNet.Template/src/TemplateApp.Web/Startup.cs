@@ -3,8 +3,10 @@ using System.IO;
 using System.Web.Http;
 using Microsoft.Owin;
 using Owin;
+using Volo.Abp.AspNet.Hosting;
 using Volo.Abp.AspNet.Owin;
 using Volo.Abp.AspNet.WebApi;
+using Volo.Abp.AspNet.WebApi.Swagger;
 using Volo.Abp.Identity.Owin;
 
 [assembly: OwinStartup(typeof(TemplateApp.Startup))]
@@ -24,6 +26,15 @@ public class Startup
 
                 var httpConfig = new HttpConfiguration();
                 httpConfig.MapHttpAttributeRoutes();
+
+                abpApp.UseAbpSwagger(
+                    httpConfig,
+                    options =>
+                    {
+                        options.IsEnabled = AbpAspNetHostEnvironment.IsDevelopment();
+                        options.Title = "TemplateApp API";
+                    }
+                );
 
                 abpApp.UseAbpWebApi(httpConfig);
 

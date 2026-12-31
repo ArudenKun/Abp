@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Serilog;
 using Volo.Abp;
+using Volo.Abp.AspNet.Hosting;
 using Volo.Abp.Data;
 using Volo.Abp.EntityFramework;
 
@@ -26,9 +27,11 @@ public static class Program
             }
 
             var baseDirectory = AppContext.BaseDirectory;
+            var environmentName = AbpAspNetHostEnvironment.GetEnvironmentName();
             var configuration = new ConfigurationBuilder()
                 .SetBasePath(baseDirectory)
                 .AddJsonFile("appsettings.json", optional: false)
+                .AddJsonFile($"appsettings.{environmentName}.json", optional: true)
                 .AddEnvironmentVariables()
                 .Build();
 
@@ -39,6 +42,7 @@ public static class Program
             using var application = AbpApplicationFactory.Create<SampleAppDbMigratorModule>(options =>
             {
                 options.Configuration.BasePath = baseDirectory;
+                options.Configuration.EnvironmentName = environmentName;
                 options.Configuration.Optional = false;
 
                 options.Services.AddLogging(logging =>

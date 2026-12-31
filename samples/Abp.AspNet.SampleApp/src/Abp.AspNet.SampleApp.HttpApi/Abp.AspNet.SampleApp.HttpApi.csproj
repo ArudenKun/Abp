@@ -8,6 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.AuditLogging\Volo.Abp.AspNet.AuditLogging.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.SettingManagement\Volo.Abp.AspNet.SettingManagement.csproj" />
     <ProjectReference Include="..\Abp.AspNet.SampleApp.Application\Abp.AspNet.SampleApp.Application.csproj" />
     <ProjectReference Include="..\Abp.AspNet.SampleApp.Application.Contracts\Abp.AspNet.SampleApp.Application.Contracts.csproj" />
     <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.WebApi\Volo.Abp.AspNet.WebApi.csproj" />

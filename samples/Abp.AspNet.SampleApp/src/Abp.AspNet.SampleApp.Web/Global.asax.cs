@@ -6,6 +6,7 @@ using System.Web.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
+using Volo.Abp.AspNet.Hosting;
 using Volo.Abp.AspNet.Owin;
 
 namespace Abp.AspNet.SampleApp;
@@ -37,6 +38,7 @@ public class SampleAppWebApplication : AbpWebApplication<SampleAppWebModule>
             Environment.SetEnvironmentVariable("LOG_BASE_PATH", logBasePath);
 
             options.Configuration.BasePath = baseDirectory;
+            options.Configuration.EnvironmentName = AbpAspNetHostEnvironment.GetEnvironmentName();
             options.Configuration.Optional = false;
 
             options.Services.AddSerilog(

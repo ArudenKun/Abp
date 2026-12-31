@@ -364,3 +364,8 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Local development configuration and secrets
+**/appsettings.Development.json
+**/appsettings.*.Development.json
+# Local development email output
+**/App_Data/Emails/

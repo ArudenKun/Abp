@@ -8,6 +8,7 @@ using Volo.Abp.AspNet.Mvc.Authorization;
 using Volo.Abp.AspNet.Mvc.Controllers;
 using Volo.Abp.AspNet.Mvc.ExceptionHandling;
 using Volo.Abp.AspNet.Mvc.ObjectExtending;
+using Volo.Abp.AspNet.Mvc.Security.AntiForgery;
 using Volo.Abp.AspNet.Mvc.Uow;
 using Volo.Abp.AspNet.Mvc.Validation;
 
@@ -24,6 +25,7 @@ internal sealed class AbpMvcStaticRegistration : IDisposable
     private const int ValidationFilterOrder = -2;
     private const int UnitOfWorkFilterOrder = -1;
     private const int ExceptionFilterOrder = -1;
+    private const int AntiForgeryFilterOrder = 0;
 
     private static readonly object SyncRoot = new object();
 
@@ -63,6 +65,7 @@ internal sealed class AbpMvcStaticRegistration : IDisposable
             var validationFilter = serviceProvider.GetRequiredService<AbpMvcValidationFilter>();
             var uowFilter = serviceProvider.GetRequiredService<AbpMvcUowFilter>();
             var exceptionFilter = serviceProvider.GetRequiredService<AbpMvcExceptionFilter>();
+            var antiForgeryFilter = serviceProvider.GetRequiredService<AbpMvcAntiForgeryFilter>();
 
             var previousControllerFactory = ControllerBuilder.Current.GetControllerFactory();
             ControllerBuilder.Current.SetControllerFactory(controllerFactory);
@@ -71,6 +74,7 @@ internal sealed class AbpMvcStaticRegistration : IDisposable
             AddFilter(auditFilter, AuditFilterOrder);
             AddFilter(validationFilter, ValidationFilterOrder);
             AddFilter(uowFilter, UnitOfWorkFilterOrder);
+            AddFilter(antiForgeryFilter, AntiForgeryFilterOrder);
             AddFilter(exceptionFilter, ExceptionFilterOrder);
 
             var abpUiRoute = AddAbpUiRoute();
@@ -91,7 +95,8 @@ internal sealed class AbpMvcStaticRegistration : IDisposable
                     auditFilter,
                     validationFilter,
                     uowFilter,
-                    exceptionFilter
+                    exceptionFilter,
+                    antiForgeryFilter
                 },
                 abpUiRoute,
                 extraPropertiesBinderProvider
@@ -183,7 +188,8 @@ internal sealed class AbpMvcStaticRegistration : IDisposable
                     filter.Instance is AbpMvcAuditFilter ||
                     filter.Instance is AbpMvcValidationFilter ||
                     filter.Instance is AbpMvcUowFilter ||
-                    filter.Instance is AbpMvcExceptionFilter)
+                    filter.Instance is AbpMvcExceptionFilter ||
+                    filter.Instance is AbpMvcAntiForgeryFilter)
                 .Select(filter => filter.Instance)
                 .ToArray();
 

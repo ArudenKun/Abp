@@ -128,13 +128,19 @@ public class IdentityUserManager : UserManager<IdentityUser, Guid>
         return UpdateAsync(user);
     }
 
-    public virtual Task<IdentityResult> SetEmailAsync(IdentityUser user, string email)
+    public virtual async Task<IdentityResult> SetEmailAsync(IdentityUser user, string email)
     {
         Check.NotNull(user, nameof(user));
         user.Email = email;
         user.NormalizedEmail = IdentityUser.Normalize(email);
         user.EmailConfirmed = false;
-        return UpdateAsync(user);
+        var result = await UpdateAsync(user);
+        if (result.Succeeded)
+        {
+            await UpdateSecurityStampAsync(user.Id);
+        }
+
+        return result;
     }
 
     public virtual Task<IdentityResult> SetEmailConfirmedAsync(IdentityUser user, bool confirmed)
@@ -170,6 +176,7 @@ public class IdentityUserManager : UserManager<IdentityUser, Guid>
             .ToList();
 
         var currentRoleNames = await GetRolesAsync(user.Id);
+        var changed = false;
 
         foreach (var roleName in currentRoleNames)
         {
@@ -180,6 +187,8 @@ public class IdentityUserManager : UserManager<IdentityUser, Guid>
                 {
                     return result;
                 }
+
+                changed = true;
             }
         }
 
@@ -192,7 +201,14 @@ public class IdentityUserManager : UserManager<IdentityUser, Guid>
                 {
                     return result;
                 }
+
+                changed = true;
             }
+        }
+
+        if (changed)
+        {
+            await UpdateSecurityStampAsync(user.Id);
         }
 
         return IdentityResult.Success;

@@ -17,6 +17,7 @@ using Volo.Abp.AspNet;
 using Volo.Abp.AspNet.Owin;
 using Volo.Abp.AspNet.WebApi.Authorization;
 using Volo.Abp.AspNet.WebApi.Controllers;
+using Volo.Abp.AspNet.Security.AntiForgery;
 using Volo.Abp.Auditing;
 using Volo.Abp.Authorization;
 using Volo.Abp.Authorization.Permissions;
@@ -334,6 +335,75 @@ public class WebApiPipelineTests
         Assert.True((bool?)json["hasActiveUow"]);
     }
 
+    [Fact]
+    public async Task AntiForgery_Should_Skip_Posts_Without_Browser_Cookies()
+    {
+        using var host = CreateHost();
+
+        var response = await host.Client.PostAsJsonAsync(
+            "http://localhost/api/test/AntiForgeryPost",
+            new { value = 1 }
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task AntiForgery_Should_Reject_Auth_Cookie_Request_Without_Token()
+    {
+        using var host = CreateHost();
+        using var request = new HttpRequestMessage(HttpMethod.Post, "http://localhost/api/test/AntiForgeryPost")
+        {
+            Content = new StringContent("{}", System.Text.Encoding.UTF8, "application/json")
+        };
+        request.Headers.Add("Cookie", ".AspNet.ApplicationCookie=authenticated");
+
+        var response = await host.Client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task AntiForgery_Should_Reject_Validation_Cookie_Request_Without_Token()
+    {
+        using var host = CreateHost();
+        using var request = new HttpRequestMessage(HttpMethod.Post, "http://localhost/api/test/AntiForgeryPost")
+        {
+            Content = new StringContent("{}", System.Text.Encoding.UTF8, "application/json")
+        };
+        request.Headers.Add("Cookie", "__RequestVerificationToken=validation");
+
+        var response = await host.Client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task AntiForgery_Should_Allow_Disabled_Attribute_With_Auth_Cookie()
+    {
+        using var host = CreateHost();
+        using var request = new HttpRequestMessage(HttpMethod.Post, "http://localhost/api/test/AntiForgeryDisabledPost")
+        {
+            Content = new StringContent("{}", System.Text.Encoding.UTF8, "application/json")
+        };
+        request.Headers.Add("Cookie", ".AspNet.ApplicationCookie=authenticated");
+
+        var response = await host.Client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task AntiForgery_Should_Ignore_Get_Requests()
+    {
+        using var host = CreateHost();
+        using var request = new HttpRequestMessage(HttpMethod.Get, "http://localhost/api/test/Uow");
+        request.Headers.Add("Cookie", ".AspNet.ApplicationCookie=authenticated");
+
+        var response = await host.Client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
     private static TestHost CreateHost(Action<IServiceCollection>? configureServices = null)
     {
         var app = new AppBuilder();
@@ -466,6 +536,13 @@ public class WebApiPipelineTests
 public class TestController : AbpApiController
 {
     public static IUnitOfWork? LastUnitOfWork { get; set; }
+
+    [HttpPost]
+    public IHttpActionResult AntiForgeryPost() => Ok(new { ok = true });
+
+    [HttpPost]
+    [DisableAbpAntiForgeryTokenValidation]
+    public IHttpActionResult AntiForgeryDisabledPost() => Ok(new { ok = true });
 
     [HttpGet]
     [AbpApiAuthorize("Widgets.Read")]

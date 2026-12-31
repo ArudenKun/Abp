@@ -12,6 +12,7 @@
     <ProjectReference Include="..\Volo.Abp.AspNet.Owin\Volo.Abp.AspNet.Owin.csproj" />
     <PackageReference Include="Microsoft.AspNet.WebApi.Core" />
     <PackageReference Include="Microsoft.AspNet.WebApi.Owin" />
+    <PackageReference Include="Swashbuckle.Core" />
     <PackageReference Include="Volo.Abp.Http" />
     <PackageReference Include="Volo.Abp.Ddd.Application" />
     <PackageReference Include="Volo.Abp.ObjectExtending" />

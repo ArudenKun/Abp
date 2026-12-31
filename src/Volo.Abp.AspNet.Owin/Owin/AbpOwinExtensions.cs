@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.Owin;
 using Owin;
 using Volo.Abp.AspNet.Owin.Middleware;
+using Volo.Abp.AspNet.Security;
 using Volo.Abp.Modularity;
 
 namespace Volo.Abp.AspNet.Owin;
@@ -63,6 +64,12 @@ public static class AbpOwinExtensions
 
         // Ambient OWIN context + per-request DI scope must be established first.
         app.Use((context, next) => requestScopeMiddleware.InvokeAsync(context, next));
+
+        var securityMiddleware = rootServices.GetRequiredService<AbpOwinSecurityMiddleware>();
+        app.Use((context, next) => securityMiddleware.InvokeAsync(context, next));
+
+        var rateLimitingMiddleware = rootServices.GetRequiredService<AbpOwinRateLimitingMiddleware>();
+        app.Use((context, next) => rateLimitingMiddleware.InvokeAsync(context, next));
 
         // Tenant resolution runs before culture resolution so tenant settings
         // (for example the default language setting) can be resolved per request.

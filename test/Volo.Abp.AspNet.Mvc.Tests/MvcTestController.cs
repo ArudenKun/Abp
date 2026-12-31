@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Web.Mvc;
 using Volo.Abp.AspNet.Mvc.Authorization;
 using Volo.Abp.AspNet.Mvc.Controllers;
+using Volo.Abp.AspNet.Security.AntiForgery;
 using Volo.Abp.Auditing;
 using Volo.Abp.Authorization;
 using Volo.Abp.Data;
@@ -41,6 +42,29 @@ public class MvcTestController : AbpController
         _scopedDependency = scopedDependency;
         _state = state;
         _state.ScopedDependency = scopedDependency;
+    }
+
+    [HttpPost]
+    public ContentResult AntiForgeryPost()
+    {
+        _state.ActionExecuted = true;
+        return Content("posted");
+    }
+
+    [HttpPost]
+    [DisableAbpAntiForgeryTokenValidation]
+    public ContentResult AntiForgeryDisabledPost()
+    {
+        _state.ActionExecuted = true;
+        return Content("disabled");
+    }
+
+    [HttpGet]
+    [ValidateAbpAntiForgeryToken]
+    public ContentResult AntiForgeryForcedGet()
+    {
+        _state.ActionExecuted = true;
+        return Content("forced");
     }
 
     public ContentResult Simple()
