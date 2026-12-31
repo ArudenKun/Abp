@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Volo.Abp.AspNet.Mvc.ApplicationConfigurations;
+using Volo.Abp.AspNet.Mvc.ApplicationConfigurations.ObjectExtending;
 using Volo.Abp.AspNet.Mvc.Auditing;
 using Volo.Abp.AspNet.Mvc.Authorization;
 using Volo.Abp.AspNet.Mvc.Controllers;
@@ -51,6 +52,8 @@ public class AbpAspNetMvcModule : AbpModule
         services.TryAddTransient<IAbpMvcModelStateValidator, AbpMvcModelStateValidator>();
         services.TryAddTransient<AbpApplicationConfigurationScriptBuilder>();
         services.TryAddTransient<AbpApplicationLocalizationScriptBuilder>();
+        services.TryAddSingleton<IExtensionPropertyAttributeDtoFactory, ExtensionPropertyAttributeDtoFactory>();
+        services.TryAddSingleton<ICachedObjectExtensionsDtoService, CachedObjectExtensionsDtoService>();
     }
 
     public override void OnPostApplicationInitialization(ApplicationInitializationContext context)

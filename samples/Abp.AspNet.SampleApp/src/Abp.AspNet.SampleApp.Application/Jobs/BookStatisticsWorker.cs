@@ -9,10 +9,7 @@ namespace Abp.AspNet.SampleApp.Jobs;
 
 public class BookStatisticsWorker : AsyncPeriodicBackgroundWorkerBase
 {
-    public BookStatisticsWorker(
-        AbpAsyncTimer timer,
-        IServiceScopeFactory serviceScopeFactory
-    )
+    public BookStatisticsWorker(AbpAsyncTimer timer, IServiceScopeFactory serviceScopeFactory)
         : base(timer, serviceScopeFactory)
     {
         Timer.Period = 60_000;
@@ -21,7 +18,8 @@ public class BookStatisticsWorker : AsyncPeriodicBackgroundWorkerBase
     protected override async Task DoWorkAsync(PeriodicBackgroundWorkerContext workerContext)
     {
         var bookRepository = workerContext.ServiceProvider.GetRequiredService<IBookRepository>();
-        var statisticsStore = workerContext.ServiceProvider.GetRequiredService<BookStatisticsStore>();
+        var statisticsStore =
+            workerContext.ServiceProvider.GetRequiredService<BookStatisticsStore>();
 
         var books = await bookRepository.GetListAsync();
         statisticsStore.RecordWorkerRun(books.Count);

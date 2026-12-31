@@ -3,6 +3,7 @@ using System.Linq;
 using System.Net;
 using System.Text;
 using System.Threading.Tasks;
+using Abp.AspNet.SampleApp.Authors;
 using Abp.AspNet.SampleApp.Books;
 using Microsoft.Extensions.Logging;
 using Volo.Abp.BackgroundJobs;
@@ -14,18 +15,21 @@ namespace Abp.AspNet.SampleApp.Jobs;
 public class BookReportJob : AsyncBackgroundJob<BookReportJobArgs>, ITransientDependency
 {
     private readonly IBookRepository _bookRepository;
+    private readonly IAuthorRepository _authorRepository;
     private readonly IEmailSender _emailSender;
     private readonly BookStatisticsStore _statisticsStore;
     private readonly ILogger<BookReportJob> _logger;
 
     public BookReportJob(
         IBookRepository bookRepository,
+        IAuthorRepository authorRepository,
         IEmailSender emailSender,
         BookStatisticsStore statisticsStore,
         ILogger<BookReportJob> logger
     )
     {
         _bookRepository = bookRepository;
+        _authorRepository = authorRepository;
         _emailSender = emailSender;
         _statisticsStore = statisticsStore;
         _logger = logger;
@@ -34,8 +38,10 @@ public class BookReportJob : AsyncBackgroundJob<BookReportJobArgs>, ITransientDe
     public override async Task ExecuteAsync(BookReportJobArgs args)
     {
         var books = await _bookRepository.GetListAsync();
+        var authors = (await _authorRepository.GetListAsync())
+            .ToDictionary(author => author.Id, author => author.Name);
         var orderedBooks = books.OrderBy(book => book.Name).ToList();
-        var html = BuildHtmlReport(orderedBooks);
+        var html = BuildHtmlReport(orderedBooks, authors);
 
         _statisticsStore.RecordReportRun(
             orderedBooks.Count,
@@ -66,7 +72,9 @@ public class BookReportJob : AsyncBackgroundJob<BookReportJobArgs>, ITransientDe
         }
     }
 
-    private static string BuildHtmlReport(System.Collections.Generic.IReadOnlyList<Book> books)
+    private static string BuildHtmlReport(
+        System.Collections.Generic.IReadOnlyList<Book> books,
+        System.Collections.Generic.IReadOnlyDictionary<Guid, string> authors)
     {
         var builder = new StringBuilder();
         builder.Append("<h1>SampleApp Book Report</h1>");
@@ -92,13 +100,14 @@ public class BookReportJob : AsyncBackgroundJob<BookReportJobArgs>, ITransientDe
             builder.Append("<tr>");
             builder.Append("<td>").Append(WebUtility.HtmlEncode(book.Name)).Append("</td>");
             builder.Append("<td>").Append(book.Type).Append("</td>");
-            builder.Append("<td>")
-                .Append(book.PublishDate.ToString("yyyy-MM-dd"))
+            builder.Append("<td>").Append(book.PublishDate.ToString("yyyy-MM-dd")).Append("</td>");
+            builder
+                .Append("<td>")
+                .Append(
+                    book.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)
+                )
                 .Append("</td>");
-            builder.Append("<td>")
-                .Append(book.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))
-                .Append("</td>");
-            builder.Append("<td>").Append(WebUtility.HtmlEncode(book.AuthorName)).Append("</td>");
+            builder.Append("<td>").Append(WebUtility.HtmlEncode(authors.TryGetValue(book.AuthorId, out var authorName) ? authorName : string.Empty)).Append("</td>");
             builder.Append("</tr>");
         }
 

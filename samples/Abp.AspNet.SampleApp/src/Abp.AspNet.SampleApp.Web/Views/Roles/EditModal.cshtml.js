@@ -30,7 +30,8 @@
                     var payload = {
                         name: $form.find('[name="Name"]').val(),
                         isDefault: $form.find('[name="IsDefault"]').is(':checked'),
-                        isPublic: $form.find('[name="IsPublic"]').is(':checked')
+                        isPublic: $form.find('[name="IsPublic"]').is(':checked'),
+                        extraProperties: abp.objectExtensions.serializeForm($form, 'Identity', 'Role')
                     };
 
                     var $submitButton = $form.find('button[type="submit"]');

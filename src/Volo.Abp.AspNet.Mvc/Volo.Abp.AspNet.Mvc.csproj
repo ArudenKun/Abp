@@ -11,9 +11,13 @@
   <ItemGroup>
     <ProjectReference Include="..\Volo.Abp.AspNet.Owin\Volo.Abp.AspNet.Owin.csproj" />
     <PackageReference Include="Microsoft.AspNet.Mvc" />
+    <PackageReference Include="Microsoft.Owin.Host.SystemWeb" />
     <PackageReference Include="Volo.Abp.Http" />
     <PackageReference Include="Volo.Abp.Settings" />
     <PackageReference Include="Volo.Abp.Features" />
+    <PackageReference Include="Volo.Abp.GlobalFeatures" />
+    <PackageReference Include="Volo.Abp.ObjectExtending" />
+    <PackageReference Include="Volo.Abp.AspNetCore.Mvc.Contracts" />
     <PackageReference Include="Volo.Abp.Timing" />
   </ItemGroup>
 

@@ -101,7 +101,7 @@
                             })()
                         }
                     }
-                ]
+                ].concat(abp.ui.extensions.tableColumns.get('identity.role').columns.toArray())
             })
         );
 

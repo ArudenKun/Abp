@@ -20,7 +20,9 @@ using Volo.Abp.AspNet.WebApi.Controllers;
 using Volo.Abp.Auditing;
 using Volo.Abp.Authorization;
 using Volo.Abp.Authorization.Permissions;
+using Volo.Abp.Data;
 using Volo.Abp.Http;
+using Volo.Abp.ObjectExtending;
 using Volo.Abp.Uow;
 using Volo.Abp.Validation;
 using Xunit;
@@ -226,6 +228,80 @@ public class WebApiPipelineTests
     }
 
     [Fact]
+    public async Task ExtraProperties_Should_Be_Normalized_Converted_And_Returned_From_Json()
+    {
+        ObjectExtensionManager.Instance.AddOrUpdateProperty<ExtensibleWidgetInput, int>("Rank");
+        ObjectExtensionManager.Instance.AddOrUpdateProperty<ExtensibleWidgetInput, string>("Note");
+
+        using var host = CreateHost();
+
+        var response = await host.Client.PostAsJsonAsync(
+            "http://localhost/api/test/extensible",
+            new
+            {
+                extraProperties = new
+                {
+                    Rank = "7",
+                    Note = "hello"
+                }
+            }
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var json = JObject.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal(7, (int?)json["rank"]);
+        Assert.Equal("hello", (string?)json["note"]);
+    }
+
+    [Fact]
+    public async Task Web_Api_Should_Preserve_ExtraProperties_Dictionary_Key_Casing()
+    {
+        using var host = CreateHost();
+
+        var response = await host.Client.PostAsJsonAsync(
+            "http://localhost/api/test/extensibleroundtrip",
+            new
+            {
+                extraProperties = new Dictionary<string, object>
+                {
+                    ["Isbn"] = "978-1"
+                }
+            }
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var json = JObject.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal("978-1", (string?)json["extraProperties"]?["Isbn"]);
+        Assert.Null(json["extraProperties"]?["isbn"]);
+    }
+
+    [Fact]
+    public async Task ExtraProperties_Should_Be_Validated_Before_Action()
+    {
+        ObjectExtensionManager.Instance.AddOrUpdateProperty<ExtensibleWidgetInput, string>(
+            "Code",
+            property => property.Attributes.Add(new RequiredAttribute())
+        );
+
+        using var host = CreateHost();
+
+        var response = await host.Client.PostAsJsonAsync(
+            "http://localhost/api/test/extensible",
+            new
+            {
+                extraProperties = new
+                {
+                    Rank = 1
+                }
+            }
+        );
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var json = JObject.Parse(await response.Content.ReadAsStringAsync());
+        Assert.NotNull(json["error"]?["validationErrors"]);
+    }
+
+    [Fact]
     public async Task Exception_Should_Return_500_In_Modern_Or_Legacy_Format()
     {
         using (var modernHost = CreateHost())
@@ -399,6 +475,22 @@ public class TestController : AbpApiController
     public IHttpActionResult Validate([FromBody] CreateWidgetInput input) => Ok(input);
 
     [HttpPost]
+    public IHttpActionResult Extensible([FromBody] ExtensibleWidgetInput input)
+    {
+        return Ok(new
+        {
+            rank = input.GetProperty<int>("Rank"),
+            note = input.GetProperty<string>("Note")
+        });
+    }
+
+    [HttpPost]
+    public IHttpActionResult ExtensibleRoundTrip([FromBody] ExtensibleWidgetInput input)
+    {
+        return Ok(input);
+    }
+
+    [HttpPost]
     [DisableValidation]
     public IHttpActionResult ValidateDisabled([FromBody] CreateWidgetInput input) => Ok(new { name = input?.Name });
 
@@ -423,6 +515,10 @@ public class CreateWidgetInput
 {
     [Required]
     public string Name { get; set; } = string.Empty;
+}
+
+public class ExtensibleWidgetInput : Volo.Abp.ObjectExtending.ExtensibleObject
+{
 }
 
 public class GetWidgetListInput

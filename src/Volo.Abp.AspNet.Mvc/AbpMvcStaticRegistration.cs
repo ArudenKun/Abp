@@ -7,6 +7,7 @@ using Volo.Abp.AspNet.Mvc.Auditing;
 using Volo.Abp.AspNet.Mvc.Authorization;
 using Volo.Abp.AspNet.Mvc.Controllers;
 using Volo.Abp.AspNet.Mvc.ExceptionHandling;
+using Volo.Abp.AspNet.Mvc.ObjectExtending;
 using Volo.Abp.AspNet.Mvc.Uow;
 using Volo.Abp.AspNet.Mvc.Validation;
 
@@ -33,18 +34,21 @@ internal sealed class AbpMvcStaticRegistration : IDisposable
     private readonly IControllerFactory _previousControllerFactory;
     private readonly object[] _filters;
     private readonly RouteBase? _abpUiRoute;
+    private readonly IModelBinderProvider? _modelBinderProvider;
     private bool _disposed;
 
     private AbpMvcStaticRegistration(
         IControllerFactory controllerFactory,
         IControllerFactory previousControllerFactory,
         object[] filters,
-        RouteBase? abpUiRoute)
+        RouteBase? abpUiRoute,
+        IModelBinderProvider? modelBinderProvider)
     {
         _controllerFactory = controllerFactory;
         _previousControllerFactory = previousControllerFactory;
         _filters = filters;
         _abpUiRoute = abpUiRoute;
+        _modelBinderProvider = modelBinderProvider;
     }
 
     public static AbpMvcStaticRegistration Register(IServiceProvider serviceProvider)
@@ -71,6 +75,13 @@ internal sealed class AbpMvcStaticRegistration : IDisposable
 
             var abpUiRoute = AddAbpUiRoute();
 
+            IModelBinderProvider? extraPropertiesBinderProvider = null;
+            if (!ModelBinderProviders.BinderProviders.OfType<AbpExtraPropertiesDictionaryModelBinderProvider>().Any())
+            {
+                extraPropertiesBinderProvider = new AbpExtraPropertiesDictionaryModelBinderProvider();
+                ModelBinderProviders.BinderProviders.Insert(0, extraPropertiesBinderProvider);
+            }
+
             return new AbpMvcStaticRegistration(
                 controllerFactory,
                 previousControllerFactory,
@@ -82,7 +93,8 @@ internal sealed class AbpMvcStaticRegistration : IDisposable
                     uowFilter,
                     exceptionFilter
                 },
-                abpUiRoute
+                abpUiRoute,
+                extraPropertiesBinderProvider
             );
         }
     }
@@ -150,6 +162,12 @@ internal sealed class AbpMvcStaticRegistration : IDisposable
             {
                 RouteTable.Routes.Remove(_abpUiRoute);
             }
+
+            if (_modelBinderProvider != null &&
+                ModelBinderProviders.BinderProviders.Contains(_modelBinderProvider))
+            {
+                ModelBinderProviders.BinderProviders.Remove(_modelBinderProvider);
+            }
         }
     }
 
@@ -186,6 +204,14 @@ internal sealed class AbpMvcStaticRegistration : IDisposable
             foreach (var route in abpRoutes)
             {
                 RouteTable.Routes.Remove(route);
+            }
+
+            var extraProviders = ModelBinderProviders.BinderProviders
+                .OfType<AbpExtraPropertiesDictionaryModelBinderProvider>()
+                .ToArray();
+            foreach (var provider in extraProviders)
+            {
+                ModelBinderProviders.BinderProviders.Remove(provider);
             }
         }
     }

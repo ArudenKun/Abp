@@ -7,7 +7,7 @@ namespace Volo.Abp.AspNet.Identity.Tests;
 public class MapperlyMappingTests
 {
     [Fact]
-    public void IdentityUserToIdentityUserDtoMapper_Should_Map_User_And_Ignore_Audit_Targets()
+    public void IdentityUserToIdentityUserDtoMapper_Should_Map_User_And_ExtraProperties()
     {
         var userId = Guid.NewGuid();
         var tenantId = Guid.NewGuid();
@@ -39,11 +39,11 @@ public class MapperlyMappingTests
         Assert.Null(dto.DeleterId);
         Assert.Null(dto.DeletionTime);
         Assert.Equal(0, dto.EntityVersion);
-        Assert.Empty(dto.ExtraProperties);
+        Assert.Equal("source-extra", dto.ExtraProperties["custom"]);
     }
 
     [Fact]
-    public void IdentityRoleToIdentityRoleDtoMapper_Should_Map_Role_And_Ignore_ExtraProperties()
+    public void IdentityRoleToIdentityRoleDtoMapper_Should_Map_Role_And_ExtraProperties()
     {
         var roleId = Guid.NewGuid();
         var role = new IdentityRole(roleId, "editor", Guid.NewGuid())
@@ -64,6 +64,6 @@ public class MapperlyMappingTests
         Assert.True(dto.IsPublic);
         Assert.Equal(role.ConcurrencyStamp, dto.ConcurrencyStamp);
         Assert.Equal(role.CreationTime, dto.CreationTime);
-        Assert.Empty(dto.ExtraProperties);
+        Assert.Equal("source-extra", dto.ExtraProperties["custom"]);
     }
 }

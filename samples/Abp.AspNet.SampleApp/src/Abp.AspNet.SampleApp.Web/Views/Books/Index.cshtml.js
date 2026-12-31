@@ -110,7 +110,7 @@
                             })()
                         }
                     }
-                ]
+                ].concat(abp.ui.extensions.tableColumns.get('sampleApp.book').columns.toArray())
             })
         );
 

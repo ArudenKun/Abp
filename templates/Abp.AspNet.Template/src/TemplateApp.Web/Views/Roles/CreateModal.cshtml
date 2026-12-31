@@ -1,8 +1,9 @@
 @model TemplateApp.Controllers.RoleModalModel
+@using Volo.Abp.AspNet.Mvc.ObjectExtending
 <div class="modal fade" id="CreateRoleModal" tabindex="-1" aria-labelledby="CreateRoleModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
-            <form id="CreateRoleForm" method="post" data-ajax-form="false" data-check-form-on-close="true" novalidate>
+            <form id="CreateRoleForm" method="post" data-ajaxForm="false" data-check-form-on-close="true" novalidate>
                 <div class="modal-header">
                     <h5 class="modal-title" id="CreateRoleModalLabel">New role</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -19,6 +20,9 @@
                     <div class="form-check form-switch mb-2">
                         <input id="CreateRoleIsPublic" name="IsPublic" type="checkbox" class="form-check-input" />
                         <label for="CreateRoleIsPublic" class="form-check-label">Public role</label>
+                    </div>
+                    <div class="abp-extension-properties">
+                        @Html.AbpExtensionProperties("Identity", "Role", editForm: false)
                     </div>
                 </div>
                 <div class="modal-footer">

@@ -14,6 +14,7 @@
     <PackageReference Include="Microsoft.AspNet.WebApi.Owin" />
     <PackageReference Include="Volo.Abp.Http" />
     <PackageReference Include="Volo.Abp.Ddd.Application" />
+    <PackageReference Include="Volo.Abp.ObjectExtending" />
   </ItemGroup>
 
   <ItemGroup>

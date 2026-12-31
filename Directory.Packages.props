@@ -24,6 +24,9 @@
     <PackageVersion Include="Volo.Abp.Ddd.Domain" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.Ddd.Application" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.Ddd.Application.Contracts" Version="11.0.1" />
+    <PackageVersion Include="Volo.Abp.ObjectExtending" Version="11.0.1" />
+    <PackageVersion Include="Volo.Abp.AspNetCore.Mvc.Contracts" Version="11.0.1" />
+    <PackageVersion Include="Volo.Abp.GlobalFeatures" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.ObjectMapping" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.Mapperly" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.MailKit" Version="11.0.1" />

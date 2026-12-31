@@ -1,12 +1,14 @@
 using System;
+using System.Collections.Concurrent;
 using System.Data.Common;
 using System.Data.Entity;
-using System.Data.Entity.Core.Objects;
 using System.Data.Entity.Infrastructure;
 using System.Linq;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using EntityFramework.DynamicFilters;
+using Volo.Abp.AspNet.ObjectExtending;
 using Volo.Abp.Auditing;
 using Volo.Abp.Data;
 using Volo.Abp.DependencyInjection;
@@ -26,7 +28,17 @@ namespace Volo.Abp.EntityFramework;
 public abstract class AbpDbContext<TDbContext> : DbContext, ITransientDependency, IAbpDataFilterContext
     where TDbContext : DbContext
 {
+    private static readonly ConcurrentDictionary<Type, PropertyInfo?> ExtraPropertiesJsonProperties = new();
+
+    public const string DefaultExtraPropertiesJsonPropertyName = "ExtraPropertiesJson";
+
     public IAbpLazyServiceProvider? LazyServiceProvider { get; set; }
+
+    /// <summary>
+    /// Name of the nullable string property used to persist <see cref="IHasExtraProperties.ExtraProperties"/>
+    /// as JSON on EF6 entities. Entities without this property keep extra properties in memory only.
+    /// </summary>
+    protected virtual string ExtraPropertiesJsonPropertyName => DefaultExtraPropertiesJsonPropertyName;
 
     protected ICurrentTenant? CurrentTenant => LazyServiceProvider?.LazyGetService<ICurrentTenant>();
 
@@ -109,6 +121,8 @@ public abstract class AbpDbContext<TDbContext> : DbContext, ITransientDependency
 
     protected virtual void ApplyAbpConcepts()
     {
+        SyncExtraProperties();
+
         foreach (var entry in ChangeTracker.Entries().ToList())
         {
             var originalState = entry.State;
@@ -127,6 +141,66 @@ public abstract class AbpDbContext<TDbContext> : DbContext, ITransientDependency
 
             PublishAbpEntityChangeEvent(entry, originalState);
         }
+    }
+
+    protected virtual void SyncExtraProperties()
+    {
+        foreach (var entry in ChangeTracker.Entries().ToList())
+        {
+            if (entry.Entity is not IHasExtraProperties entity)
+            {
+                continue;
+            }
+
+            if (entry.State == EntityState.Deleted || entry.State == EntityState.Detached)
+            {
+                continue;
+            }
+
+            var property = GetExtraPropertiesJsonProperty(entry.Entity.GetType());
+            if (property == null)
+            {
+                continue;
+            }
+
+            var json = ExtraPropertiesJsonHelper.Serialize(entity);
+            var dbProperty = entry.Property(property.Name);
+
+            if (entry.State == EntityState.Added)
+            {
+                property.SetValue(entry.Entity, json);
+                dbProperty.CurrentValue = json;
+                continue;
+            }
+
+            var originalJson = dbProperty.OriginalValue as string;
+            if (!string.Equals(originalJson, json, StringComparison.Ordinal))
+            {
+                property.SetValue(entry.Entity, json);
+                dbProperty.CurrentValue = json;
+                dbProperty.IsModified = true;
+            }
+        }
+    }
+
+    protected virtual PropertyInfo? GetExtraPropertiesJsonProperty(Type entityType)
+    {
+        return ExtraPropertiesJsonProperties.GetOrAdd(
+            entityType,
+            type =>
+            {
+                var property = type.GetProperty(
+                    ExtraPropertiesJsonPropertyName,
+                    BindingFlags.Instance | BindingFlags.Public
+                );
+                return property != null &&
+                       property.PropertyType == typeof(string) &&
+                       property.CanRead &&
+                       property.CanWrite
+                    ? property
+                    : null;
+            }
+        );
     }
 
     protected virtual void PublishAbpEntityChangeEvent(

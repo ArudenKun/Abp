@@ -22,7 +22,10 @@ public class AbpApplicationLocalizationScriptBuilder
             ["AreYouSureYouWantToCancelEditingWarningMessage"] = "You have unsaved changes. Are you sure you want to close?",
             ["AreYouSureYouWantToDelete"] = "Are you sure you want to delete this item?",
             ["Cancel"] = "Cancel",
+            ["Clear"] = "Clear",
             ["Close"] = "Close",
+            ["Apply"] = "Apply",
+            ["Today"] = "Today",
             ["Ok"] = "Ok",
             ["Yes"] = "Yes",
             ["No"] = "No",
@@ -55,7 +58,15 @@ public class AbpApplicationLocalizationScriptBuilder
             ["PagerPrevious"] = "Previous",
             ["PagerNext"] = "Next",
             ["DatatableActionDropdownDefaultText"] = "Actions",
-            ["EntityActionsDisabledTooltip"] = "No actions available"
+            ["EntityActionsDisabledTooltip"] = "No actions available",
+            ["DefaultErrorMessage"] = "An error has occurred!",
+            ["DefaultErrorMessageDetail"] = "Error detail not sent by server.",
+            ["DefaultErrorMessage401"] = "You are not authenticated!",
+            ["DefaultErrorMessage401Detail"] = "You should be authenticated (sign in) in order to perform this operation.",
+            ["DefaultErrorMessage403"] = "You are not authorized!",
+            ["DefaultErrorMessage403Detail"] = "You are not allowed to perform this operation.",
+            ["DefaultErrorMessage404"] = "Resource not found!",
+            ["DefaultErrorMessage404Detail"] = "The resource requested could not be found on the server."
         };
 
     protected AbpLocalizationOptions LocalizationOptions { get; }
@@ -88,7 +99,21 @@ public class AbpApplicationLocalizationScriptBuilder
                 Name = culture.Name,
                 DisplayName = culture.DisplayName,
                 EnglishName = culture.EnglishName,
-                TwoLetterISOLanguageName = culture.TwoLetterISOLanguageName
+                NativeName = culture.NativeName,
+                CultureName = culture.TextInfo.CultureName,
+                ThreeLetterIsoLanguageName = culture.ThreeLetterISOLanguageName,
+                TwoLetterIsoLanguageName = culture.TwoLetterISOLanguageName,
+                IsRightToLeft = culture.TextInfo.IsRightToLeft,
+                DateTimeFormat = new AbpDateTimeFormatDto
+                {
+                    CalendarAlgorithmType = culture.DateTimeFormat.Calendar.AlgorithmType.ToString(),
+                    DateTimeFormatLong = culture.DateTimeFormat.LongDatePattern,
+                    ShortDatePattern = culture.DateTimeFormat.ShortDatePattern,
+                    FullDateTimePattern = culture.DateTimeFormat.FullDateTimePattern,
+                    DateSeparator = culture.DateTimeFormat.DateSeparator,
+                    ShortTimePattern = culture.DateTimeFormat.ShortTimePattern,
+                    LongTimePattern = culture.DateTimeFormat.LongTimePattern
+                }
             },
             Languages = languageInfos
                 .Select(language => new AbpLanguageDto

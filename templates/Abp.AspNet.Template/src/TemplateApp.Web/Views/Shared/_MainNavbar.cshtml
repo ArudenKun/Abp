@@ -6,6 +6,7 @@
     var isAuthenticated = User != null && User.Identity != null && User.Identity.IsAuthenticated;
     var userName = isAuthenticated ? User.Identity.Name : null;
     var canViewBooks = isAuthenticated && Html.IsGranted(TemplatePrefixPermissions.Books.Default);
+    var canViewAuthors = isAuthenticated && Html.IsGranted(TemplatePrefixPermissions.Authors.Default);
     var canManageUsers = isAuthenticated && Html.IsGranted("AbpIdentity.Users");
     var canManageRoles = isAuthenticated && Html.IsGranted("AbpIdentity.Roles");
     var canManagePermissions = isAuthenticated && Html.IsGranted("AbpIdentity.Roles.ManagePermissions");
@@ -25,6 +26,12 @@
                 {
                     <li class="nav-item">
                         <a class="nav-link" href="@Url.Content("~/Books")">Books</a>
+                    </li>
+                }
+                @if (canViewAuthors)
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" href="@Url.Content("~/Authors")">Authors</a>
                     </li>
                 }
                 @if (showAdministration)

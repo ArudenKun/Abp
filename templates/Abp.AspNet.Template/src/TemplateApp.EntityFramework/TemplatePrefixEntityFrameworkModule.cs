@@ -1,3 +1,4 @@
+using TemplateApp.Authors;
 using TemplateApp.Books;
 using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp.EntityFramework;
@@ -32,6 +33,7 @@ public class TemplatePrefixEntityFrameworkModule : AbpModule
         });
 
         context.Services.AddTransient<IBookRepository, BookRepository>();
+        context.Services.AddTransient<IAuthorRepository, AuthorRepository>();
         context.Services.AddTransient<IIdentityUserRepository, EfIdentityUserRepository<TemplatePrefixDbContext>>();
         context.Services.AddTransient<IIdentityRoleRepository, EfIdentityRoleRepository<TemplatePrefixDbContext>>();
         context.Services.AddTransient<IPermissionGrantRepository, EfPermissionGrantRepository<TemplatePrefixDbContext>>();

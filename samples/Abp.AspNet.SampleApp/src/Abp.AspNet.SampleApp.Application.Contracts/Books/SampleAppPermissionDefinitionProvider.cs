@@ -8,12 +8,12 @@ public class SampleAppPermissionDefinitionProvider : PermissionDefinitionProvide
 {
     public override void Define(IPermissionDefinitionContext context)
     {
-        var group = context.AddGroup(
+        var bookGroup = context.AddGroup(
             SampleAppPermissions.BooksGroup,
             new FixedLocalizableString("Books")
         );
 
-        var books = group.AddPermission(
+        var books = bookGroup.AddPermission(
             SampleAppPermissions.Books.Default,
             new FixedLocalizableString("Books"),
             MultiTenancySides.Both
@@ -31,6 +31,33 @@ public class SampleAppPermissionDefinitionProvider : PermissionDefinitionProvide
         );
         books.AddChild(
             SampleAppPermissions.Books.Delete,
+            new FixedLocalizableString("Delete"),
+            MultiTenancySides.Both
+        );
+
+        var authorGroup = context.AddGroup(
+            SampleAppPermissions.AuthorsGroup,
+            new FixedLocalizableString("Authors")
+        );
+
+        var authors = authorGroup.AddPermission(
+            SampleAppPermissions.Authors.Default,
+            new FixedLocalizableString("Authors"),
+            MultiTenancySides.Both
+        );
+
+        authors.AddChild(
+            SampleAppPermissions.Authors.Create,
+            new FixedLocalizableString("Create"),
+            MultiTenancySides.Both
+        );
+        authors.AddChild(
+            SampleAppPermissions.Authors.Update,
+            new FixedLocalizableString("Update"),
+            MultiTenancySides.Both
+        );
+        authors.AddChild(
+            SampleAppPermissions.Authors.Delete,
             new FixedLocalizableString("Delete"),
             MultiTenancySides.Both
         );

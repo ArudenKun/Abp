@@ -8,6 +8,7 @@ using Volo.Abp.AspNet.Mvc.Authorization;
 using Volo.Abp.AspNet.Mvc.Controllers;
 using Volo.Abp.Auditing;
 using Volo.Abp.Authorization;
+using Volo.Abp.Data;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.Uow;
 using Volo.Abp.Validation;
@@ -18,6 +19,14 @@ public class ValidationInput
 {
     [Required]
     public string? Name { get; set; }
+}
+
+public class ExtensibleTestInput : Volo.Abp.ObjectExtending.ExtensibleObject
+{
+}
+
+public class ExtensibleValidationInput : Volo.Abp.ObjectExtending.ExtensibleObject
+{
 }
 
 public class MvcTestController : AbpController
@@ -112,6 +121,23 @@ public class MvcTestController : AbpController
         _state.ActionExecuted = true;
         _state.ModelName = input?.Name;
         return Json(new { input = input?.Name });
+    }
+
+    public JsonResult Extensible(ExtensibleTestInput input)
+    {
+        _state.ActionExecuted = true;
+        return Json(new
+        {
+            rank = input?.GetProperty<int>("Rank"),
+            code = input?.GetProperty<string>("Code"),
+            note = input?.GetProperty<string>("Note")
+        });
+    }
+
+    public JsonResult ExtensibleValidation(ExtensibleValidationInput input)
+    {
+        _state.ActionExecuted = true;
+        return Json(new { ok = true });
     }
 
     [DisableValidation]

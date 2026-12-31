@@ -14,5 +14,9 @@ public class CreateUpdateBookDtoValidator : AbstractValidator<CreateUpdateBookDt
         RuleFor(x => x.PublishDate)
             .LessThanOrEqualTo(_ => DateTime.Today)
             .WithMessage("Publish date cannot be in the future.");
+
+        RuleFor(x => x.AuthorId)
+            .NotEmpty()
+            .WithMessage("Author is required.");
     }
 }

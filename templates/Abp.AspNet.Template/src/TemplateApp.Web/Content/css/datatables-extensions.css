@@ -1,0 +1,7 @@
+.abp-action-button {
+    display: inline-block;
+}
+
+.abp-action-button .btn-sm {
+    white-space: nowrap;
+}

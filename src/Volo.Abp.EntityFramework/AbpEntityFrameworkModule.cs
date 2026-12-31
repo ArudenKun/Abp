@@ -3,6 +3,7 @@ using Volo.Abp.Data;
 using Volo.Abp.Domain;
 using Volo.Abp.EntityFramework.Uow;
 using Volo.Abp.Guids;
+using Volo.Abp.Json.Newtonsoft;
 using Volo.Abp.Modularity;
 using Volo.Abp.Timing;
 using Volo.Abp.Uow;
@@ -17,7 +18,8 @@ namespace Volo.Abp.EntityFramework;
     typeof(AbpUnitOfWorkModule),
     typeof(AbpDataModule),
     typeof(AbpGuidsModule),
-    typeof(AbpTimingModule)
+    typeof(AbpTimingModule),
+    typeof(AbpJsonNewtonsoftModule)
 )]
 public class AbpEntityFrameworkModule : AbpModule
 {

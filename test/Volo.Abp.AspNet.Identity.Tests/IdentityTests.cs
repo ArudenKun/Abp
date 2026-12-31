@@ -6,8 +6,10 @@ using System.Threading.Tasks;
 using Microsoft.AspNet.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp.Authorization.Permissions;
+using Volo.Abp.Data;
 using Volo.Abp.Identity;
 using Volo.Abp.Identity.Owin;
+using Volo.Abp.ObjectExtending;
 using Volo.Abp.PermissionManagement;
 using Volo.Abp.Security.Claims;
 using Volo.Abp.Uow;
@@ -146,6 +148,42 @@ public class IdentityTests
 
         var inactiveResult = await loginManager.LoginAsync("inactive", Password);
         Assert.Equal(IdentityLoginResultType.UserIsNotActive, inactiveResult.Result);
+    }
+
+    [Fact]
+    public async Task User_And_Role_ExtraProperties_Should_Persist_Through_Json_Column()
+    {
+        ObjectExtensionManager.Instance.AddOrUpdateProperty<IdentityUser, string>("EmployeeNo");
+        ObjectExtensionManager.Instance.AddOrUpdateProperty<IdentityRole, int>("Rank");
+
+        using var app = CreateApp();
+        var userId = Guid.NewGuid();
+        var roleId = Guid.NewGuid();
+
+        await WithUnitOfWorkAsync(app, async services =>
+        {
+            var userManager = services.GetRequiredService<IdentityUserManager>();
+            var roleManager = services.GetRequiredService<IdentityRoleManager>();
+
+            var role = new IdentityRole(roleId, "staff");
+            role.ExtraProperties["Rank"] = 3;
+            (await roleManager.CreateAsync(role)).Check();
+
+            var user = new IdentityUser(userId, "jane", "jane@example.com");
+            user.ExtraProperties["EmployeeNo"] = "E-100";
+            (await userManager.CreateAsync(user, Password)).Check();
+        });
+
+        await WithUnitOfWorkAsync(app, async services =>
+        {
+            var loadedUser = await services.GetRequiredService<IdentityUserManager>().GetByIdAsync(userId);
+            var loadedRole = await services.GetRequiredService<IdentityRoleManager>().GetByIdAsync(roleId);
+
+            Assert.Equal("E-100", loadedUser.GetProperty<string>("EmployeeNo"));
+            Assert.Equal(3, loadedRole.GetProperty<int>("Rank"));
+            Assert.False(string.IsNullOrWhiteSpace(loadedUser.ExtraPropertiesJson));
+            Assert.False(string.IsNullOrWhiteSpace(loadedRole.ExtraPropertiesJson));
+        });
     }
 
     [Fact]

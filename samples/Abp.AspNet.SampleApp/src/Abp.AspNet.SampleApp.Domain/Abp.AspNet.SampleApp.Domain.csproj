@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Abp.AspNet.SampleApp.Domain.Shared\Abp.AspNet.SampleApp.Domain.Shared.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet\Volo.Abp.AspNet.csproj" />
     <PackageReference Include="Volo.Abp.Ddd.Domain" />
   </ItemGroup>
 

@@ -19,6 +19,9 @@
     <EmbeddedResource Update="Migrations\202612301146588_InitialCreate.resx">
       <LogicalName>Abp.AspNet.SampleApp.Migrations.InitialCreate.resources</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Update="Migrations\202612310750164_AddAuthors.resx">
+      <LogicalName>Abp.AspNet.SampleApp.Migrations.AddAuthors.resources</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
 
 </Project>

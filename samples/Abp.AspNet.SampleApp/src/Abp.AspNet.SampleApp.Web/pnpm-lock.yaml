@@ -8,39 +8,105 @@ importers:
 
   .:
     dependencies:
+      '@abp/bootstrap':
+        specifier: 11.0.1
+        version: 11.0.1(@popperjs/core@2.11.8)
+      '@abp/bootstrap-datepicker':
+        specifier: 11.0.1
+        version: 11.0.1
+      '@abp/bootstrap-daterangepicker':
+        specifier: 11.0.1
+        version: 11.0.1
+      '@abp/core':
+        specifier: 11.0.1
+        version: 11.0.1
+      '@abp/datatables.net':
+        specifier: 11.0.1
+        version: 11.0.1
+      '@abp/datatables.net-bs5':
+        specifier: 11.0.1
+        version: 11.0.1
+      '@abp/font-awesome':
+        specifier: 11.0.1
+        version: 11.0.1
+      '@abp/jquery':
+        specifier: 11.0.1
+        version: 11.0.1
+      '@abp/jquery-validation':
+        specifier: 11.0.1
+        version: 11.0.1(jquery@3.7.1)
+      '@abp/jquery-validation-unobtrusive':
+        specifier: 11.0.1
+        version: 11.0.1(jquery@3.7.1)
+      '@abp/luxon':
+        specifier: 11.0.1
+        version: 11.0.1
+      '@abp/moment':
+        specifier: 11.0.1
+        version: 11.0.1
+      '@abp/select2':
+        specifier: 11.0.1
+        version: 11.0.1
+      '@abp/signalr':
+        specifier: 11.0.1
+        version: 11.0.1
+      '@abp/sweetalert2':
+        specifier: 11.0.1
+        version: 11.0.1
+      '@abp/swiper':
+        specifier: 11.0.1
+        version: 11.0.1
+      '@abp/timeago':
+        specifier: 11.0.1
+        version: 11.0.1
       '@fortawesome/fontawesome-free':
         specifier: 6.5.2
         version: 6.5.2
       bootstrap:
         specifier: 5.3.3
         version: 5.3.3(@popperjs/core@2.11.8)
+      bootstrap-datepicker:
+        specifier: 1.10.1
+        version: 1.10.1
       datatables.net:
-        specifier: 1.13.8
-        version: 1.13.8
+        specifier: 2.3.8
+        version: 2.3.8
       datatables.net-bs5:
-        specifier: 1.13.8
-        version: 1.13.8
+        specifier: 2.3.8
+        version: 2.3.8
       datatables.net-responsive:
-        specifier: 2.5.0
-        version: 2.5.0
+        specifier: 3.0.8
+        version: 3.0.8
       datatables.net-responsive-bs5:
-        specifier: 2.5.0
-        version: 2.5.0
+        specifier: 3.0.8
+        version: 3.0.8
       jquery:
         specifier: 3.7.1
         version: 3.7.1
       jquery-validation:
         specifier: 1.20.0
         version: 1.20.0(jquery@3.7.1)
-      jquery-validation-unobtrusive:
-        specifier: 4.0.0
-        version: 4.0.0
+      luxon:
+        specifier: 3.7.2
+        version: 3.7.2
+      moment:
+        specifier: 2.31.0
+        version: 2.31.0
+      select2:
+        specifier: 4.2.0
+        version: 4.2.0
+      select2-bootstrap-5-theme:
+        specifier: 1.3.0
+        version: 1.3.0(@popperjs/core@2.11.8)
       signalr:
         specifier: 2.4.3
         version: 2.4.3
       sweetalert2:
         specifier: 11.27.0
         version: 11.27.0
+      swiper:
+        specifier: ^14.5.0
+        version: 14.5.0
       timeago.js:
         specifier: 4.3.1
         version: 4.3.1
@@ -54,8 +120,69 @@ importers:
 
 packages:
 
+  '@abp/bootstrap-datepicker@11.0.1':
+    resolution: {integrity: sha512-0ZT+Ntdn0U6RB3fnUexztpOEddV4pNj3O+Kpza8DGJBld/g0neunBsN4DGj/CD/VGnIxF61IhbPbptQjAktYxg==}
+
+  '@abp/bootstrap-daterangepicker@11.0.1':
+    resolution: {integrity: sha512-sCtUMmJRhLqZScrqXXQnQ0dAvBvw70T2chcGJQ4yq/sxwuYNkyQ49GKJk+zugzt3o1xLF7mFwpo3q4jwSDuYjQ==}
+
+  '@abp/bootstrap@11.0.1':
+    resolution: {integrity: sha512-I6FOanr+zv45ZOpT3baMKPgkd+9g4AIG7agjPVrOgcj+1fD6sfn9ofzyNZRHTaVXKz/lrVdJRci7371GrNFwtg==}
+
+  '@abp/core@11.0.1':
+    resolution: {integrity: sha512-U40o8m8n5DQQXp55rikx2l2xW35/sdOW1jqqD1u0aWmqlhZLjzNp+GE8VOmT4On/hAq4Sv+lrYvcJ64fKm0kvg==}
+
+  '@abp/datatables.net-bs5@11.0.1':
+    resolution: {integrity: sha512-g/YYmQFajAzqsE9Vls9lI4DbRXW/qKTDq8kUl0tQZ8m9Qc1hDEFSv0+gRQa0R5kibGhp48ddJdIMfhEBwGNRnw==}
+
+  '@abp/datatables.net@11.0.1':
+    resolution: {integrity: sha512-9IEtWjXDyp+n/viPrFrMtxjuPLD5a5teF7/CkgEzQkt0hBOVhrZdUfNMqn4yJNjSJDSoPsp67FOEgYiIJwC/ew==}
+
+  '@abp/font-awesome@11.0.1':
+    resolution: {integrity: sha512-N0KMB+9XK5AleZyeScW537aEcQG4C6BtzGRrkEO5zkDzqtu/eIufR2M0CjKM9YFzB8iS1aQIqAPLTGvxCpnIQA==}
+
+  '@abp/jquery-validation-unobtrusive@11.0.1':
+    resolution: {integrity: sha512-YHgduwvMjS11fuewlYlh7AgmtZYeu97OlXgQUlv2oxrsQZrSRBUWQROPKFOLgdQVwrI9ytujVlo59Yc17t9+UQ==}
+
+  '@abp/jquery-validation@11.0.1':
+    resolution: {integrity: sha512-AXywtaPyDetCUzxnLlkYWEFQp2HaT6BDRkqz2HYakSGiemujEYw3nnxokq+vSUueGdY8E/vsrdDQZ8ifUYNKYA==}
+
+  '@abp/jquery@11.0.1':
+    resolution: {integrity: sha512-/77hoF40gyOfv73qNJH2Sq7z+1782cRIdBPXkL3ZjheDe/T7jvg00L3PJy2VwBDGvAntpgKYXbS5iOXPN7sXpQ==}
+
+  '@abp/luxon@11.0.1':
+    resolution: {integrity: sha512-xezp2qIaAmju+r6K3pJld7tZok+qnfzRiX/+rfWgn4WGdwxytdPgnX/pHm6X7pT0KV0Wrk8JkmpTRKnEEsN6hg==}
+
+  '@abp/moment@11.0.1':
+    resolution: {integrity: sha512-fmdQnoUDzmPBQgTyZ3bcGSdV8CrI8DqQiIEqiYiTqaqw8/oTApNE/EHx16+2u737JPeP7hNZd9NVHxBksPlx6A==}
+
+  '@abp/popper.js@11.0.1':
+    resolution: {integrity: sha512-SOzhpfU7uGspM9Y865oiKliuFrFYhUXU4ApuPyfFcnoLl0soS/yYkJoJIEvaIgLVelTTd2m0pAG0jDY0crdiVA==}
+
+  '@abp/select2@11.0.1':
+    resolution: {integrity: sha512-bFp0X6ZZJ97LITxXZMQ/pGhUZeJhgf+FU5ghKlLrCrFnlUKidfkeCkiLWnLgC8NHuKkoCrLQZpmecbaaBWX90g==}
+
+  '@abp/signalr@11.0.1':
+    resolution: {integrity: sha512-hbob5Ucr+2EabMKYHvT6OmhSap+jWoXTSR+4mg6lVq0rLuEeTUwSni2Fcp6DzDiGYn+5wp/YU7x+A2lezvBvUw==}
+
+  '@abp/sweetalert2@11.0.1':
+    resolution: {integrity: sha512-x9/djF/f47Cjfs20JG4J32NJ2SUaty7Sy3Kb9mi7RFgoUf/9cK3Upjcrba5SLdw4wTLwV2HY5A6dIpEfxa9U9Q==}
+
+  '@abp/swiper@11.0.1':
+    resolution: {integrity: sha512-+xA/8caYOLKxEwYPdavCoSTwCEOxBSl1ZzmfcBzu0av6TVxjVQs/hafiSNfGVD2t+KvXAPf8fcduY4X0jYiZLQ==}
+
+  '@abp/timeago@11.0.1':
+    resolution: {integrity: sha512-SL4OrlGJ6rn94lDWoIREgypxB6OaGZgYFpT3rQ6JRLlSqOJJ4x4wqgjmBCHZ4Cg4k355+A/sBKqsjhBFpokK9A==}
+
+  '@abp/utils@11.0.1':
+    resolution: {integrity: sha512-RtsLV+r+8MHezcCciMafxwRvmQxg9xE+fV3RsZbkltN4W0APNtH0H8qF7WE3wL56qq1G5wPWVyx2WVtdHy2gcA==}
+
   '@fortawesome/fontawesome-free@6.5.2':
     resolution: {integrity: sha512-hRILoInAx8GNT5IMkrtIt9blOdrqHOnPBH+k70aWUAqPZPgopb9G5EQJFpaBx/S8zp2fC+mPW349Bziuk1o28Q==}
+    engines: {node: '>=6'}
+
+  '@fortawesome/fontawesome-free@7.3.1':
+    resolution: {integrity: sha512-wmglKKPDIkgV3aWlZzWECCPoGIkYCulzBwxG9+w7rc5BGapZ6cPMpoPOT8k36J0Ni7PPX6c/rsoMWfS4d1MUMg==}
     engines: {node: '>=6'}
 
   '@gulpjs/messages@1.1.0':
@@ -65,6 +192,9 @@ packages:
   '@gulpjs/to-absolute-glob@4.0.0':
     resolution: {integrity: sha512-kjotm7XJrJ6v+7knhPaRgaT6q8F8K2jiafwYdNHLzmV0uGLuZY43FK6smNSHUPrhq5kX2slCUy+RGG/xGqmIKA==}
     engines: {node: '>=10.13.0'}
+
+  '@microsoft/signalr@9.0.19':
+    resolution: {integrity: sha512-hKDxt4nRXvkhhy+Etlhbg0UDQdhk8PsZKlQTnHyCn+bb+Q6gM8RCZLI43WsLH1IQCa7l/G8tX09em1F1LH/C1w==}
 
   '@nodelib/fs.scandir@2.1.5':
     resolution: {integrity: sha512-vq24Bq3ym5HEQm2NKCr3yXDwjc7vTsEThRDnkp2DK9p1uqLR+DHurm/NOTo0KG7HYHU7eppKZj3MyqYuMBf62g==}
@@ -80,6 +210,10 @@ packages:
 
   '@popperjs/core@2.11.8':
     resolution: {integrity: sha512-P1st0aksCrn9sGZhp8GMYwBnQsbvAWsZAX44oXNNvLHGqAOcoVxmjZiohstwQ7SqKnbR47akdNi+uleWD8+g6A==}
+
+  abort-controller@3.0.0:
+    resolution: {integrity: sha512-h8lQ8tacZYnR3vNQTgibj+tODHI5/+l06Au2Pcriv/Gmet0eaj4TwWH41sO9wnHDiQsEj19q0drzdWdeAHtweg==}
+    engines: {node: '>=6.5'}
 
   aggregate-error@3.1.0:
     resolution: {integrity: sha512-4I7Td01quW/RpocfNayFdFVk1qSuoh0E7JrbRJ16nH01HhKFQ88INq9Sd+nd72zqRySlr9BmDA8xlEJ6vJMrYA==}
@@ -150,8 +284,16 @@ packages:
   bl@5.1.0:
     resolution: {integrity: sha512-tv1ZJHLfTDnXE6tMHv73YgSJaWR2AFuPwMntBe7XL/GBFHnT0CLnsHMogfk5+GzCDC5ZWarSCYaIGATZt9dNsQ==}
 
+  bootstrap-datepicker@1.10.1:
+    resolution: {integrity: sha512-GIe+fsLp9Hi30oW7L2v2Q9/a4+aojrIA2p4ZagtLuKw2lpfQgjJjM0L6vl/lYQydGXWUbpoKbEC/O5tzWIkEKQ==}
+
   bootstrap@5.3.3:
     resolution: {integrity: sha512-8HLCdWgyoMguSO9o+aH+iuZ+aht+mzW0u3HIMzVu7Srrpv7EBBxTnrFlSCskwdY1+EOFQSm7uMJhNQHkdPcmjg==}
+    peerDependencies:
+      '@popperjs/core': ^2.11.8
+
+  bootstrap@5.3.9:
+    resolution: {integrity: sha512-20cU0rcfw8WdxtVbmfU+xT2EjvVTw9Ror/h1Qvd7DXCujRg8OO9mdBCsmTHdJFf3BuadmBNJtgIuUXsBqSkk/w==}
     peerDependencies:
       '@popperjs/core': ^2.11.8
 
@@ -201,17 +343,17 @@ packages:
     resolution: {integrity: sha512-bVWtw1wQLzzKiYROtvNlbJgxgBYt2bMJpkCbKmXM3xyijvcjjWXEk5nyrrT3bgJ7ODb19ZohE2T0Y3FgNPyoTw==}
     engines: {node: '>= 10.13.0'}
 
-  datatables.net-bs5@1.13.8:
-    resolution: {integrity: sha512-3B6S8LiKGtUtOsA97SkMddwggrza6JDtubnw1qjFb/mjqDmWO0PC1+QWeUspkLPFQCCbLaSVfXLWMdo44IGEmQ==}
+  datatables.net-bs5@2.3.8:
+    resolution: {integrity: sha512-TbFH99QSWm93Kn3teHLFKeyOqYbaiddlHvRFdXUwAvh/fjTMhACWmHG+I43ss8d23OEFHV0WIbN4lpPusZm5zw==}
 
-  datatables.net-responsive-bs5@2.5.0:
-    resolution: {integrity: sha512-GklXpvBKOal11chL9l8RiQsvKYEZwxKA50pgwlkrbxrmRmqMH7+sMvLSE42QQCa5E5fWqtYsYdTY+SNkHfa+qA==}
+  datatables.net-responsive-bs5@3.0.8:
+    resolution: {integrity: sha512-f0YTxv/HKWKXkOdutwDe3MmRM3AWf4Lxw7FjrgVc3H5+62emUnHep6cA9VwUcAAMywNqMYVndaKPyhAoeKUCyQ==}
 
-  datatables.net-responsive@2.5.0:
-    resolution: {integrity: sha512-GL7DFiRl5qqrp5ql54Psz92xTGPR0rMcrO3hzNxMfvcfpRGL5zFNTvMpTUh59Erm6u1+KoX+j+Ig1ZD3r0iFsA==}
+  datatables.net-responsive@3.0.8:
+    resolution: {integrity: sha512-htslaX9g/9HFrJeyFQKEe/XJWpawPxpvy+M6vc/NkKQIrKhbxSoPc3phPqmlnZth6b9hgawqWDT0e0lwf5p+KA==}
 
-  datatables.net@1.13.8:
-    resolution: {integrity: sha512-2pDamr+GUwPTby2OgriVB9dR9ftFKD2AQyiuCXzZIiG4d9KkKFQ7gqPfNmG7uj9Tc5kDf+rGj86do4LAb/V71g==}
+  datatables.net@2.3.8:
+    resolution: {integrity: sha512-uhViowhlDlheAuo5a8TrkQqADsjrtGeOyvrigvr4t0+K3MyAWqClORXWAYIcN9VLX6iIX0C8O9gwJNd01hITRg==}
 
   del@6.1.1:
     resolution: {integrity: sha512-ua8BhapfP0JUJKC/zV9yHHDW/rDoDxP4Zhn3AkA6/xT6gY7jYXJiaeyBZznYVujhZZET+UgcbZiQ7sN3WqcImg==}
@@ -243,8 +385,16 @@ packages:
     resolution: {integrity: sha512-WUj2qlxaQtO4g6Pq5c29GTcWGDyd8itL8zTlipgECz3JesAiiOKotd8JU6otB3PACgG6xkJUyVhboMS+bje/jA==}
     engines: {node: '>=6'}
 
+  event-target-shim@5.0.1:
+    resolution: {integrity: sha512-i/2XbnSz/uxRCU6+NdVJgKWDTM427+MqYbkQzD321DuCQJUqOuJKIA0IM2+W2xtYHdKOmZ4dR6fExsd4SXL+WQ==}
+    engines: {node: '>=6'}
+
   events-universal@1.0.1:
     resolution: {integrity: sha512-LUd5euvbMLpwOF8m6ivPCbhQeSiYVNb8Vs0fQ8QjXo0JTkEHpz8pxdQf0gStltaPpw0Cca8b39KxvK9cfKRiAw==}
+
+  eventsource@2.0.3:
+    resolution: {integrity: sha512-32ha3vYdRo3SI+nbpSOu2kyXn+8uGRWXZQYI2mJdIaWXXHW58mgi3Oiy9PQdW9KV/BeOeZBLkLu5cB0HOSEORQ==}
+    engines: {node: '>=12.0.0'}
 
   expand-tilde@2.0.2:
     resolution: {integrity: sha512-A5EmesHW6rfnZ9ysHQjPdJRni0SRar0tjtG5MNtm9n5TUvsYU8oozprtRD4AqHxcZWWlVuAmQo2nWKfN9oyjTw==}
@@ -269,6 +419,9 @@ packages:
 
   fastq@1.20.5:
     resolution: {integrity: sha512-+dv5giXJKX0KDuv811PTv40wzmuwvan6gane0VJdtiThfHRFUzPIKp+Q9e1kT/oanUDCgj7ppIp8X2E2JWt8KQ==}
+
+  fetch-cookie@2.2.0:
+    resolution: {integrity: sha512-h9AgfjURuCgA2+2ISl8GbavpUdR+WGAM2McW/ovn4tVccegp8ZqCKWSBR8uRdM8dDNlx5WdKRWxBYUwteLDCNQ==}
 
   fill-range@7.1.1:
     resolution: {integrity: sha512-YsGpe3WHLK8ZYi4tWDg2Jy3ebRz2rXowDxnld4bkQB00cc/1Zw9AWnC0i9ztDJitivtQvaI9KaLyKrc+hBW0yg==}
@@ -474,16 +627,24 @@ packages:
     resolution: {integrity: sha512-WhB9zCku7EGTj/HQQRz5aUQEUeoQZH2bWcltRErOpymJ4boYE6wL9Tbr23krRPSZ+C5zqNSrSw+Cc7sZZ4b7vg==}
     engines: {node: '>=0.10.0'}
 
-  jquery-validation-unobtrusive@4.0.0:
-    resolution: {integrity: sha512-1ervYFFv6LX/rp7ktuLnMakHNG0piNRDyROI8Ir3hL1vPIwylAehB1AY3BPrYJnzW3WmwWryZq+Bz4sazZK9iQ==}
-
   jquery-validation@1.20.0:
     resolution: {integrity: sha512-c8tg4ltIIP6L7l0bZ79sRzOJYquyjS48kQZ6iv8MJ2r0OYztxtkWYKTReZyU2/zVFYiINB29i0Z/IRNNuJQN1g==}
     peerDependencies:
       jquery: ^1.7 || ^2.0 || ^3.1
 
+  jquery-validation@1.23.0:
+    resolution: {integrity: sha512-ELKqoIURoQiAlIrctJevnekYF6CkKPj3n55zpoFGmHm7s2HiOgN6x4Fevszsl5e4Idd+i2iGOcLqv2JD/TVgfg==}
+    peerDependencies:
+      jquery: ^1.7 || ^2.0 || ^3.1 || ^4.0
+
   jquery@3.7.1:
     resolution: {integrity: sha512-m4avr8yL8kmFN8psrbFFFmB/If14iN5o9nw/NgnnM+kybDJpRsAynV2BsfpTYrTRysYUdADVD7CkUUizgkpLfg==}
+
+  jquery@4.0.0:
+    resolution: {integrity: sha512-TXCHVR3Lb6TZdtw1l3RTLf8RBWVGexdxL6AC8/e0xZKEpBflBsjh9/8LXw+dkNFuOyW9B7iB3O1sP7hS0Kiacg==}
+
+  just-compare@2.3.0:
+    resolution: {integrity: sha512-6shoR7HDT+fzfL3gBahx1jZG3hWLrhPAf+l7nCwahDdT9XDtosB9kIF0ZrzUp5QY8dJWfQVr5rnsPqsbvflDzg==}
 
   last-run@2.0.0:
     resolution: {integrity: sha512-j+y6WhTLN4Itnf9j5ZQos1BGPCS8DAwmgMroR3OzfxAsBxam0hMw7J8M3KqZl0pLQJ1jNnwIexg5DYpC/ctwEQ==}
@@ -496,6 +657,10 @@ packages:
   liftoff@5.0.1:
     resolution: {integrity: sha512-wwLXMbuxSF8gMvubFcFRp56lkFV69twvbU5vDPbaw+Q+/rF8j0HKjGbIdlSi+LuJm9jf7k9PB+nTxnsLMPcv2Q==}
     engines: {node: '>=10.13.0'}
+
+  luxon@3.7.2:
+    resolution: {integrity: sha512-vtEhXh/gNjI9Yg1u4jX/0YVPMvxzHuGgCm6tC5kZyb08yjGWGnqAjGJvcXbqQR2P3MyMEFnRbpcdFS6PBcLqew==}
+    engines: {node: '>=12'}
 
   map-cache@0.2.2:
     resolution: {integrity: sha512-8y/eV9QQZCiyn1SprXSrCmqJN0yNRATe+PO8ztwqrvrbdRLA3eYJF0yaR0YayLWkMbsQSKWS9N2gPcGEc4UsZg==}
@@ -512,9 +677,21 @@ packages:
   minimatch@3.1.5:
     resolution: {integrity: sha512-VgjWUsnnT6n+NUk6eZq77zeFdpW2LWDzP6zFGrCbHXiYNul5Dzqk2HHQ5uFH2DNW5Xbp8+jVzaeNt94ssEEl4w==}
 
+  moment@2.31.0:
+    resolution: {integrity: sha512-0acOTfMiWOheYS4eoWb80yYMb/JLvVv9SHbs2PehaDzfUG0Bw855SKyk0IKTnPGa5+U2bmi3W68l1+sGLX/pvw==}
+
   mute-stdout@2.0.0:
     resolution: {integrity: sha512-32GSKM3Wyc8dg/p39lWPKYu8zci9mJFzV1Np9Of0ZEpe6Fhssn/FbI7ywAMd40uX+p3ZKh3T5EeCFv81qS3HmQ==}
     engines: {node: '>= 10.13.0'}
+
+  node-fetch@2.7.0:
+    resolution: {integrity: sha512-c4FRfUm/dbcWZ7U+1Wq0AwCyFL+3nt2bEw05wfxSz+DWpWsitgmSgYmy2dQdWyKC1694ELPqMs/YzUSNozLt8A==}
+    engines: {node: 4.x || >=6.0.0}
+    peerDependencies:
+      encoding: ^0.1.0
+    peerDependenciesMeta:
+      encoding:
+        optional: true
 
   normalize-path@3.0.0:
     resolution: {integrity: sha512-6eZs5Ls3WtCisHWp9S2GUy8dqkpGi4BVSz3GaqiE6ezub0512ESztXUwUB6C6IKbQkY2Pnb/mD4WYojCRwcwLA==}
@@ -570,6 +747,16 @@ packages:
     resolution: {integrity: sha512-V7+vQEJ06Z+c5tSye8S+nHUfI51xoXIXjHQ99cQtKUkQqqO1kO/KCJUfZXuB47h/YBlDhah2H3hdUGXn8ie0oA==}
     engines: {node: '>=8.6'}
 
+  psl@1.15.0:
+    resolution: {integrity: sha512-JZd3gMVBAVQkSs6HdNZo9Sdo0LNcQeMNP3CozBJb3JYC/QUYZTnKxP+f8oWRX4rHP5EurWxqAHTSwUCjlNKa1w==}
+
+  punycode@2.3.1:
+    resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
+    engines: {node: '>=6'}
+
+  querystringify@2.2.0:
+    resolution: {integrity: sha512-FIqgj2EUvTa7R50u0rGsyTftzjYmv/a3hO345bZNrqabNqjtgiDMgmo4mkUjd+nzU5oF3dClKqFIPUKybUyqoQ==}
+
   queue-microtask@1.2.3:
     resolution: {integrity: sha512-NuaNSa6flKT5JaSYQzJok04JzTL1CA6aGhv5rfLW3PgqA+M2ChpZQnAC8h8i4ZFkBS8X5RqkDBHA7r4hej3K9A==}
 
@@ -599,6 +786,9 @@ packages:
   require-directory@2.1.1:
     resolution: {integrity: sha512-fGxEI7+wsG9xrvdjsrlmL22OMTTiHRwAMroiEeMgq8gzoLC/PQr7RsRDSTLUg/bZAZtF+TVIkHc6/4RIKrui+Q==}
     engines: {node: '>=0.10.0'}
+
+  requires-port@1.0.0:
+    resolution: {integrity: sha512-KigOCHcocU3XODJxsu8i/j8T9tzT4adHiecwORRQ0ZZFcp7ahwXuRU1m+yuO90C5ZUyGeGfocHDI14M3L3yDAQ==}
 
   resolve-dir@1.0.1:
     resolution: {integrity: sha512-R7uiTjECzvOsWSfdM0QKFNBVFcK27aHOUwdvK53BcW8zqnGdYp0Fbj82cy54+2A4P2tFM22J5kRfe1R+lM/1yg==}
@@ -631,6 +821,12 @@ packages:
   safer-buffer@2.1.2:
     resolution: {integrity: sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg==}
 
+  select2-bootstrap-5-theme@1.3.0:
+    resolution: {integrity: sha512-uEJDruP4tmwyKcs3V0oP7CIsyC45PGF5ddo8unwTp8OucJ1PSuTOBr+xbWaHTQPGnvp7N96psVQ5UBMQvFCcHA==}
+
+  select2@4.2.0:
+    resolution: {integrity: sha512-wptq1br36O1UHPyXR2QTyqzyCcLUhYy90c+iFNMaotP7raeVAsUQdbHObikYOwC+mHU1hoVFIJwJTagly115TQ==}
+
   semver-greatest-satisfied-range@2.0.0:
     resolution: {integrity: sha512-lH3f6kMbwyANB7HuOWRMlLCa2itaCrZJ+SAqqkSZrZKO/cAsk2EOyaKHUtNkVLFyFW9pct22SFesFp3Z7zpA0g==}
     engines: {node: '>= 10.13.0'}
@@ -638,6 +834,9 @@ packages:
   semver@6.3.2:
     resolution: {integrity: sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ==}
     hasBin: true
+
+  set-cookie-parser@2.7.3:
+    resolution: {integrity: sha512-irZHtTqurLna57KQG/s+fzOwv/J6XSH4cs8M/vsrY3uCaQ3S6+QJguAH0WdN47SXlk82voMZ4naWMQf8fdEoIg==}
 
   signalr@2.4.3:
     resolution: {integrity: sha512-RbBKFVCZvDgyyxZDeu6Yck9T+diZO07GB0bDiKondUhBY1H8JRQSOq8R0pLkf47ddllQAssYlp7ckQAeom24mw==}
@@ -684,6 +883,10 @@ packages:
   sweetalert2@11.27.0:
     resolution: {integrity: sha512-Lo5SaVI1xnjrh6R1SNsg4mnd/Qn/UHqlfoDSkxFF8JPribw+vdTNUNmxdPL96ASHe6lV9cLIaF3QBKnXHfjjlw==}
 
+  swiper@14.5.0:
+    resolution: {integrity: sha512-d4fR/Dj27KfLksSpz9/Ji2PdZJZZPTLBP83vZGHfJEDuWBt8EPXMpy9aM7KEEE+oSWR7T2i7lfrgJMdaox8WSg==}
+    engines: {node: '>= 4.7.0'}
+
   teex@1.0.1:
     resolution: {integrity: sha512-eYE6iEI62Ni1H8oIa7KlDU6uQBtqr4Eajni3wX7rpfXD8ysFx8z0+dri+KWEPWpBsxXfxu58x/0jvTVT1ekOSg==}
 
@@ -701,6 +904,13 @@ packages:
     resolution: {integrity: sha512-y8MN937s/HVhEoBU1SxfHC+wxCHkV1a9gW8eAdTadYh/bGyesZIVcbjI+mSpFbSVwQici/XjBjuUyri1dnXwBw==}
     engines: {node: '>=10.13.0'}
 
+  tough-cookie@4.1.4:
+    resolution: {integrity: sha512-Loo5UUvLD9ScZ6jh8beX1T6sO1w2/MpCRpEP7V280GKMVUQ0Jzar2U3UJPsrdbziLEMMhu3Ujnq//rhiFuIeag==}
+    engines: {node: '>=6'}
+
+  tr46@0.0.3:
+    resolution: {integrity: sha512-N3WMsuqV66lT30CrXNbEjx4GEwlow3v6rr4mCcv6prnfwhS01rkgyFdjPNBYd9br7LpXV1+Emh01fHnq2Gdgrw==}
+
   unc-path-regex@0.1.2:
     resolution: {integrity: sha512-eXL4nmJT7oCpkZsHZUOJo8hcX3GbsiDOa0Qu9F646fi8dT3XuSVopVqAcEiVzSKKH7UoDti23wNX3qGFxcW5Qg==}
     engines: {node: '>=0.10.0'}
@@ -712,6 +922,13 @@ packages:
   undertaker@2.0.0:
     resolution: {integrity: sha512-tO/bf30wBbTsJ7go80j0RzA2rcwX6o7XPBpeFcb+jzoeb4pfMM2zUeSDIkY1AWqeZabWxaQZ/h8N9t35QKDLPQ==}
     engines: {node: '>=10.13.0'}
+
+  universalify@0.2.0:
+    resolution: {integrity: sha512-CJ1QgKmNg3CwvAv/kOFmtnEN05f0D/cn9QntgNOQlQF9dgvVTHj3t+8JPdjqawCHk7V/KA+fbUqzZ9XWhcqPUg==}
+    engines: {node: '>= 4.0.0'}
+
+  url-parse@1.5.10:
+    resolution: {integrity: sha512-WypcfiRhfeUP9vvF0j6rw0J3hrWrw6iZv3+22h6iRMJ/8z1Tj6XfLP4DsUix5MhMPnXpiHDoKyoZ/bdCkwBCiQ==}
 
   util-deprecate@1.0.2:
     resolution: {integrity: sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==}
@@ -740,6 +957,12 @@ packages:
     resolution: {integrity: sha512-0QwqXteBNXgnLCdWdvPQBX6FXRHtIH3VhJPTd5Lwn28tJXc34YqSCWUmkOvtJHBmB3gGoPtrOKk3Ts8/kEZ9aA==}
     engines: {node: '>=10.13.0'}
 
+  webidl-conversions@3.0.1:
+    resolution: {integrity: sha512-2JAn3z8AR6rjK8Sm8orRC0h/bcl/DqL7tRPdGZ4I1CjdF+EaMLmYxBHyXuKL849eucPFhvBoxMsflfOb8kxaeQ==}
+
+  whatwg-url@5.0.0:
+    resolution: {integrity: sha512-saE57nupxk6v3HY35+jzBwYa0rKSy0XR8JSxZPwgLr7ys0IBzhGviA1/TUGJLmSVqs8pb9AnvICXEuOHLprYTw==}
+
   which@1.3.1:
     resolution: {integrity: sha512-HxJdYWq1MTIQbJ3nw0cqssHoTNU267KlrDuGZ1WYlxDStUtKUhOaJmh112/TZmHxxUfuJqPXSOm7tDyas0OSIQ==}
     hasBin: true
@@ -750,6 +973,18 @@ packages:
 
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
+
+  ws@7.5.16:
+    resolution: {integrity: sha512-8CbXTtQSYrAg8TnuSFQ6ZDRN/hNd5hgzFIaB5M+qintUkMQdDJZ0tfKFUP7J4ZMpv4QKhSohzr+DJvxOJx75PQ==}
+    engines: {node: '>=8.3.0'}
+    peerDependencies:
+      bufferutil: ^4.0.1
+      utf-8-validate: ^5.0.2
+    peerDependenciesMeta:
+      bufferutil:
+        optional: true
+      utf-8-validate:
+        optional: true
 
   y18n@5.0.8:
     resolution: {integrity: sha512-0pfFzegeDWJHJIAmTLRP2DwHjdF5s7jo9tuztdQxAhINCdvS+3nGINqPd00AphqJR/0LhANUS6/+7SCb98YOfA==}
@@ -765,13 +1000,130 @@ packages:
 
 snapshots:
 
+  '@abp/bootstrap-datepicker@11.0.1':
+    dependencies:
+      bootstrap-datepicker: 1.10.1
+      jquery: 4.0.0
+
+  '@abp/bootstrap-daterangepicker@11.0.1':
+    dependencies:
+      '@abp/moment': 11.0.1
+      jquery: 4.0.0
+      moment: 2.31.0
+
+  '@abp/bootstrap@11.0.1(@popperjs/core@2.11.8)':
+    dependencies:
+      '@abp/core': 11.0.1
+      '@abp/popper.js': 11.0.1
+      bootstrap: 5.3.9(@popperjs/core@2.11.8)
+    transitivePeerDependencies:
+      - '@popperjs/core'
+
+  '@abp/core@11.0.1':
+    dependencies:
+      '@abp/utils': 11.0.1
+
+  '@abp/datatables.net-bs5@11.0.1':
+    dependencies:
+      '@abp/datatables.net': 11.0.1
+      datatables.net-bs5: 2.3.8
+
+  '@abp/datatables.net@11.0.1':
+    dependencies:
+      '@abp/jquery': 11.0.1
+      datatables.net: 2.3.8
+
+  '@abp/font-awesome@11.0.1':
+    dependencies:
+      '@abp/core': 11.0.1
+      '@fortawesome/fontawesome-free': 7.3.1
+
+  '@abp/jquery-validation-unobtrusive@11.0.1(jquery@3.7.1)':
+    dependencies:
+      '@abp/jquery-validation': 11.0.1(jquery@3.7.1)
+      jquery-validation: 1.23.0(jquery@3.7.1)
+    transitivePeerDependencies:
+      - jquery
+
+  '@abp/jquery-validation@11.0.1(jquery@3.7.1)':
+    dependencies:
+      '@abp/jquery': 11.0.1
+      jquery-validation: 1.23.0(jquery@3.7.1)
+    transitivePeerDependencies:
+      - jquery
+
+  '@abp/jquery@11.0.1':
+    dependencies:
+      '@abp/core': 11.0.1
+      jquery: 4.0.0
+
+  '@abp/luxon@11.0.1':
+    dependencies:
+      '@abp/core': 11.0.1
+      luxon: 3.7.2
+
+  '@abp/moment@11.0.1':
+    dependencies:
+      moment: 2.31.0
+
+  '@abp/popper.js@11.0.1':
+    dependencies:
+      '@abp/core': 11.0.1
+      '@popperjs/core': 2.11.8
+
+  '@abp/select2@11.0.1':
+    dependencies:
+      '@abp/core': 11.0.1
+      select2: 4.2.0
+
+  '@abp/signalr@11.0.1':
+    dependencies:
+      '@abp/core': 11.0.1
+      '@microsoft/signalr': 9.0.19
+    transitivePeerDependencies:
+      - bufferutil
+      - encoding
+      - utf-8-validate
+
+  '@abp/sweetalert2@11.0.1':
+    dependencies:
+      '@abp/core': 11.0.1
+      sweetalert2: 11.27.0
+
+  '@abp/swiper@11.0.1':
+    dependencies:
+      swiper: 14.5.0
+
+  '@abp/timeago@11.0.1':
+    dependencies:
+      '@abp/jquery': 11.0.1
+      timeago.js: 4.3.1
+
+  '@abp/utils@11.0.1':
+    dependencies:
+      just-compare: 2.3.0
+
   '@fortawesome/fontawesome-free@6.5.2': {}
+
+  '@fortawesome/fontawesome-free@7.3.1': {}
 
   '@gulpjs/messages@1.1.0': {}
 
   '@gulpjs/to-absolute-glob@4.0.0':
     dependencies:
       is-negated-glob: 1.0.0
+
+  '@microsoft/signalr@9.0.19':
+    dependencies:
+      abort-controller: 3.0.0
+      eventsource: 2.0.3
+      fetch-cookie: 2.2.0
+      node-fetch: 2.7.0
+      ws: 7.5.16
+    transitivePeerDependencies:
+      - bufferutil
+      - encoding
+      - utf-8-validate
 
   '@nodelib/fs.scandir@2.1.5':
     dependencies:
@@ -786,6 +1138,10 @@ snapshots:
       fastq: 1.20.5
 
   '@popperjs/core@2.11.8': {}
+
+  abort-controller@3.0.0:
+    dependencies:
+      event-target-shim: 5.0.1
 
   aggregate-error@3.1.0:
     dependencies:
@@ -841,7 +1197,15 @@ snapshots:
       inherits: 2.0.4
       readable-stream: 3.6.2
 
+  bootstrap-datepicker@1.10.1:
+    dependencies:
+      jquery: 3.7.1
+
   bootstrap@5.3.3(@popperjs/core@2.11.8):
+    dependencies:
+      '@popperjs/core': 2.11.8
+
+  bootstrap@5.3.9(@popperjs/core@2.11.8):
     dependencies:
       '@popperjs/core': 2.11.8
 
@@ -901,23 +1265,23 @@ snapshots:
       each-props: 3.0.0
       is-plain-object: 5.1.0
 
-  datatables.net-bs5@1.13.8:
+  datatables.net-bs5@2.3.8:
     dependencies:
-      datatables.net: 1.13.8
+      datatables.net: 2.3.8
       jquery: 3.7.1
 
-  datatables.net-responsive-bs5@2.5.0:
+  datatables.net-responsive-bs5@3.0.8:
     dependencies:
-      datatables.net-bs5: 1.13.8
-      datatables.net-responsive: 2.5.0
+      datatables.net-bs5: 2.3.8
+      datatables.net-responsive: 3.0.8
       jquery: 3.7.1
 
-  datatables.net-responsive@2.5.0:
+  datatables.net-responsive@3.0.8:
     dependencies:
-      datatables.net: 1.13.8
+      datatables.net: 2.3.8
       jquery: 3.7.1
 
-  datatables.net@1.13.8:
+  datatables.net@2.3.8:
     dependencies:
       jquery: 3.7.1
 
@@ -953,11 +1317,15 @@ snapshots:
 
   escalade@3.2.0: {}
 
+  event-target-shim@5.0.1: {}
+
   events-universal@1.0.1:
     dependencies:
       bare-events: 2.10.3
     transitivePeerDependencies:
       - bare-abort-controller
+
+  eventsource@2.0.3: {}
 
   expand-tilde@2.0.2:
     dependencies:
@@ -984,6 +1352,11 @@ snapshots:
   fastq@1.20.5:
     dependencies:
       reusify: 1.1.0
+
+  fetch-cookie@2.2.0:
+    dependencies:
+      set-cookie-parser: 2.7.3
+      tough-cookie: 4.1.4
 
   fill-range@7.1.1:
     dependencies:
@@ -1201,16 +1574,19 @@ snapshots:
 
   isobject@3.0.1: {}
 
-  jquery-validation-unobtrusive@4.0.0:
-    dependencies:
-      jquery: 3.7.1
-      jquery-validation: 1.20.0(jquery@3.7.1)
-
   jquery-validation@1.20.0(jquery@3.7.1):
     dependencies:
       jquery: 3.7.1
 
+  jquery-validation@1.23.0(jquery@3.7.1):
+    dependencies:
+      jquery: 3.7.1
+
   jquery@3.7.1: {}
+
+  jquery@4.0.0: {}
+
+  just-compare@2.3.0: {}
 
   last-run@2.0.0: {}
 
@@ -1226,6 +1602,8 @@ snapshots:
       rechoir: 0.8.0
       resolve: 1.22.14
 
+  luxon@3.7.2: {}
+
   map-cache@0.2.2: {}
 
   merge2@1.4.1: {}
@@ -1239,7 +1617,13 @@ snapshots:
     dependencies:
       brace-expansion: 1.1.22
 
+  moment@2.31.0: {}
+
   mute-stdout@2.0.0: {}
+
+  node-fetch@2.7.0:
+    dependencies:
+      whatwg-url: 5.0.0
 
   normalize-path@3.0.0: {}
 
@@ -1288,6 +1672,14 @@ snapshots:
 
   picomatch@2.3.2: {}
 
+  psl@1.15.0:
+    dependencies:
+      punycode: 2.3.1
+
+  punycode@2.3.1: {}
+
+  querystringify@2.2.0: {}
+
   queue-microtask@1.2.3: {}
 
   readable-stream@3.6.2:
@@ -1311,6 +1703,8 @@ snapshots:
   replace-homedir@2.0.0: {}
 
   require-directory@2.1.1: {}
+
+  requires-port@1.0.0: {}
 
   resolve-dir@1.0.1:
     dependencies:
@@ -1342,12 +1736,22 @@ snapshots:
 
   safer-buffer@2.1.2: {}
 
+  select2-bootstrap-5-theme@1.3.0(@popperjs/core@2.11.8):
+    dependencies:
+      bootstrap: 5.3.3(@popperjs/core@2.11.8)
+    transitivePeerDependencies:
+      - '@popperjs/core'
+
+  select2@4.2.0: {}
+
   semver-greatest-satisfied-range@2.0.0:
     dependencies:
       sver: 1.8.4
 
   semver@6.3.2:
     optional: true
+
+  set-cookie-parser@2.7.3: {}
 
   signalr@2.4.3:
     dependencies:
@@ -1401,6 +1805,8 @@ snapshots:
 
   sweetalert2@11.27.0: {}
 
+  swiper@14.5.0: {}
+
   teex@1.0.1:
     dependencies:
       streamx: 2.28.1
@@ -1427,6 +1833,15 @@ snapshots:
       - bare-abort-controller
       - react-native-b4a
 
+  tough-cookie@4.1.4:
+    dependencies:
+      psl: 1.15.0
+      punycode: 2.3.1
+      universalify: 0.2.0
+      url-parse: 1.5.10
+
+  tr46@0.0.3: {}
+
   unc-path-regex@0.1.2: {}
 
   undertaker-registry@2.0.0: {}
@@ -1437,6 +1852,13 @@ snapshots:
       fast-levenshtein: 3.0.0
       last-run: 2.0.0
       undertaker-registry: 2.0.0
+
+  universalify@0.2.0: {}
+
+  url-parse@1.5.10:
+    dependencies:
+      querystringify: 2.2.0
+      requires-port: 1.0.0
 
   util-deprecate@1.0.2: {}
 
@@ -1494,6 +1916,13 @@ snapshots:
       - bare-abort-controller
       - react-native-b4a
 
+  webidl-conversions@3.0.1: {}
+
+  whatwg-url@5.0.0:
+    dependencies:
+      tr46: 0.0.3
+      webidl-conversions: 3.0.1
+
   which@1.3.1:
     dependencies:
       isexe: 2.0.0
@@ -1505,6 +1934,8 @@ snapshots:
       strip-ansi: 6.0.1
 
   wrappy@1.0.2: {}
+
+  ws@7.5.16: {}
 
   y18n@5.0.8: {}
 

@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json.Serialization;
 using Owin;
+using Volo.Abp.AspNet.Json;
 using Volo.Abp.AspNet.Owin;
 using Volo.Abp.AspNet.WebApi.Auditing;
 using Volo.Abp.AspNet.WebApi.Authorization;
@@ -91,6 +92,7 @@ public static class AbpWebApiExtensions
 
         config.Filters.Add(serviceProvider.GetRequiredService<AbpApiAuthorizeFilter>());
         config.Filters.Add(serviceProvider.GetRequiredService<AbpApiAuditFilter>());
+        config.Filters.Add(serviceProvider.GetRequiredService<AbpApiExtraPropertiesFilter>());
         config.Filters.Add(serviceProvider.GetRequiredService<AbpApiValidationFilter>());
         config.Filters.Add(serviceProvider.GetRequiredService<AbpApiUowFilter>());
         config.Filters.Add(serviceProvider.GetRequiredService<AbpApiExceptionFilter>());
@@ -104,7 +106,7 @@ public static class AbpWebApiExtensions
         }
 
         config.Formatters.JsonFormatter.SerializerSettings.ContractResolver =
-            new CamelCasePropertyNamesContractResolver();
+            new AbpJsonCamelCaseContractResolver();
 
         config.Properties[ConfiguredPropertyKey] = true;
         return config;

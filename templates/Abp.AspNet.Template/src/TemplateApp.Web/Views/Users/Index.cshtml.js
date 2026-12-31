@@ -98,7 +98,7 @@
                             })()
                         }
                     }
-                ]
+                ].concat(abp.ui.extensions.tableColumns.get('identity.user').columns.toArray())
             })
         );
 

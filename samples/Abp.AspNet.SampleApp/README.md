@@ -61,8 +61,8 @@ Or with Visual Studio's MSBuild (includes Razor view compilation in Release):
 
 Third-party browser libraries are managed with pnpm and copied into `Content/libs` by Gulp, replacing the ABP CLI `abp install-libs` command. The configuration lives in the Web project:
 
-- `package.json` / `pnpm-lock.yaml` - pinned npm packages and pnpm scripts (`bootstrap`, `jquery`, `datatables.net`, `@fortawesome/fontawesome-free`, `jquery-validation`, `jquery-validation-unobtrusive`, `signalr`, `sweetalert2`, `timeago.js`)
-- `abp.resourcemapping.js` - ABP-compatible aliases (`@node_modules`, `@libs` → `./Content/libs`), `clean` globs and file `mappings`
+- `package.json` / `pnpm-lock.yaml` - pinned third-party packages plus ABP 11.0.1 client packs (`@abp/core`, `@abp/jquery`, `@abp/jquery-validation`, `@abp/jquery-validation-unobtrusive`, `@abp/bootstrap`, `@abp/bootstrap-datepicker`, `@abp/bootstrap-daterangepicker`, `@abp/timeago`, `@abp/luxon`, `@abp/select2`, `@abp/sweetalert2`, `@abp/datatables.net`, `@abp/datatables.net-bs5`, `@abp/font-awesome`, `@abp/moment`, `@abp/signalr`, `@abp/swiper`)
+- `abp.resourcemapping.js` - ABP-compatible aliases (`@node_modules`, `@libs` -> `./Content/libs`, `@content` -> `./Content`), `clean` globs and file `mappings`
 - `gulpfile.js` - resolves aliases, cleans generated libraries, and copies the mapped files to `Content/libs`
 
 Run from `samples/Abp.AspNet.SampleApp/src/Abp.AspNet.SampleApp.Web`:
@@ -74,7 +74,16 @@ pnpm libs:install  # pnpm install --frozen-lockfile + pnpm libs
 pnpm libs:clean    # remove generated libraries only
 ```
 
-No `wwwroot` folder is used. Hand-written ABP-compatible framework scripts under `Content/libs/abp` and the custom `Content/libs/datatables/datatables-extensions.css` are intentionally excluded from `clean`. Page-specific scripts are co-located with their views under `Views/**/*.cshtml.js`; sample-specific shared helpers live under `Content/js`. `pnpm-workspace.yaml` allows the Font Awesome postinstall attribution script.
+No `wwwroot` folder is used. Frontend assets follow this layout:
+
+- `Content/abp/` - files copied from ABP 11.0.1 `@abp/*` packages (`core`, `jquery`, `jquery-validation`, `jquery-validation-unobtrusive`, `timeago`, `luxon`, `bootstrap`, `bootstrap-datepicker`, `bootstrap-daterangepicker`). These managed folders are cleaned and re-copied by Gulp.
+- `Content/abp/theme-shared/` - upstream ABP 11.0.1 Theme.Shared client files vendored unchanged: `jquery-extensions.js`, `jquery-form-extensions.js`, `abp-sweetalert2.js`, `abp-toast.js`, `abp-toast.css`, `dom-event-handlers.js`, `datatables-extensions.js`, `datatables-styles.css`, `ui-extensions.js`, `modal-manager.js`, `date-range-picker-extensions.js`, `date-range-picker-styles.css`, `widget-manager.js`, `authentication-state-listener.js`.
+- `Content/abp/mvc5/` - System.Web MVC 5 compatibility/glue only (`abp.mvc5.js`, `abp.ajax.js`, `abp.validation.js`). This folder is never touched by `gulp clean`.
+- `Content/abp/themes/basic/` - ABP Basic Theme assets and self-hosted Lexend fonts.
+- `Content/libs/` - pure third-party vendor libraries copied from npm.
+- `Content/css/` and `Content/js/` - application custom code (for example `Content/css/datatables-extensions.css`); page-specific scripts are co-located under `Views/**/*.cshtml.js`.
+
+`pnpm-workspace.yaml` allows the Font Awesome postinstall attribution script.
 
 ## Database, migrations and DbMigrator
 
@@ -105,9 +114,9 @@ Or run the built executable:
 DbMigrator:
 
 1. Initializes the ABP application and reads `ConnectionStrings:Default` through `IConnectionStringResolver`
-2. Applies EF6 migrations from `Abp.AspNet.SampleApp.EntityFramework/Migrations` (`InitialCreate`)
+2. Applies EF6 migrations from `Abp.AspNet.SampleApp.EntityFramework/Migrations` (`InitialCreate`, `AddAuthors`)
 3. Runs `IDataSeeder.SeedAsync(new DataSeedContext())`
-4. Executes `SampleAppDataSeedContributor`, which seeds two books, the `admin` role/user, and grants all defined permissions to `admin`
+4. Executes `SampleAppDataSeedContributor`, which seeds two authors and two linked books, the `admin` role/user, and grants all defined permissions to `admin`
 
 The migrator and seed contributor are idempotent and can be run repeatedly.
 
@@ -215,6 +224,171 @@ using (_dataFilter.Disable<IIsActive>())
 
 Filter names must be unique per DbContext model (custom names must not collide with `AbpDataFilterNames.SoftDelete` or `AbpDataFilterNames.MultiTenant`). Custom DbContexts must call `base.OnModelCreating(modelBuilder)`. Filter enablement is synchronized with `IDataFilter` scopes, including `AbpDataFilterOptions.DefaultStates`, and changes take effect on already-created DbContexts. DynamicFilters metadata is removed from the store model, so built-in and custom filters do not create pending EF6 migration model changes.
 
+## Object Extension
+
+Modern `Volo.Abp.ObjectExtending` 11.0.1 is used directly (`Volo.Abp.ObjectExtending.Modularity` APIs, `ExtraProperties`, `ExtensibleObject`, `ExtensibleEntityDto`, `[MapExtraProperties]`, validation attributes/validators and `ObjectExtensionManager`). Entity base classes already inherit `ExtraProperties` support from modern ABP's `AggregateRoot`.
+
+Sample configuration in `SampleAppApplicationModule`:
+
+```csharp
+ObjectExtensionManager.Instance.Modules().ConfigureModule<ModuleExtensionConfiguration>(
+    ModuleName,
+    module =>
+    {
+        module.ConfigureEntity(
+            BookEntityName,
+            entity =>
+            {
+                entity.AddOrUpdateProperty<string>(
+                    "Isbn",
+                    property =>
+                    {
+                        property.DisplayName = new FixedLocalizableString("ISBN");
+                        property.Attributes.Add(new StringLengthAttribute(32));
+                        property.UI.OnTable.IsVisible = true;
+                    }
+                );
+            }
+        );
+    }
+);
+
+// Applies entity, get/create/update API and form metadata to your types.
+ModuleExtensionConfigurationHelper.ApplyEntityConfigurations(
+    ModuleName,
+    BookEntityName,
+    entityType: typeof(Book),
+    getApiTypes: new[] { typeof(BookDto) },
+    createApiTypes: new[] { typeof(CreateUpdateBookDto) },
+    updateApiTypes: new[] { typeof(CreateUpdateBookDto) }
+);
+```
+
+`BookDto` derives from `ExtensibleEntityDto<Guid>`, `CreateUpdateBookDto` derives from `ExtensibleObject`, and `BookToBookDtoMapper` uses `[MapExtraProperties]`. `BookAppService` calls `input.MapExtraPropertiesTo(book)` on create/update. The same integration applies to Identity:
+
+- `IdentityUserDto` / `IdentityRoleDto` already derive from extensible modern ABP DTOs.
+- `IdentityUserCreateOrUpdateDtoBase`, `IdentityUserCreateDto` and `IdentityRoleCreateDto` / `UpdateDto` are `ExtensibleObject` types from `Volo.Abp.Identity.Application.Contracts`.
+- `AbpAspNetIdentityModule.PostConfigureServices` applies `Identity` module extension configuration to `IdentityUser` and `IdentityRole`; `AbpAspNetIdentityApplicationModule.PostConfigureServices` applies API metadata to the user/role DTO types.
+- `IdentityUserAppService` and `IdentityRoleAppService` copy extra properties with `MapExtraPropertiesTo`; map `ExtraProperties` with `[MapExtraProperties]` in the Identity mappers.
+
+Configure Identity extensions with the standard modern API (for example in your module's `ConfigureServices`):
+
+```csharp
+ObjectExtensionManager.Instance.Modules().ConfigureIdentity(identity =>
+{
+    identity.ConfigureUser(user =>
+    {
+        user.AddOrUpdateProperty<string>("Title");
+    });
+});
+```
+
+### EF6 persistence
+
+EF Core uses value converters and shadow properties for `MapEfCoreProperty` / `MapEfCoreEntity` / `MapEfCoreDbContext`. EF6 has no value converters or shadow properties, so the net48 integration persists extra properties as a JSON column named `ExtraPropertiesJson` on opted-in entities:
+
+- `Book`, `IdentityUser` and `IdentityRole` expose `ExtraPropertiesJson` mapped as `nvarchar(max)`.
+- The property setter calls `this.LoadExtraPropertiesFromJson(value)`, which hydrates `ExtraProperties` during EF6 materialization and applies newly configured defaults.
+- `AbpDbContext` ignores the in-memory `ExtraProperties` dictionary in the EF model and calls `SyncExtraProperties()` before every `SaveChanges` / `SaveChangesAsync`. It serializes the dictionary into `ExtraPropertiesJson` and marks the column modified only when the JSON changed, so extra-property-only updates participate in auditing, entity change events and entity-cache invalidation.
+- Existing migration `InitialCreate` was regenerated with the `ExtraPropertiesJson` columns on `Books`, `AbpUsers` and `AbpRoles` (and updated `Target` metadata).
+
+To make another entity extensible on EF6, add the same `ExtraPropertiesJson` property/setter pattern (`using Volo.Abp.AspNet.ObjectExtending;`). Limitations compared to EF Core:
+
+- Extra properties are not separate SQL columns; they cannot be queried, filtered, indexed or related to other tables directly. Promote frequently queried properties to declared CLR properties/columns.
+- There is no EF Core `MapEfCoreProperty` / `MapEfCoreEntity` / `MapEfCoreDbContext` parity and no shadow-property mapping. Use the JSON column convention instead.
+- JSON values are normalized back to CLR primitives/enums/Guid/date-time/collections when read; configured extension property types are converted on bind/read.
+
+### MVC, Web API and client integration
+
+- MVC 5 registers `AbpExtraPropertiesDictionaryModelBinderProvider` for `ExtraProperties[...]` form/query keys and `AbpMvcValidationFilter` also binds/converts nested request values. `@using Volo.Abp.AspNet.Mvc.ObjectExtending` and `@Html.AbpExtensionProperties("SampleApp", "Book", editForm: true)` render configured extension properties; the Books, Users and Roles create/edit modals already call this helper. `AbpMvcModelStateValidator` reports conversion errors.
+- Web API 2 registers `AbpApiExtraPropertiesFilter` before validation. It normalizes Newtonsoft `JToken` values in `ExtraProperties`, converts them to configured CLR types and adds model-state errors for invalid values before `AbpApiValidationFilter` runs.
+- `CachedObjectExtensionsDtoService` (using `Volo.Abp.AspNetCore.Mvc.Contracts`'s `ObjectExtensionsDto`) exposes metadata in `abp.configuration.objectExtensions` and in the `/Abp/ApplicationConfigurationScript` script. The upstream `Content/abp/theme-shared/ui-extensions.js` consumes it to populate `abp.ui.extensions.tableColumns` and `abp.ui.extensions.entityActions` (for example `abp.ui.extensions.tableColumns.get('sampleApp.book').columns.toArray()`), replacing the old local table-column helper. `Content/abp/mvc5/abp.mvc5.js` keeps only the MVC 5 configuration/metadata adapter plus `abp.objectExtensions.serializeForm(...)` and the `abp.utils.common.LinkedList` shim required by `ui-extensions.js`. `Content/abp/mvc5/abp.validation.js` resolves server member names such as `ExtraProperties.Isbn` / `ExtraProperties[Isbn]` to the matching input.
+- Remote-lookup extension properties render as upstream `.auto-complete-select` markup with `data-autocomplete-*` attributes; `Content/abp/theme-shared/dom-event-handlers.js` initializes Select2 and creates the hidden `_Text` field.
+
+## Dynamic Forms
+
+`Volo.Abp.AspNet.Mvc` provides an MVC 5 HTML Helper equivalent of modern ABP's `abp-dynamic-form` tag helper. Because MVC 5 has no Tag Helpers, pass the model explicitly:
+
+```razor
+@using Volo.Abp.AspNet.Mvc.DynamicForms
+
+@* Render only the fields inside an existing form (modals/custom JS) *@
+@Html.AbpDynamicFormFields(Model, new AbpDynamicFormOptions
+{
+    ModuleName = "SampleApp",
+    EntityName = "Book",
+    IsEditForm = true,
+    ExcludedProperties = { "Id" },
+    ColumnSize = 6
+})
+
+@* Render a complete form with antiforgery token and optional submit button *@
+@Html.AbpDynamicForm(Model, new AbpDynamicFormOptions
+{
+    Action = "Create",
+    Controller = "Books",
+    SubmitButton = true,
+    SubmitButtonText = "Save",
+    ColumnSize = 6
+})
+```
+
+Supported attributes:
+
+- `[DisplayOrder]` (default `10000`), `[DynamicFormIgnore]`, `[Display]`
+- `[Required]`, `[StringLength]`, `[MinLength]`, `[MaxLength]`, `[Range]`, `[RegularExpression]`, `[DataType]`
+- `[Placeholder]`, `[TextArea(Rows = 4)]`, `[InputInfoText]`
+- `[SelectItems(nameof(Options))]`, `[AbpRadioButton]`
+- `[AutoCompleteSelect]` for Select2 AJAX lookups
+- `[DatePicker]` and `[DateRangePicker]` (including `[DateRangePicker("PickerId", isStart)]`)
+- `[DisabledInput]`, `[ReadOnlyInput]`, `[FormControlSize]`, `[AutoFocus]`, `[DisplayFormat]`
+
+`@Html.AbpFormContent(Model, options)` is the MVC 5 equivalent of `<abp-form-content />` and renders the dynamic fields at a chosen location; `AbpDynamicFormOptions.BeforeFieldsHtml` / `AfterFieldsHtml` place custom content around the generated fields. Generated fields include unobtrusive `data-val-*` attributes, `disabled`/`readonly` state, `autofocus`, custom `id`/`name`, and display formatting.
+
+The Books and Authors create/edit modals in this sample use `@Html.AbpDynamicFormFields(...)`, including the configured `Book` `Isbn` object-extension property and the Book author selector. The modal scripts serialize generated fields with the upstream `$form.serializeFormToObject(true)` helper and copy extra properties with `abp.objectExtensions.serializeForm(...)`. Date fields render modern ABP `<abp-date-picker>` / `<abp-date-range-picker>` markup with hidden ISO inputs, initialized by the upstream `date-range-picker-extensions.js`; `[DatePicker]` and DateTime/DateTimeOffset properties use this widget, while plain `<input type="date">` elements are enhanced by `dom-event-handlers.js`.
+
+Client widgets are self-hosted through pnpm + Gulp under `Content/libs`:
+
+| Library | Purpose |
+| --- | --- |
+| `select2` + `select2-bootstrap-5-theme` | `[AutoCompleteSelect]` AJAX lookups (initialized by upstream `dom-event-handlers.js`) |
+| `bootstrap-datepicker` | plain `input[type=date]` / legacy `input.datepicker` inputs (initialized by upstream `dom-event-handlers.js`) |
+| `bootstrap-daterangepicker` + `moment` | `<abp-date-picker>` / `<abp-date-range-picker>` widgets (initialized by upstream `date-range-picker-extensions.js`) |
+| `luxon` | modern ABP date formatting compatibility (`abp.luxon.js`) |
+| `@abp/swiper` + `swiper` | ABP 11 client pack parity (`swiper-bundle.min.js` / `.css` mapped to `Content/libs/swiper`) |
+
+Widget initialization is entirely upstream: `Content/abp/theme-shared/dom-event-handlers.js` initializes tooltips, popovers, timeago, forms, bootstrap-datepicker inputs and `.auto-complete-select` Select2 lookups on page load and for AJAX-loaded modal content via `abp.dom.onNodeAdded`; `date-range-picker-extensions.js` initializes `<abp-date-picker>` and `<abp-date-range-picker>` elements; the local `abp.dynamic-forms.js` JavaScript fork was removed. Advanced widgets such as file uploads and fully localized date formats require custom renderers/options; the framework exposes field metadata hooks for those cases.
+
+The individual modern ABP Bootstrap form tag helpers are also available as MVC 5 `HtmlHelper` extensions in `Volo.Abp.AspNet.Mvc.UI`:
+
+```razor
+@using Volo.Abp.AspNet.Mvc.UI
+
+@Html.AbpInputFor(m => m.Name, new AbpFieldOptions { Placeholder = "Book name" })
+@Html.AbpTextAreaFor(m => m.Description, new AbpFieldOptions { Rows = 4 })
+@Html.AbpSelectFor(m => m.Type)
+@Html.AbpSelectFor(m => m.Tags, items, new AbpFieldOptions { Multiple = true })
+@Html.AbpCheckboxFor(m => m.IsActive)
+@Html.AbpRadioGroupFor(m => m.Status, items, new AbpFieldOptions { InlineRadio = true })
+@Html.AbpDatePickerFor(m => m.PublishDate)
+@Html.AbpDateRangePickerFor(m => m.DateRange)
+@Html.AbpDateRangePickerFor(m => m.StartDate, m => m.EndDate, new AbpFieldOptions { Label = "Period" })
+@Html.AbpAutoCompleteSelectFor(m => m.Lookup, new AbpAutoCompleteSelectOptions { ApiUrl = "/api/lookup" })
+```
+
+Non-typed overloads such as `AbpInput`, `AbpSelect`, `AbpCheckbox`, `AbpTextArea`, `AbpDatePicker`, `AbpDateRangePicker` (single value and `startName`/`endName` pair), and `AbpAutoCompleteSelect` are available for extension properties or raw field names (for example `"ExtraProperties[Isbn]"`). `AbpDatePickerFor` / `AbpDatePicker` emit `<abp-date-picker>` markup with hidden ISO inputs, and `AbpDateRangePickerFor` / `AbpDateRangePicker` emit `<abp-date-range-picker>` markup compatible with upstream `date-range-picker-extensions.js`. `AbpFieldOptions` supports `Format`, `AutoFocus`, `Id`, `Name`, `Size`, `ReadOnly`, `Disabled`, `Required`, `Placeholder`, `InfoText`, `CssClass`, `ColumnSize`, and `HtmlAttributes`. Dynamic Forms, these helpers, and `AbpExtensionProperties` share the same `TagBuilder`-based field renderer for consistent labels, validation attributes, encoding, and widget hooks. AngleSharp is intentionally not used at runtime.
+
+### Tag Helper components
+
+The modern ABP Bootstrap tag-helper components are available as MVC 5 HtmlHelper components in `Volo.Abp.AspNet.Mvc.UI`:
+
+- Leaf helpers: `AbpAlert`, `AbpBadge`, `AbpButton`, `AbpLinkButton`, `AbpProgressBar`, `AbpBreadcrumb`, `AbpPagination`, `AbpTooltip`, `AbpPopover`, `AbpFigure`, `AbpBlockquote`.
+- Containers and groups: `AbpCard`, `AbpModal`, `AbpTabs`, `AbpAccordion` / `AbpAccordionItem` / `AbpCollapse`, `AbpDropdown`, `AbpListGroup`, `AbpButtonGroup`, `AbpButtonToolbar`, `AbpNav` / `AbpNavItem`, `AbpNavbar`, `AbpTable`, `AbpContainer` / `AbpRow` / `AbpColumn`, and `AbpCarousel`.
+
+`AbpCarousel` mirrors modern ABP's `abp-carousel`/`abp-carousel-item` tag helpers: it emits Bootstrap 5 carousel markup with `data-bs-ride="carousel"`, defaults `controls`/`indicators`/`crossfade` to `false`, generates `C{Guid:N}` when `id` is omitted, and supports `Src`, `Alt`, `CaptionTitle`, `Caption` and `Active` items (the first item becomes active when none is selected). `@abp/swiper` is included in the client package set for parity with ABP 11 packs, but the MVC carousel helper remains the upstream Bootstrap-based `abp-carousel` implementation.
+
+Disposable container helpers write to the Razor view output (`using (Html.AbpCard(...)) { ... }`); list-based helpers return `IHtmlString` (for example `@Html.AbpAlert("Saved", AbpAlertType.Success)`). All output is built with MVC `TagBuilder` without a runtime AngleSharp dependency.
+
 ## Entity caching
 
 Entity caching uses modern ABP's `Volo.Abp.Domain.Entities.Caching` APIs (`AddEntityCache`, `IEntityCache<TEntityCacheItem, TKey>`) on top of `Volo.Abp.Caching`'s `IDistributedCache`. The EF6 integration supplies the missing piece for .NET Framework 4.8: automatic cache invalidation when entities are inserted, updated, soft-deleted or hard-deleted through `AbpDbContext`.
@@ -305,7 +479,8 @@ The Visual Studio IIS Express profile is already configured in `Properties/launc
 | `/` | Home page using the Basic Theme application layout |
 | `/Account/Login` | Login page using OWIN cookie authentication |
 | `/Account/Logout` | Signs out the current user |
-| `/Books` | Books CRUD page (requires authentication and `SampleApp.Books` permission) |
+| `/Books` | Books CRUD page with author selection (requires authentication and `SampleApp.Books` permission) |
+| `/Authors` | Authors CRUD page (requires `SampleApp.Authors` permission) |
 | `/Users` | Users CRUD page (requires `AbpIdentity.Users`) |
 | `/Roles` | Roles CRUD page (requires `AbpIdentity.Roles`) |
 | `/Permissions` | Permission management page (requires `AbpIdentity.Roles.ManagePermissions`) |
@@ -319,6 +494,11 @@ The Visual Studio IIS Express profile is already configured in `Properties/launc
 | `POST /api/app/book` | Create a book - `SampleApp.Books.Create` |
 | `PUT /api/app/book/{id}` | Update a book - `SampleApp.Books.Update` |
 | `DELETE /api/app/book/{id}` | Delete a book - `SampleApp.Books.Delete` |
+| `GET /api/app/author` | List authors (`PagedResultDto<AuthorDto>`) - authenticated + `SampleApp.Authors` |
+| `GET /api/app/author/{id}` | Get an author - authenticated + `SampleApp.Authors` |
+| `POST /api/app/author` | Create an author - `SampleApp.Authors.Create` |
+| `PUT /api/app/author/{id}` | Update an author - `SampleApp.Authors.Update` |
+| `DELETE /api/app/author/{id}` | Delete an author (blocked while books reference it) - `SampleApp.Authors.Delete` |
 | `GET/POST/PUT/DELETE /api/app/IdentityUser...` | Identity user endpoints protected by `AbpIdentity.Users*` permissions |
 | `GET/POST/PUT/DELETE /api/app/IdentityRole...` | Identity role endpoints protected by `AbpIdentity.Roles*` permissions |
 | `GET/PUT /api/app/Permission...` | Permission management endpoints protected by `AbpIdentity.Roles.ManagePermissions` |
@@ -343,13 +523,15 @@ Invoke-WebRequest -Method Post -Uri http://localhost:60722/Account/Login -WebSes
 Invoke-WebRequest http://localhost:60722/Books -WebSession $session
 Invoke-RestMethod http://localhost:60722/api/app/book -WebSession $session
 
-# Create a book
-$body = '{"name":"The Pragmatic Programmer","type":4,"publishDate":"1999-10-30T00:00:00","price":39.95,"authorName":"Andrew Hunt"}'
+# Create an author, then a book linked to it
+$authorBody = '{"name":"Andrew Hunt","birthDate":"1958-11-01T00:00:00","shortBio":"The Pragmatic Programmer co-author"}'
+$author = Invoke-RestMethod -Method Post -Uri http://localhost:60722/api/app/author -ContentType 'application/json' -Body $authorBody -WebSession $session
+$body = @{ name = 'The Pragmatic Programmer'; type = 4; publishDate = '1999-10-30T00:00:00'; price = 39.95; authorId = $author.id } | ConvertTo-Json
 Invoke-RestMethod -Method Post -Uri http://localhost:60722/api/app/book -ContentType 'application/json' -Body $body -WebSession $session
 
 # Validation error (400 + RemoteServiceErrorResponse)
 Invoke-WebRequest -Method Post -Uri http://localhost:60722/api/app/book -ContentType 'application/json' -WebSession $session `
-  -Body '{"name":"","type":4,"publishDate":"1999-10-30T00:00:00","price":39.95,"authorName":"Andrew Hunt"}'
+  -Body '{"name":"","type":4,"publishDate":"1999-10-30T00:00:00","price":39.95,"authorId":"00000000-0000-0000-0000-000000000000"}'
 
 # SignalR negotiate
 Invoke-WebRequest -Method Post 'http://localhost:60722/signalr/negotiate?clientProtocol=1.5&connectionData=%5B%5D'
@@ -381,7 +563,7 @@ Implemented behavior:
 - Login accepts user name or email, validates the ASP.NET Identity password hash, checks active/lockout state, increments failed attempts and locks for 5 minutes after 5 failures.
 - `admin` cannot be renamed or deleted; static roles cannot be renamed or deleted; duplicate user name/email and role name are rejected.
 - Role permissions are stored in `AbpPermissionGrants` (provider `R`, key = role name); user-specific grants use provider `U`, key = user id. Modern ABP `PermissionChecker` and value providers evaluate them for MVC/Web API authorization, application-service authorization and `/Abp/ApplicationConfigurationScript` (`abp.auth.grantedPolicies`).
-- Sample permissions are defined in `SampleAppPermissionDefinitionProvider` (`SampleApp.Books`, `.Create`, `.Update`, `.Delete`), while Identity permissions come from the modern `Volo.Abp.Identity.Application.Contracts` package.
+- Sample permissions are defined in `SampleAppPermissionDefinitionProvider` (`SampleApp.Books` and `SampleApp.Authors`, each with `.Create`, `.Update`, `.Delete`), while Identity permissions come from the modern `Volo.Abp.Identity.Application.Contracts` package.
 - Users/Roles pages use server-side DataTables and modal CRUD; Permissions page manages role/user grants for all permission groups.
 - The Books UI hides create/edit/delete actions based on granted permissions and the API enforces the child permissions server-side.
 
@@ -413,21 +595,22 @@ var dataTable = $('#BooksTable').DataTable(
                     ]
                 }
             }
-        ]
+        ].concat(abp.ui.extensions.tableColumns.get('sampleApp.book').columns.toArray())
     })
 );
 ```
 
-`Content/libs/abp/abp.datatables.js` is a port of ABP 11.0.1's shared `datatables-extensions.js` adapted to DataTables 1.13 and Bootstrap 5:
+`Content/abp/theme-shared/datatables-extensions.js` is the upstream ABP 11.0.1 shared DataTables script used directly with DataTables 2 and ABP/DataTables processing support:
 
 - `abp.libs.datatables.createAjax(serverMethod, inputAction, responseCallback, cancelPreviousRequest)` maps DataTables paging/search/order to `maxResultCount`, `skipCount`, `filter` and `sorting` (for example `"name asc,price desc"`), and maps `PagedResultDto` to `{ recordsTotal, recordsFiltered, data }`. It attaches cancellation through the `jqXHR` exposed by `abp.ajax`.
 - `abp.libs.datatables.normalizeConfiguration(config)` applies defaults (`scrollX`, `responsive`, English `language`, `dom`), default text rendering for columns, `targets`, `dataFormat` renderers and `rowAction` columns.
 - `abp.libs.datatables.defaultRenderers` provides `boolean`, `date`, `time` and `datetime` renderers using `abp.clock.normalizeToLocaleString`.
 - `rowAction` supports single-button and Bootstrap 5 dropdown actions with `text`, `icon` / `iconClass`, `visible`, `enabled`, `confirmMessage`, `divider`, `displayNameHtml` and `element`.
 - `dataTable.ajax.reloadEx()` reloads server-side data and moves back one page when the last row of the current page was removed.
-- Local assets: DataTables 1.13.8, Bootstrap 5 integration, Responsive 2.5.0 and `datatables-extensions.css`.
+- Local assets: DataTables 2.3.8, Bootstrap 5 integration, Responsive 3.0.8, upstream `Content/abp/theme-shared/datatables-styles.css` and small custom `Content/css/datatables-extensions.css` action-button styles. Books and Authors enable DataTables `processing: true` so the built-in DataTables 2 Bootstrap 5 spinner is shown while server-side requests run.
+- `Content/abp/theme-shared/ui-extensions.js` supplies `abp.ui.extensions.tableColumns` and `abp.ui.extensions.entityActions` with upstream `LinkedList` contributors; object-extension columns are appended via `tableColumns.get('sampleApp.book').columns.toArray()` (and `identity.user` / `identity.role` on Users/Roles).
 
-`BookAppService.GetListAsync` handles DataTables sorting (`name asc`, `type desc`, `publishDate`, `price`, `authorName`, `creationTime`, comma-separated fields) as well as `filter`, `skipCount` and `maxResultCount`.
+`BookAppService.GetListAsync` handles DataTables sorting (`name asc`, `type desc`, `publishDate`, `price`, `authorId`, `authorName`, comma-separated fields) as well as `filter`, `skipCount` and `maxResultCount`. `BookDto.AuthorName` is derived from the related `Author`; `BookAppService.GetAsync` fills it from `IAuthorRepository` after reading the cached `BookDto` so author renames are reflected, while the `Authors` page uses the same server-side DataTables and Dynamic Forms modal pattern.
 
 ## JavaScript API
 
@@ -439,7 +622,7 @@ The sample layouts include a complete ABP-compatible JavaScript API surface for 
 | Auth | `abp.auth.grantedPolicies`, `hasPermission`, `isGrantedPolicy`, `isGranted`, `isAnyGranted(...names)`, `areAllGranted(...names)`, `isAuthenticated` |
 | Clock | `abp.clock.kind`, `toLocaleStringOptions`, `normalize(value)`, `normalizeToString(value)`, `normalizeToLocaleString(value, options)` |
 | CurrentUser | `abp.currentUser` (`isAuthenticated`, `id`, `tenantId`, `userName`, `name`, `surName`, `email`, `emailVerified`, `phoneNumber`, `phoneNumberVerified`, `roles`) plus `abp.currentTenant`, `abp.multiTenancy` |
-| DOM | `abp.dom.onNodeAdded(callback)`, `onNodeRemoved(callback)`, `initialize($node)`, `initializers.initializeForms`, `initializeScript`, `initializeToolTips`, `initializePopovers`, `initializeTimeAgos`; MutationObserver-backed dynamic initialization for `data-ajax-form`, `data-confirm`, `data-script-class`, `.timeago` and tooltips/popovers; `$.fn.findWithSelf` |
+| DOM | Upstream `abp.dom.onNodeAdded(callback)`, `onNodeRemoved(callback)`, `initializers.initializeForms`, `initializeScript`, `initializeToolTips`, `initializePopovers`, `initializeTimeAgos`, `initializeAutocompleteSelects`, `initializeDatepickers`, `initializeAbpCspStyles` and `date-range-picker-extensions.js` `initializeDateRangePickers`; MutationObserver-backed initialization for `data-ajaxForm`, `data-confirm`, `data-script-class`, `.timeago`, date pickers, Select2 autocomplete and tooltips/popovers; `$.fn.findWithSelf` |
 | Events | `abp.event.on`, `off`, `once`, `trigger` |
 | Features | `abp.features.values`, `get`, `getValue`, `isEnabled` |
 | Global Features | `abp.globalFeatures.enabledFeatures`, `isEnabled` |
@@ -448,15 +631,20 @@ The sample layouts include a complete ABP-compatible JavaScript API surface for 
 | Settings | `abp.setting.values`, `get`, `getInt`, `getBoolean`; alias `abp.settings` |
 | UI Block/Busy | `abp.ui.block(optionsOrSelector)`, `unblock`, `setBusy(elmOrPromise, optionsOrPromise)`, `clearBusy`; supports `{ elm, busy, promise }`, automatic unblock on `always`/`finally`/`then`, nested block counting and page/element overlays |
 | UI Message | `abp.message.info`, `success`, `warn`, `error`, `confirm`, `prompt` (ABP 11 SweetAlert2 wrapper with `abp.libs.sweetAlert.config` and English button defaults) |
-| UI Notification | `abp.notify.info`, `success`, `warn`, `error(message, title, options)` using ABP 11's own `abp-toast.js` / `abp-toast.css` implementation (`closable`, `sticky`, `life`, `tapToDismiss`, `iconClass`, `containerKey`, `position`, per-call options) |
+| UI Notification | `abp.notify.info`, `success`, `warn`, `error(message, title, options)` using ABP 11's own upstream `Content/abp/theme-shared/abp-toast.js` / `abp-toast.css` implementation (`closable`, `sticky`, `life`, `tapToDismiss`, `iconClass`, `containerKey`, `position`, per-call options) |
 | Timeago | `abp.timeago.format`, `render`, `cancel`, `getLocale`, `localeMap`, `$.timeago`, `$.fn.timeago`; automatically renders `.timeago` elements via `datetime` or `title` and cancels timers for removed DOM nodes |
+| UI Extensions | Upstream `abp.ui.extensions.ActionList`, `ColumnList`, `entityActions`, `tableColumns`; object-extension columns are contributed automatically (`sampleApp.book` includes `ISBN`) and pages can add contributors with `addContributor(callback, order)` |
+| Widgets | Upstream `abp.WidgetManager`, `abp.widgets`, `.abp-widget-wrapper` auto-initialization via `data-widget-auto-init="true"`, `data-widget-filter`, `init` / `refresh`, `getFilters`, and AJAX `data-refresh-url` re-rendering |
+| Date pickers | Upstream `date-range-picker-extensions.js` for `<abp-date-picker>` / `<abp-date-range-picker>` (single and range) with `data-date` / `data-start-date` / `data-end-date`, hidden ISO inputs, open/clear buttons, `Today`/`Clear`/`Apply` localization keys and optional `data-*` options |
+| Modal manager | Upstream `abp.ModalManager` / `abp.modals` with `viewUrl`, `scriptUrl`, `modalClass`, `focusElement`, `initModal` / `init`, `getForm` / `getModal` / `getArgs`, callbacks and `data-check-form-on-close`; works with Bootstrap 5's jQuery `.modal()` bridge |
+| Authentication state | Upstream `authentication-state-listener.js` cross-tab login/logout synchronization using `localStorage` |
 
 Additional client APIs and infrastructure:
 
 - `/Abp/ApplicationConfigurationScript` - current user, current tenant, multi-tenancy, client-visible settings, features, auth granted policies, clock/timing and application info.
-- The sample is English-only: no language switcher, request localization, or `ApplicationLocalizationScript` is configured or loaded. The core `abp.localization` compatibility API remains in `abp.js`, while sample scripts use English defaults directly.
-- `abp.ModalManager` / `abp.modal` / `abp.modals` - AJAX-loaded Bootstrap 5 modals with `open/close/reopen`, `onOpen/onClose/onResult`, `modalClass` init scripts, form AJAX submission, dirty-form close confirmation, nested modal support and deferred hide during the Bootstrap show transition.
-- `$.fn.buttonBusy`, `$.fn.abpAjaxForm`, `$.fn.serializeFormToObject`, `$.fn.needConfirmationOnUnsavedClose`, `$.fn.focusEndOfText`, `$.fn.findWithSelf`.
+- The sample is English-only: there is no language switcher or request-localization UI. `/Abp/ApplicationLocalizationScript` is loaded with the English `AbpUi` strings (including `DefaultErrorMessage*`, pager/DataTables labels, dialog buttons, date-picker `Today`/`Clear`/`Apply` and validation messages) so the reused upstream ABP Theme.Shared scripts work unchanged.
+- `abp.utils.common.LinkedList` / `ListNode` - MVC bridge for the documented `@abp/utils` doubly-linked-list API (`addTail`, `addManyTail`, `addAfter`, `dropHead`, `find`, `toArray`, iterable, etc.) used by upstream `ui-extensions.js`.
+- `$.fn.buttonBusy`, `$.fn.abpAjaxForm`, `$.fn.serializeFormToObject`, `$.fn.needConfirmationOnUnsavedClose`, `$.fn.focusEndOfText`, `$.fn.findWithSelf` from upstream Theme.Shared.
 - `abp.utils.createNamespace`, `formatString`, `htmlEscape`, `trim`, `buildQueryString`, `getQueryStringValue`, `isString`, `isFunction`.
 
 The Books page uses `abp.ModalManager` with AJAX-loaded `CreateModal`/`EditModal` partial views, `abp.services.app.book` proxies for create/update/delete, `abp.message.confirm` for deletes, `abp.ui.setBusy`/`clearBusy` for page busy state, DataTables `rowAction` + `reloadEx()` for refresh and `abp.notify` for feedback. The Home page shows live values read from `abp.currentUser`, `abp.setting`, `abp.auth`, `abp.clock` and `abp.ResourceLoader`.
@@ -571,9 +759,9 @@ DTO mapping uses the official `Volo.Abp.Mapperly` 11.0.1 package (`Riok.Mapperly
 
 | Mapper (source → target) | Location | Notes |
 | --- | --- | --- |
-| `BookToBookDtoMapper` | `SampleApp.Application/Books` | maps `Book` → `BookDto`; `BookAppService.MapToDto` calls `ObjectMapper.Map<Book, BookDto>` |
-| `IdentityUserToIdentityUserDtoMapper` | `Volo.Abp.AspNet.Identity.Application` | maps `IdentityUser` → `IdentityUserDto`; ignores audit targets, `ExtraProperties` and `EntityVersion` with `[MapperIgnoreTarget]` |
-| `IdentityRoleToIdentityRoleDtoMapper` | `Volo.Abp.AspNet.Identity.Application` | maps `IdentityRole` → `IdentityRoleDto`; ignores `ExtraProperties` |
+| `BookToBookDtoMapper` | `SampleApp.Application/Books` | maps `Book` to `BookDto` with `[MapExtraProperties]`; `BookAppService.MapToDto` calls `ObjectMapper.Map<Book, BookDto>` |
+| `IdentityUserToIdentityUserDtoMapper` | `Volo.Abp.AspNet.Identity.Application` | maps `IdentityUser` to `IdentityUserDto` with `[MapExtraProperties]`; ignores audit targets and `EntityVersion` with `[MapperIgnoreTarget]` |
+| `IdentityRoleToIdentityRoleDtoMapper` | `Volo.Abp.AspNet.Identity.Application` | maps `IdentityRole` to `IdentityRoleDto` with `[MapExtraProperties]` |
 
 `PermissionAppService.MapGroup(...)` stays explicit because permission group/definition mapping has custom logic. Mappers are declared as `[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target)] partial class ... : MapperBase<TSource, TDestination>`. Tests in `test/Volo.Abp.AspNet.Identity.Tests/MapperlyMappingTests.cs` verify mapped fields and ignored target members.
 
@@ -594,8 +782,8 @@ Validly is available as an alternative/companion to FluentValidation. It uses a 
 - `src/Volo.Abp.AspNet.Validly` provides `AbpValidlyModule` and `ValidlyObjectValidationContributor : IObjectValidationContributor`.
 - When ABP validates an object implementing `Validly.IValidatable` (generated by `[Validatable]`), the contributor calls `ValidateAsync(serviceProvider, cancellationToken)` and converts Validly global/property messages into `System.ComponentModel.DataAnnotations.ValidationResult` entries (formatting message arguments such as `{0}`), preserving property paths as member names.
 - All ABP validation entry points therefore work unchanged: `IObjectValidator`, application-service validation interceptors, MVC/Web API validation filters, `AbpValidationException` and `RemoteServiceErrorResponse`.
-- Sample: `CreateUpdateBookDto` is a `[Validatable] partial` class and uses Validly's `MinLength(3)` on `AuthorName` in addition to DataAnnotations and FluentValidation rules. `POST /api/app/book` with `authorName = "AB"` returns HTTP 400 with `Must be at least 3 characters long.` in `validationErrors`; existing FluentValidation messages remain intact.
-- Modal forms display validation messages inline via `Content/js/abp.validation.js`: HTML5 constraint errors appear under the relevant field, and server-side `validationErrors` from DataAnnotations, FluentValidation and Validly are mapped by member name (for example `input.Name`, `price`, `publishDate`, `authorName`) to the matching input. Unmatched errors appear in a form-level alert. The modal stays open on validation failure and field errors clear as the user edits.
+- Sample: `CreateUpdateBookDto` is a `[Validatable] partial` class and uses Validly's `MinLength(3)` on `Name` in addition to DataAnnotations and FluentValidation rules. `POST /api/app/book` with `name = "AB"` returns HTTP 400 with `Must be at least 3 characters long.` in `validationErrors`; existing FluentValidation messages remain intact. `CreateUpdateAuthorDto` is also `[Validatable]` and adds FluentValidation rules for name, birth date and bio.
+- Modal forms display validation messages inline via `Content/abp/mvc5/abp.validation.js`: HTML5 constraint errors appear under the relevant field, and server-side `validationErrors` from DataAnnotations, FluentValidation and Validly are mapped by member name (for example `name`, `price`, `publishDate`, `authorId`) to the matching input. Unmatched errors appear in a form-level alert. The modal stays open on validation failure and field errors clear as the user edits.
 - Validly's source generator emits unqualified `CancellationToken`/`ValueTask`/`System.ValueTuple` references, so net48 projects with `ImplicitUsings` disabled need global usings for `System`, `System.Threading`, and `System.Threading.Tasks` (see `Application.Contracts/GlobalUsings.cs`).
 - Tests are in `test/Volo.Abp.AspNet.Validly.Tests`.
 
@@ -640,11 +828,12 @@ ASP.NET Boilerplate's real-time feature is ported in `src/Volo.Abp.AspNet.RealTi
 
 ## Basic Theme port
 
-- Theme assets: `Web/Content/themes/basic/{layout.css,layout.js,googlefonts.css,favicon.svg,logo.svg}` from ABP 11.0.1 Basic Theme.
-- Fonts are self-hosted: `googlefonts.css` defines local `@font-face` rules for the Lexend variable font using WOFF2 files under `Content/themes/basic/fonts/lexend/`. No Google Fonts or other external font requests are made at runtime.
-- Local front-end packages: Bootstrap 5.3.3, Font Awesome 6.5.2, jQuery 3.7.1, jQuery Validation/Unobtrusive, DataTables 1.13.8 (Bootstrap 5 integration + Responsive 2.5.0), SweetAlert2 11, timeago.js 4.3.1.
-- Local ABP-compatible client scripts: `abp.js`, `abp.jquery.js`, `abp.ajax.js`, `abp.ui.js`, `abp.dom.js`, `abp.message.js`, `abp-toast.js`, `abp.modal.js`, `abp.datatables.js`, `abp-ui.css`, `abp-toast.css`, `timeago/abp.timeago.js`.
-- Page-specific scripts are co-located with views following the modern ABP convention: `Views/Books/Index.cshtml.js`, `Views/Books/CreateModal.cshtml.js`, `Views/Books/EditModal.cshtml.js`, and the equivalent Roles, Users, Home, Permissions, and RealTime scripts. Modal managers load co-located modal scripts through `scriptUrl`; URLs that require Razor routing are passed through `data-*` attributes. `Content/js/abp.validation.js` is the sample-specific modal validation helper, not an ABP framework script.
+- Theme assets: `Content/abp/themes/basic/{layout.css,layout.js,googlefonts.css,favicon.svg,logo.svg}` from ABP 11.0.1 Basic Theme.
+- Fonts are self-hosted: `googlefonts.css` defines local `@font-face` rules for the Lexend variable font using WOFF2 files under `Content/abp/themes/basic/fonts/lexend/`. No Google Fonts or other external font requests are made at runtime.
+- Local front-end packages: Bootstrap 5.3.3, Font Awesome 6.5.2, jQuery 3.7.1, jQuery Validation/Unobtrusive, DataTables 2.3.8 (Bootstrap 5 integration + Responsive 3.0.8), SweetAlert2 11, timeago.js 4.3.1, and Swiper 14.5.0 (`@abp/swiper` 11.0.1 pack mapped to `Content/libs/swiper`).
+- ABP-provided client files: `Content/abp/core/{abp.js,abp.css}`, `Content/abp/jquery/abp.jquery.js`, `Content/abp/jquery-validation/abp.jquery.validate.js`, `Content/abp/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js`, `Content/abp/timeago/abp.timeago.js`, `Content/abp/luxon/abp.luxon.js`, `Content/abp/bootstrap/bootstrap.enable.{tooltips,popovers}.everywhere.js`, ABP-patched `Content/abp/bootstrap-datepicker/bootstrap-datepicker.js`, `Content/abp/bootstrap-daterangepicker/{daterangepicker.js,daterangepicker.css}`, and all upstream Theme.Shared files under `Content/abp/theme-shared/` (`jquery-extensions.js`, `jquery-form-extensions.js`, `abp-sweetalert2.js`, `abp-toast.js`/`.css`, `dom-event-handlers.js`, `datatables-extensions.js`, `datatables-styles.css`, `ui-extensions.js`, `modal-manager.js`, `date-range-picker-extensions.js`/`.css`, `widget-manager.js`, `authentication-state-listener.js`).
+- MVC 5 compatibility/glue under `Content/abp/mvc5/` only: `abp.mvc5.js` (application-configuration/object-extension metadata adapter and `LinkedList` shim), `abp.ajax.js` (System.Web antiforgery and legacy/MVC 5 error-envelope bridge) and `abp.validation.js` (service-proxy modal validation mapping). Upstream Theme.Shared scripts replace the previous local ports of jQuery extensions, SweetAlert messages, toasts, DOM event handlers, DataTables extensions, modal manager, dynamic forms/widget initialization, UI extensions, date range picker and widget manager.
+- Page-specific scripts are co-located with views following the modern ABP convention: `Views/Books/Index.cshtml.js`, `Views/Books/CreateModal.cshtml.js`, `Views/Books/EditModal.cshtml.js`, and the equivalent Roles, Users, Home, Permissions, and RealTime scripts. Modal managers load co-located modal scripts through `scriptUrl`; URLs that require Razor routing are passed through `data-*` attributes. `Content/abp/mvc5/abp.validation.js` is the sample-specific modal validation helper, not an ABP framework script.
 - `Views/Web.config` allows only `.js` and `.css` static files under `Views` through `System.Web.StaticFileHandler`; Razor `.cshtml` files remain blocked by `BlockViewHandler`. `Views/**/*.js` are included as Web project content so they are served and published in Release builds.
 - ABP 11 frontend alignment: Toastr was removed (ABP now uses its own toast implementation), and legacy jQuery timeago was replaced by `timeago.js` plus `@abp/timeago` (`abp.timeago.js`). The Jobs page renders worker/report timestamps with `<time class="timeago">`, and the RealTime online-client table renders and refreshes relative connection times through the DOM MutationObserver integration.
 - Layouts: `_Layout.cshtml` (Application), `_AccountLayout.cshtml` (Account), `_EmptyLayout.cshtml` (Empty).

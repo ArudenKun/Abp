@@ -1,8 +1,9 @@
 @model Abp.AspNet.SampleApp.Controllers.UserModalModel
+@using Volo.Abp.AspNet.Mvc.ObjectExtending
 <div class="modal fade" id="EditUserModal" tabindex="-1" aria-labelledby="EditUserModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <form id="EditUserForm" method="post" data-ajax-form="false" data-check-form-on-close="true" novalidate>
+            <form id="EditUserForm" method="post" data-ajaxForm="false" data-check-form-on-close="true" novalidate>
                 <input type="hidden" name="Id" value="@Model.User!.Id" />
                 <div class="modal-header">
                     <h5 class="modal-title" id="EditUserModalLabel">Edit user</h5>
@@ -65,6 +66,9 @@
                                 </div>
                             }
                         </div>
+                    </div>
+                    <div class="abp-extension-properties">
+                        @Html.AbpExtensionProperties("Identity", "User", Model.User!, editForm: true)
                     </div>
                 </div>
                 <div class="modal-footer">

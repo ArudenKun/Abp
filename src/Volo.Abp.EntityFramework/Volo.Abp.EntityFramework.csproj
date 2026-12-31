@@ -9,11 +9,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Volo.Abp.AspNet\Volo.Abp.AspNet.csproj" />
     <PackageReference Include="EntityFramework" />
     <PackageReference Include="EntityFramework.DynamicFilters" />
     <PackageReference Include="Volo.Abp.Ddd.Domain" />
     <PackageReference Include="Volo.Abp.Uow" />
     <PackageReference Include="Volo.Abp.Data" />
+    <PackageReference Include="Volo.Abp.ObjectExtending" />
+    <PackageReference Include="Volo.Abp.Json.Newtonsoft" />
     <PackageReference Include="Volo.Abp.Guids" />
     <PackageReference Include="Volo.Abp.Timing" />
     <PackageReference Include="System.ComponentModel.Annotations" />

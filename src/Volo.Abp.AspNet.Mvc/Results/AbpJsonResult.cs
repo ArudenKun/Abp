@@ -2,6 +2,7 @@ using System;
 using System.Web.Mvc;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
+using Volo.Abp.AspNet.Json;
 using Volo.Abp.Json;
 
 namespace Volo.Abp.AspNet.Mvc.Results;
@@ -92,7 +93,7 @@ public class AbpJsonResult : JsonResult
         {
             Formatting = Indented ? Formatting.Indented : Formatting.None,
             ContractResolver = CamelCase
-                ? new CamelCasePropertyNamesContractResolver()
+                ? new AbpJsonCamelCaseContractResolver()
                 : new DefaultContractResolver()
         };
 

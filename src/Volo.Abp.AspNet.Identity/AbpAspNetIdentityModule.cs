@@ -3,15 +3,21 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Volo.Abp.AspNet;
 using Volo.Abp.Domain;
 using Volo.Abp.Modularity;
+using Volo.Abp.ObjectExtending;
+using Volo.Abp.ObjectExtending.Modularity;
+using Volo.Abp.Threading;
 
 namespace Volo.Abp.Identity;
 
 [DependsOn(
     typeof(AbpAspNetModule),
-    typeof(AbpDddDomainModule)
+    typeof(AbpDddDomainModule),
+    typeof(AbpObjectExtendingModule)
 )]
 public class AbpAspNetIdentityModule : AbpModule
 {
+    private static readonly OneTimeRunner OneTimeRunner = new();
+
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
         var services = context.Services;
@@ -22,5 +28,23 @@ public class AbpAspNetIdentityModule : AbpModule
         services.TryAddTransient<IdentityRoleManager>();
 
         services.Configure<AbpIdentityOptions>(_ => { });
+    }
+
+    public override void PostConfigureServices(ServiceConfigurationContext context)
+    {
+        OneTimeRunner.Run(() =>
+        {
+            ModuleExtensionConfigurationHelper.ApplyEntityConfigurationToEntity(
+                IdentityModuleExtensionConsts.ModuleName,
+                IdentityModuleExtensionConsts.EntityNames.User,
+                typeof(IdentityUser)
+            );
+
+            ModuleExtensionConfigurationHelper.ApplyEntityConfigurationToEntity(
+                IdentityModuleExtensionConsts.ModuleName,
+                IdentityModuleExtensionConsts.EntityNames.Role,
+                typeof(IdentityRole)
+            );
+        });
     }
 }

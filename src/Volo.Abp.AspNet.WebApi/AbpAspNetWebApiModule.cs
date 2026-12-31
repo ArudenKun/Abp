@@ -38,6 +38,7 @@ public class AbpAspNetWebApiModule : AbpModule
 
         services.TryAddSingleton<AbpApiAuthorizeFilter>();
         services.TryAddSingleton<AbpApiAuditFilter>();
+        services.TryAddSingleton<AbpApiExtraPropertiesFilter>();
         services.TryAddSingleton<AbpApiValidationFilter>();
         services.TryAddSingleton<AbpApiUowFilter>();
         services.TryAddSingleton<AbpApiExceptionFilter>();

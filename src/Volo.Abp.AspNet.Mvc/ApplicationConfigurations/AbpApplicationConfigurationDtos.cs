@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Volo.Abp.AspNetCore.Mvc.ApplicationConfigurations.ObjectExtending;
 
 namespace Volo.Abp.AspNet.Mvc.ApplicationConfigurations;
 
@@ -24,6 +25,8 @@ public class AbpApplicationConfigurationDto
     public AbpClockDto Clock { get; set; } = new();
 
     public AbpApplicationInfoDto Application { get; set; } = new();
+
+    public ObjectExtensionsDto ObjectExtensions { get; set; } = new();
 }
 
 public class AbpApplicationAuthConfigurationDto
@@ -128,9 +131,36 @@ public class AbpCurrentCultureDto
 
     public string DisplayName { get; set; } = "en";
 
-    public string? EnglishName { get; set; }
+    public string EnglishName { get; set; } = "en";
 
-    public string? TwoLetterISOLanguageName { get; set; }
+    public string NativeName { get; set; } = "English";
+
+    public string CultureName { get; set; } = "en";
+
+    public string ThreeLetterIsoLanguageName { get; set; } = "eng";
+
+    public string TwoLetterIsoLanguageName { get; set; } = "en";
+
+    public bool IsRightToLeft { get; set; }
+
+    public AbpDateTimeFormatDto DateTimeFormat { get; set; } = new();
+}
+
+public class AbpDateTimeFormatDto
+{
+    public string? CalendarAlgorithmType { get; set; }
+
+    public string? DateTimeFormatLong { get; set; }
+
+    public string? ShortDatePattern { get; set; }
+
+    public string? FullDateTimePattern { get; set; }
+
+    public string? DateSeparator { get; set; }
+
+    public string? ShortTimePattern { get; set; }
+
+    public string? LongTimePattern { get; set; }
 }
 
 public class AbpLanguageDto

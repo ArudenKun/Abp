@@ -3,8 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Options;
+using Volo.Abp.AspNetCore.Mvc.ApplicationConfigurations.ObjectExtending;
+using Volo.Abp.AspNet.Mvc.ApplicationConfigurations.ObjectExtending;
 using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.Features;
+using Volo.Abp.GlobalFeatures;
 using Volo.Abp.Json;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.Settings;
@@ -31,6 +34,7 @@ public class AbpApplicationConfigurationScriptBuilder
     protected AbpClockOptions ClockOptions { get; }
     protected AbpAspNetMvcOptions MvcOptions { get; }
     protected IJsonSerializer JsonSerializer { get; }
+    protected ICachedObjectExtensionsDtoService ObjectExtensionsDtoService { get; }
 
     public AbpApplicationConfigurationScriptBuilder(
         ICurrentUser currentUser,
@@ -44,7 +48,8 @@ public class AbpApplicationConfigurationScriptBuilder
         IPermissionChecker permissionChecker,
         IOptions<AbpClockOptions> clockOptions,
         IOptions<AbpAspNetMvcOptions> mvcOptions,
-        IJsonSerializer jsonSerializer)
+        IJsonSerializer jsonSerializer,
+        ICachedObjectExtensionsDtoService objectExtensionsDtoService)
     {
         CurrentUser = currentUser;
         CurrentTenant = currentTenant;
@@ -58,6 +63,7 @@ public class AbpApplicationConfigurationScriptBuilder
         ClockOptions = clockOptions.Value;
         MvcOptions = mvcOptions.Value;
         JsonSerializer = jsonSerializer;
+        ObjectExtensionsDtoService = objectExtensionsDtoService;
     }
 
     public virtual async Task<AbpApplicationConfigurationDto> BuildAsync()
@@ -88,7 +94,12 @@ public class AbpApplicationConfigurationScriptBuilder
                 Name = string.IsNullOrWhiteSpace(MvcOptions.ApplicationName)
                     ? "SampleApp"
                     : MvcOptions.ApplicationName
-            }
+            },
+            GlobalFeatures = new AbpApplicationGlobalFeatureConfigurationDto
+            {
+                EnabledFeatures = GlobalFeatureManager.Instance.GetEnabledFeatureNames().ToList()
+            },
+            ObjectExtensions = ObjectExtensionsDtoService.Get()
         };
 
         configuration.Setting = await GetSettingConfigurationAsync();

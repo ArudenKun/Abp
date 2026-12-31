@@ -4,12 +4,33 @@ using System.Collections.Generic;
 using System.Security.Claims;
 using Microsoft.AspNet.Identity;
 using Volo.Abp.Domain.Entities.Auditing;
+using Volo.Abp.AspNet.ObjectExtending;
 using Volo.Abp.MultiTenancy;
 
 namespace Volo.Abp.Identity;
 
 public class IdentityRole : CreationAuditedAggregateRoot<Guid>, IRole<Guid>, IMultiTenant
 {
+    private string? _extraPropertiesJson;
+
+    /// <summary>
+    /// EF6 storage column for <see cref="Volo.Abp.Data.IHasExtraProperties.ExtraProperties"/>.
+    /// </summary>
+    public virtual string? ExtraPropertiesJson
+    {
+        get => _extraPropertiesJson;
+        set
+        {
+            if (string.Equals(_extraPropertiesJson, value, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _extraPropertiesJson = value;
+            this.LoadExtraPropertiesFromJson(value);
+        }
+    }
+
     public virtual Guid? TenantId { get; protected set; }
 
     public virtual string Name { get; set; } = string.Empty;

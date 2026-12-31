@@ -4,6 +4,8 @@ using System.Web.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Volo.Abp.AspNet.Mvc.Extensions;
+using Volo.Abp.AspNet.ObjectExtending;
+using Volo.Abp.Data;
 using Volo.Abp.Threading;
 using Volo.Abp.Validation;
 
@@ -53,6 +55,19 @@ public class AbpMvcValidationFilter : IActionFilter
             return;
         }
 
+        foreach (var parameterValue in filterContext.ActionParameters.Values)
+        {
+            if (parameterValue is IHasExtraProperties extensible)
+            {
+                BindExtraPropertiesFromRequest(filterContext.HttpContext, extensible, controller.ModelState);
+                AbpExtraPropertiesHelper.NormalizeAndConvert(
+                    extensible,
+                    extensible.GetType(),
+                    (key, message) => controller.ModelState.AddModelError(key, message)
+                );
+            }
+        }
+
         var modelStateValidator = services.GetRequiredService<IAbpMvcModelStateValidator>();
         modelStateValidator.Validate(controller.ModelState);
 
@@ -83,5 +98,114 @@ public class AbpMvcValidationFilter : IActionFilter
 
     public virtual void OnActionExecuted(ActionExecutedContext filterContext)
     {
+    }
+
+    protected virtual void BindExtraPropertiesFromRequest(
+        System.Web.HttpContextBase httpContext,
+        IHasExtraProperties target,
+        ModelStateDictionary modelState)
+    {
+        if (httpContext?.Request == null)
+        {
+            return;
+        }
+
+        var values = new System.Collections.Generic.Dictionary<string, (string Key, string? Value)>(
+            StringComparer.OrdinalIgnoreCase
+        );
+
+        var query = httpContext.Request.QueryString;
+        if (query != null)
+        {
+            foreach (var key in query.AllKeys)
+            {
+                AddRequestValue(values, key, query[key]);
+            }
+        }
+
+        try
+        {
+            var form = httpContext.Request.Form;
+            if (form != null)
+            {
+                foreach (var key in form.AllKeys)
+                {
+                    AddRequestValue(values, key, form[key]);
+                }
+            }
+        }
+        catch
+        {
+            // Some test hosts and non-form requests do not expose a form collection.
+        }
+
+        if (values.Count == 0)
+        {
+            return;
+        }
+
+        var extensionInfo = Volo.Abp.ObjectExtending.ObjectExtensionManager.Instance.GetOrNull(target.GetType());
+        foreach (var item in values)
+        {
+            var key = item.Value.Key;
+            var rawValue = item.Value.Value;
+            var propertyInfo = extensionInfo?.GetPropertyOrNull(item.Key);
+            try
+            {
+                object? converted;
+                if (propertyInfo == null)
+                {
+                    converted = rawValue;
+                }
+                else if (string.IsNullOrWhiteSpace(rawValue))
+                {
+                    converted = propertyInfo.Type == typeof(string)
+                        ? rawValue
+                        : propertyInfo.Type.IsValueType && Nullable.GetUnderlyingType(propertyInfo.Type) == null
+                            ? Activator.CreateInstance(propertyInfo.Type)
+                            : null;
+                }
+                else
+                {
+                    converted = AbpExtraPropertiesHelper.ConvertToType(rawValue, propertyInfo.Type);
+                }
+
+                target.ExtraProperties[item.Key] = converted;
+            }
+            catch (Exception ex)
+            {
+                modelState.AddModelError(
+                    $"ExtraProperties[{item.Key}]",
+                    $"The value of '{item.Key}' is not valid: {ex.Message}"
+                );
+            }
+        }
+    }
+
+    private static void AddRequestValue(
+        System.Collections.Generic.Dictionary<string, (string Key, string? Value)> values,
+        string? key,
+        string? value)
+    {
+        if (string.IsNullOrEmpty(key))
+        {
+            return;
+        }
+
+        var index = key!.IndexOf("ExtraProperties[", StringComparison.Ordinal);
+        if (index < 0)
+        {
+            return;
+        }
+
+        var start = index + "ExtraProperties[".Length;
+        var end = key.IndexOf(']', start);
+        if (end <= start)
+        {
+            return;
+        }
+
+        var propertyName = key.Substring(start, end - start);
+        values[propertyName] = (key, value);
     }
 }

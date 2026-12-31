@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Authorization.Permissions;
+using Volo.Abp.ObjectExtending;
 using Volo.Abp.PermissionManagement;
 
 namespace Volo.Abp.Identity;
@@ -196,6 +197,8 @@ public class IdentityUserAppService : IdentityAppServiceBase, IIdentityUserAppSe
 
         user.Name = input.Name?.Trim() ?? string.Empty;
         user.Surname = input.Surname?.Trim() ?? string.Empty;
+
+        input.MapExtraPropertiesTo(user);
 
         (await UserManager.UpdateAsync(user)).CheckErrors();
     }

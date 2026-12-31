@@ -12,6 +12,7 @@
     <ProjectReference Include="..\Volo.Abp.AspNet.Identity\Volo.Abp.AspNet.Identity.csproj" />
     <ProjectReference Include="..\Volo.Abp.AspNet.PermissionManagement\Volo.Abp.AspNet.PermissionManagement.csproj" />
     <PackageReference Include="Volo.Abp.Identity.Application.Contracts" />
+    <PackageReference Include="Volo.Abp.ObjectExtending" />
     <PackageReference Include="Volo.Abp.Ddd.Application" />
     <PackageReference Include="Volo.Abp.Mapperly" />
     <PackageReference Include="Riok.Mapperly" />

@@ -37,7 +37,8 @@
                         phoneNumber: $form.find('[name="PhoneNumber"]').val(),
                         isActive: $form.find('[name="IsActive"]').is(':checked'),
                         lockoutEnabled: $form.find('[name="LockoutEnabled"]').is(':checked'),
-                        roleNames: roleNames
+                        roleNames: roleNames,
+                        extraProperties: abp.objectExtensions.serializeForm($form, 'Identity', 'User')
                     };
 
                     var password = $form.find('[name="Password"]').val();

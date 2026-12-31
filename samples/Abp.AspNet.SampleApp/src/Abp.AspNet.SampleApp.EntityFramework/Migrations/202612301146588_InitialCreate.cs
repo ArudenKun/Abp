@@ -1,4 +1,4 @@
-﻿namespace Abp.AspNet.SampleApp.Migrations
+namespace Abp.AspNet.SampleApp.Migrations
 {
     using System;
     using System.Data.Entity.Migrations;
@@ -12,6 +12,7 @@
                 c => new
                     {
                         Id = c.Guid(nullable: false),
+                        ExtraPropertiesJson = c.String(),
                         TenantId = c.Guid(),
                         Name = c.String(),
                         Type = c.Int(nullable: false),
@@ -62,6 +63,7 @@
                 c => new
                     {
                         Id = c.Guid(nullable: false),
+                        ExtraPropertiesJson = c.String(),
                         TenantId = c.Guid(),
                         Name = c.String(nullable: false, maxLength: 256),
                         NormalizedName = c.String(nullable: false, maxLength: 256),
@@ -104,6 +106,7 @@
                 c => new
                     {
                         Id = c.Guid(nullable: false),
+                        ExtraPropertiesJson = c.String(),
                         TenantId = c.Guid(),
                         UserName = c.String(nullable: false, maxLength: 256),
                         NormalizedUserName = c.String(nullable: false, maxLength: 256),

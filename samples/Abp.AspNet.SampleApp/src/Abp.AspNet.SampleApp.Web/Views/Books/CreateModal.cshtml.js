@@ -24,13 +24,15 @@
                         return;
                     }
 
-                    var publishDate = $form.find('[name="PublishDate"]').val();
+                    var formData = $form.serializeFormToObject(true);
+                    var publishDate = formData.publishDate || '';
                     var payload = {
-                        name: $form.find('[name="Name"]').val(),
-                        type: parseInt($form.find('[name="Type"]').val(), 10),
-                        publishDate: publishDate + 'T00:00:00',
-                        price: parseFloat($form.find('[name="Price"]').val()),
-                        authorName: $form.find('[name="AuthorName"]').val()
+                        name: formData.name,
+                        type: parseInt(formData.type, 10),
+                        publishDate: publishDate && publishDate.length <= 10 ? publishDate + 'T00:00:00' : publishDate,
+                        price: parseFloat(formData.price),
+                        authorId: formData.authorId || null,
+                        extraProperties: abp.objectExtensions.serializeForm($form, 'SampleApp', 'Book')
                     };
 
                     var $submitButton = $form.find('button[type="submit"]');

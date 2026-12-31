@@ -4,6 +4,9 @@ using System.Web.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp.AspNet.Mvc.ApplicationConfigurations;
 using Volo.Abp.AspNet.ProxyScripting;
+using Volo.Abp.Localization;
+using Volo.Abp.ObjectExtending;
+using Volo.Abp.ObjectExtending.Modularity;
 using Volo.Abp.Settings;
 using Xunit;
 
@@ -37,6 +40,50 @@ public class MvcJavaScriptApiTests
     }
 
     [Fact]
+    public async Task Application_Configuration_Should_Include_Object_Extensions_Metadata()
+    {
+        ObjectExtensionManager.Instance.Modules().ConfigureModule<ModuleExtensionConfiguration>(
+            "MvcTestModule",
+            module =>
+            {
+                module.ConfigureEntity(
+                    "Book",
+                    entity =>
+                    {
+                        entity.AddOrUpdateProperty<string>(
+                            "Isbn",
+                            property =>
+                            {
+                                property.DisplayName = new FixedLocalizableString("ISBN");
+                                property.Attributes.Add(new System.ComponentModel.DataAnnotations.StringLengthAttribute(32));
+                            }
+                        );
+                    }
+                );
+            }
+        );
+
+        using var host = MvcTestOwinHost.Create();
+
+        var builder = host.Bootstrapper.ServiceProvider
+            .GetRequiredService<AbpApplicationConfigurationScriptBuilder>();
+
+        var configuration = await builder.BuildAsync();
+
+        var entity = configuration.ObjectExtensions.Modules["MvcTestModule"].Entities["Book"];
+        var property = entity.Properties["Isbn"];
+        Assert.Equal("ISBN", property.DisplayName?.Name);
+        Assert.Equal("_", property.DisplayName?.Resource);
+        Assert.Equal("string", property.TypeSimple);
+        Assert.Contains(property.Attributes, attribute => attribute.TypeSimple == "stringLength");
+
+        var script = builder.BuildScript(configuration);
+        Assert.Contains("\"objectExtensions\"", script);
+        Assert.Contains("MvcTestModule", script);
+        Assert.Contains("Isbn", script);
+    }
+
+    [Fact]
     public async Task Application_Localization_Script_Should_Include_Languages_Culture_And_AbpUi_Strings()
     {
         using var host = MvcTestOwinHost.Create();
@@ -48,6 +95,9 @@ public class MvcJavaScriptApiTests
         var script = builder.BuildScript(localization);
 
         Assert.Equal("tr", localization.CultureName);
+        Assert.Equal("tr", localization.CurrentCulture.Name);
+        Assert.False(string.IsNullOrWhiteSpace(localization.CurrentCulture.CultureName));
+        Assert.False(string.IsNullOrWhiteSpace(localization.CurrentCulture.DateTimeFormat.ShortDatePattern));
         Assert.Contains(localization.Languages, language => language.CultureName == "fr");
         Assert.Contains("AbpUi", localization.Values.Keys);
         Assert.True(localization.Values["AbpUi"].ContainsKey("AreYouSure"));
@@ -56,9 +106,15 @@ public class MvcJavaScriptApiTests
         Assert.True(localization.Values["AbpUi"].ContainsKey("NoDataAvailableInDatatable"));
         Assert.True(localization.Values["AbpUi"].ContainsKey("DatatableActionDropdownDefaultText"));
         Assert.True(localization.Values["AbpUi"].ContainsKey("EntityActionsDisabledTooltip"));
+        Assert.True(localization.Values["AbpUi"].ContainsKey("Today"));
+        Assert.True(localization.Values["AbpUi"].ContainsKey("Clear"));
+        Assert.True(localization.Values["AbpUi"].ContainsKey("Apply"));
 
         Assert.Contains("abp.localization.languages", script);
         Assert.Contains("abp.localization.values[\"AbpUi\"]", script);
+        Assert.Contains("\"cultureName\"", script);
+        Assert.Contains("\"dateTimeFormat\"", script);
+        Assert.Contains("\"shortDatePattern\"", script);
         Assert.Contains("AreYouSure", script);
     }
 

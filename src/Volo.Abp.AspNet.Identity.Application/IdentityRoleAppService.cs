@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Authorization.Permissions;
+using Volo.Abp.ObjectExtending;
 using Volo.Abp.PermissionManagement;
 
 namespace Volo.Abp.Identity;
@@ -69,6 +70,8 @@ public class IdentityRoleAppService : IdentityAppServiceBase, IIdentityRoleAppSe
             IsPublic = input.IsPublic
         };
 
+        input.MapExtraPropertiesTo(role);
+
         (await RoleManager.CreateAsync(role)).CheckErrors();
         await CurrentUnitOfWork!.SaveChangesAsync();
 
@@ -87,6 +90,8 @@ public class IdentityRoleAppService : IdentityAppServiceBase, IIdentityRoleAppSe
 
         role.IsDefault = input.IsDefault;
         role.IsPublic = input.IsPublic;
+
+        input.MapExtraPropertiesTo(role);
 
         (await RoleManager.UpdateAsync(role)).CheckErrors();
         await CurrentUnitOfWork!.SaveChangesAsync();

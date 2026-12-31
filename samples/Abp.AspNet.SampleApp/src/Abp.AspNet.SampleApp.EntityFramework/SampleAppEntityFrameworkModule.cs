@@ -1,3 +1,4 @@
+using Abp.AspNet.SampleApp.Authors;
 using Abp.AspNet.SampleApp.Books;
 using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp.EntityFramework;
@@ -32,6 +33,7 @@ public class SampleAppEntityFrameworkModule : AbpModule
         });
 
         context.Services.AddTransient<IBookRepository, BookRepository>();
+        context.Services.AddTransient<IAuthorRepository, AuthorRepository>();
         context.Services.AddTransient<IIdentityUserRepository, EfIdentityUserRepository<SampleDbContext>>();
         context.Services.AddTransient<IIdentityRoleRepository, EfIdentityRoleRepository<SampleDbContext>>();
         context.Services.AddTransient<IPermissionGrantRepository, EfPermissionGrantRepository<SampleDbContext>>();

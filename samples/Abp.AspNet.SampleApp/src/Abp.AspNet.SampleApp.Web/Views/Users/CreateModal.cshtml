@@ -1,8 +1,9 @@
 @model Abp.AspNet.SampleApp.Controllers.UserModalModel
+@using Volo.Abp.AspNet.Mvc.ObjectExtending
 <div class="modal fade" id="CreateUserModal" tabindex="-1" aria-labelledby="CreateUserModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <form id="CreateUserForm" method="post" data-ajax-form="false" data-check-form-on-close="true" novalidate>
+            <form id="CreateUserForm" method="post" data-ajaxForm="false" data-check-form-on-close="true" novalidate>
                 <div class="modal-header">
                     <h5 class="modal-title" id="CreateUserModalLabel">New user</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -63,6 +64,9 @@
                                 </div>
                             }
                         </div>
+                    </div>
+                    <div class="abp-extension-properties">
+                        @Html.AbpExtensionProperties("Identity", "User", editForm: false)
                     </div>
                 </div>
                 <div class="modal-footer">

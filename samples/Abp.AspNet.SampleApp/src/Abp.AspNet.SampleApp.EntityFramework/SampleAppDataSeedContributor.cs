@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Abp.AspNet.SampleApp.Authors;
 using Abp.AspNet.SampleApp.Books;
 using Microsoft.AspNet.Identity;
 using Microsoft.Extensions.Logging;
@@ -18,6 +19,7 @@ namespace Abp.AspNet.SampleApp;
 public class SampleAppDataSeedContributor : IDataSeedContributor, ITransientDependency
 {
     private readonly IBookRepository _bookRepository;
+    private readonly IAuthorRepository _authorRepository;
     private readonly IdentityRoleManager _roleManager;
     private readonly IdentityUserManager _userManager;
     private readonly IPermissionDefinitionManager _permissionDefinitionManager;
@@ -27,6 +29,7 @@ public class SampleAppDataSeedContributor : IDataSeedContributor, ITransientDepe
 
     public SampleAppDataSeedContributor(
         IBookRepository bookRepository,
+        IAuthorRepository authorRepository,
         IdentityRoleManager roleManager,
         IdentityUserManager userManager,
         IPermissionDefinitionManager permissionDefinitionManager,
@@ -36,6 +39,7 @@ public class SampleAppDataSeedContributor : IDataSeedContributor, ITransientDepe
     )
     {
         _bookRepository = bookRepository;
+        _authorRepository = authorRepository;
         _roleManager = roleManager;
         _userManager = userManager;
         _permissionDefinitionManager = permissionDefinitionManager;
@@ -52,9 +56,34 @@ public class SampleAppDataSeedContributor : IDataSeedContributor, ITransientDepe
 
     protected virtual async Task SeedBooksAsync()
     {
+        var authors = await _authorRepository.GetListAsync();
+        if (authors.Count == 0)
+        {
+            var robert = new Author(
+                Guid.NewGuid(),
+                "Robert C. Martin",
+                new DateTime(1952, 12, 3),
+                "Software engineer and author of Clean Code and Clean Architecture."
+            );
+            var frank = new Author(
+                Guid.NewGuid(),
+                "Frank Herbert",
+                new DateTime(1920, 10, 8),
+                "Science fiction author best known for Dune."
+            );
+
+            await _authorRepository.InsertAsync(robert, autoSave: true);
+            await _authorRepository.InsertAsync(frank, autoSave: true);
+            authors = new List<Author> { robert, frank };
+            _logger.LogInformation("Seeded the sample database with 2 authors.");
+        }
+
         var existingCount = (await _bookRepository.GetListAsync()).Count;
         if (existingCount == 0)
         {
+            var robert = authors.First(author => author.Name == "Robert C. Martin");
+            var frank = authors.First(author => author.Name == "Frank Herbert");
+
             await _bookRepository.InsertAsync(
                 new Book(
                     Guid.NewGuid(),
@@ -62,8 +91,9 @@ public class SampleAppDataSeedContributor : IDataSeedContributor, ITransientDepe
                     BookType.Classic,
                     new DateTime(2017, 9, 20),
                     42.50f,
-                    "Robert C. Martin"
-                )
+                    robert.Id
+                ),
+                autoSave: true
             );
 
             await _bookRepository.InsertAsync(
@@ -73,8 +103,9 @@ public class SampleAppDataSeedContributor : IDataSeedContributor, ITransientDepe
                     BookType.ScienceFiction,
                     new DateTime(1965, 8, 1),
                     19.90f,
-                    "Frank Herbert"
-                )
+                    frank.Id
+                ),
+                autoSave: true
             );
 
             _logger.LogInformation("Seeded the sample database with 2 books.");
