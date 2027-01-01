@@ -18,6 +18,7 @@ public class AbpAspNetOwinModule : AbpModule
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
         context.Services.TryAddTransient<AbpOwinRequestScopeMiddleware>();
+        context.Services.TryAddTransient<AbpOwinCorrelationIdMiddleware>();
         context.Services.TryAddTransient<AbpOwinMultiTenancyMiddleware>();
         context.Services.TryAddTransient<AbpOwinRequestLocalizationMiddleware>();
         context.Services.TryAddTransient<AbpOwinAuditingMiddleware>();

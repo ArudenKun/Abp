@@ -10,7 +10,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Volo.Abp.AspNet.Owin\Volo.Abp.AspNet.Owin.csproj" />
+    <ProjectReference Include="..\..\src\Volo.Abp.AspNet.Serilog\Volo.Abp.AspNet.Serilog.csproj" />
     <PackageReference Include="Volo.Abp.Autofac" />
+    <PackageReference Include="Serilog" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio">

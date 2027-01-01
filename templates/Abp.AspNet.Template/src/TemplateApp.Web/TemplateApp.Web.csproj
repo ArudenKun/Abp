@@ -18,6 +18,7 @@
     <ProjectReference Include="..\TemplateApp.EntityFramework\TemplateApp.EntityFramework.csproj" />
     <ProjectReference Include="..\TemplateApp.HttpApi\TemplateApp.HttpApi.csproj" />
     <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Mvc\Volo.Abp.AspNet.Mvc.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Serilog\Volo.Abp.AspNet.Serilog.csproj" />
     <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.WebApi\Volo.Abp.AspNet.WebApi.csproj" />
     <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Identity.Owin\Volo.Abp.AspNet.Identity.Owin.csproj" />
     <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Identity.Application\Volo.Abp.AspNet.Identity.Application.csproj" />

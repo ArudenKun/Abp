@@ -502,6 +502,11 @@ The Web project follows ASP.NET Core's `wwwroot` convention: files under `wwwroo
 - `wwwroot/css/` and `wwwroot/js/` - application custom code (`wwwroot/css/datatables-extensions.css` is the project-provided custom stylesheet).
 - Request-localization UI is disabled in the template (`EnableRequestLocalization = false`) and the UI is English-only. `/Abp/ApplicationLocalizationScript` provides the English `TemplatePrefix` resource values (menus, columns, actions, enum labels, confirmations and notifications from `Localization/TemplatePrefix/en.json`) plus `AbpUi` strings required by the upstream Theme.Shared scripts, with culture fallback (for example `en-US` to `en`).
 
+## Logging and correlation IDs
+
+- The template uses Serilog plus the repository's `Volo.Abp.AspNet.Serilog` package (`AbpAspNetCoreSerilogModule`, `AbpAspNetCoreSerilogOptions`, `UseAbpSerilogEnrichers()`). `Startup` calls `UseAbpSerilogEnrichers()` after `UseAbp()`, which pushes `TenantId`, `UserId`, `ClientId` and `CorrelationId` into Serilog `LogContext` for each request. Configure alternative property names through `AbpAspNetCoreSerilogOptions.EnricherPropertyNames`.
+- `AbpOwinCorrelationIdMiddleware` reads or generates `X-Correlation-Id` (`AbpCorrelationIdOptions.HttpHeaderName`), makes it available through `ICorrelationIdProvider` (including auditing) and writes it to the response when `SetResponseHeader` is enabled (default `true`).
+
 ## Development configuration and secrets
 
 - Commit only non-sensitive defaults in `appsettings.json` (LocalDB for the samples/template).

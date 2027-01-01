@@ -1,4 +1,4 @@
-﻿<Project Sdk="MSBuild.SDK.SystemWeb/4.0.107">
+<Project Sdk="MSBuild.SDK.SystemWeb/4.0.107">
 
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
@@ -23,6 +23,7 @@
     <ProjectReference Include="..\Abp.AspNet.SampleApp.EntityFramework\Abp.AspNet.SampleApp.EntityFramework.csproj" />
     <ProjectReference Include="..\Abp.AspNet.SampleApp.HttpApi\Abp.AspNet.SampleApp.HttpApi.csproj" />
     <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Mvc\Volo.Abp.AspNet.Mvc.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Serilog\Volo.Abp.AspNet.Serilog.csproj" />
     <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.SignalR\Volo.Abp.AspNet.SignalR.csproj" />
     <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.WebApi\Volo.Abp.AspNet.WebApi.csproj" />
     <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Identity.Owin\Volo.Abp.AspNet.Identity.Owin.csproj" />

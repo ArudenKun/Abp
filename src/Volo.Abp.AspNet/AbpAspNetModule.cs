@@ -20,6 +20,7 @@ using Volo.Abp.Modularity;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.Security;
 using Volo.Abp.Security.Claims;
+using Volo.Abp.Tracing;
 using Volo.Abp.Uow;
 using Volo.Abp.Validation;
 
@@ -68,6 +69,7 @@ public class AbpAspNetModule : AbpModule
         services.Replace(ServiceDescriptor.Singleton<ICurrentPrincipalAccessor, OwinCurrentPrincipalAccessor>());
         services.Replace(ServiceDescriptor.Transient<IWebClientInfoProvider, OwinWebClientInfoProvider>());
         services.TryAddSingleton<IAbpAntiForgeryManager, AbpAntiForgeryManager>();
+        services.TryAddSingleton<ICorrelationIdProvider, DefaultCorrelationIdProvider>();
 
         Configure<AbpTenantResolveOptions>(options =>
         {

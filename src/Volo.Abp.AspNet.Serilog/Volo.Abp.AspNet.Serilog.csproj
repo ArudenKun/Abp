@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Volo.Abp.AspNet.Serilog</AssemblyName>
+    <RootNamespace>Volo.Abp.AspNet.Serilog</RootNamespace>
+    <PackageId>Volo.Abp.AspNet.Serilog</PackageId>
+    <Description>Serilog request enrichers for ABP Framework on ASP.NET (.NET Framework 4.8).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Volo.Abp.AspNet.Owin\Volo.Abp.AspNet.Owin.csproj" />
+    <PackageReference Include="Serilog" />
+  </ItemGroup>
+
+</Project>

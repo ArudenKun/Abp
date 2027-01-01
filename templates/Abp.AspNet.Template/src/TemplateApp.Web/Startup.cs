@@ -9,6 +9,7 @@ using Volo.Abp.AspNet.Mvc.VirtualFileSystem;
 using Volo.Abp.AspNet.Owin;
 using Volo.Abp.AspNet.WebApi;
 using Volo.Abp.AspNet.WebApi.Swagger;
+using Volo.Abp.AspNetCore.Serilog;
 using Volo.Abp.Identity.Owin;
 
 [assembly: OwinStartup(typeof(TemplateApp.Startup))]
@@ -28,6 +29,7 @@ public class Startup
             {
                 abpApp.UseAbpIdentityOwin();
                 abpApp.UseAbp();
+                abpApp.UseAbpSerilogEnrichers();
 
                 var httpConfig = new HttpConfiguration();
                 httpConfig.MapHttpAttributeRoutes();

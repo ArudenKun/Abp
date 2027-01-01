@@ -1,9 +1,10 @@
+using Volo.Abp.AspNetCore.Serilog;
 using Volo.Abp.Localization;
 using Volo.Abp.Modularity;
 
 namespace Volo.Abp.AspNet.Owin.Tests;
 
-[DependsOn(typeof(AbpAspNetOwinModule))]
+[DependsOn(typeof(AbpAspNetOwinModule), typeof(AbpAspNetCoreSerilogModule))]
 public class AbpAspNetOwinTestModule : AbpModule
 {
     public override void ConfigureServices(ServiceConfigurationContext context)

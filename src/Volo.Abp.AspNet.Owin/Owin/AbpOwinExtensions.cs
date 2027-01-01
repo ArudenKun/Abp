@@ -65,6 +65,10 @@ public static class AbpOwinExtensions
         // Ambient OWIN context + per-request DI scope must be established first.
         app.Use((context, next) => requestScopeMiddleware.InvokeAsync(context, next));
 
+        var correlationIdMiddleware =
+            rootServices.GetRequiredService<AbpOwinCorrelationIdMiddleware>();
+        app.Use((context, next) => correlationIdMiddleware.InvokeAsync(context, next));
+
         var securityMiddleware = rootServices.GetRequiredService<AbpOwinSecurityMiddleware>();
         app.Use((context, next) => securityMiddleware.InvokeAsync(context, next));
 

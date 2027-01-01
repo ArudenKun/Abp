@@ -135,6 +135,8 @@ function Test-SampleSite {
         $loginPage = Invoke-SmokeRequest -Uri "$baseUrl/Account/Login"
         $loginHtml = Get-ResponseText $loginPage
         Assert-Condition ($loginPage.StatusCode -eq 200) "$Name login page returned $($loginPage.StatusCode)."
+        $correlationId = [string]$loginPage.Headers['X-Correlation-Id']
+        Assert-Condition (-not [string]::IsNullOrWhiteSpace($correlationId)) "$Name response is missing the X-Correlation-Id header."
         Assert-Condition ($loginHtml -match 'SampleApp') "$Name login page does not contain branding."
         if ($Theme -eq 'basic') {
             Assert-Condition ($loginHtml -match 'abp-account-layout') "$Name login page does not use the Basic account layout."

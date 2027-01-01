@@ -42,8 +42,9 @@ Related reusable packages in the repository (`../../src`):
 - `Volo.Abp.AspNet.Validly` - Validly 1.3.0 validation integration (`ValidlyObjectValidationContributor` bridging source-generated `IValidatable.ValidateAsync` into ABP validation)
 - `Volo.Abp.AspNet.RealTime` - online client tracking (`IOnlineClientManager`, `InMemoryOnlineClientStore`), `AbpHubBase` / `AbpCommonHub`, and SignalR `IRealTimeNotifier` / `SignalRRealTimeNotifier`
 - `Volo.Abp.Log4Net` - log4net `Microsoft.Extensions.Logging` adapter
+- `Volo.Abp.AspNet.Serilog` - net48/OWIN Serilog request enrichers (`AbpAspNetCoreSerilogModule`, `AbpAspNetCoreSerilogOptions`, `UseAbpSerilogEnrichers()`)
 
-Serilog uses the official `Serilog`, `Serilog.Extensions.Logging`, `Serilog.Settings.Configuration` and sink NuGet packages directly. The sample also uses the official `Volo.Abp.MailKit` (MailKit 4.17.0) and `Volo.Abp.Mapperly` (Riok.Mapperly 4.3.1, netstandard2.0) packages directly on net48; Hangfire uses `Hangfire.Core` + `Hangfire.SqlServer` 1.8.25 (without the ASP.NET Core-only `Volo.Abp.HangFire` NuGet package).
+Serilog uses the official `Serilog`, `Serilog.Extensions.Logging`, `Serilog.Settings.Configuration` and sink NuGet packages directly plus the repository's `Volo.Abp.AspNet.Serilog` OWIN request-enricher package. The sample also uses the official `Volo.Abp.MailKit` (MailKit 4.17.0) and `Volo.Abp.Mapperly` (Riok.Mapperly 4.3.1, netstandard2.0) packages directly on net48; Hangfire uses `Hangfire.Core` + `Hangfire.SqlServer` 1.8.25 (without the ASP.NET Core-only `Volo.Abp.HangFire` NuGet package).
 
 ## Build
 
@@ -720,13 +721,15 @@ Logging uses the standard `Microsoft.Extensions.Logging` pipeline. Because the s
 
 ### Serilog
 
-Serilog is configured with the official NuGet packages, without a custom ABP module or wrapper package:
+Serilog is configured with the official NuGet packages and the repository's `Volo.Abp.AspNet.Serilog` OWIN integration (because the official `Volo.Abp.AspNetCore.Serilog` package targets net11 only):
 
 - `Serilog`
 - `Serilog.Extensions.Logging` (the `ILoggerProvider` bridge for `Microsoft.Extensions.Logging`)
 - `Serilog.Settings.Configuration`
 - `Serilog.Sinks.Console`
 - `Serilog.Sinks.File`
+
+`SampleAppWebModule` depends on `AbpAspNetCoreSerilogModule` (`Volo.Abp.AspNet.Serilog`) and `Startup` calls `abpApp.UseAbpSerilogEnrichers()` after `UseAbp()`. The middleware pushes `TenantId`, `UserId`, `ClientId` and `CorrelationId` into Serilog `LogContext` for each request; property names are configurable through `AbpAspNetCoreSerilogOptions.EnricherPropertyNames`. The OWIN pipeline also runs `AbpOwinCorrelationIdMiddleware`, which reads or generates `X-Correlation-Id` (`AbpCorrelationIdOptions.HttpHeaderName`), exposes it through `ICorrelationIdProvider` to audit/logging code and writes it to the response header when `SetResponseHeader` is enabled (default `true`).
 
 ABP automatically registers `IConfiguration` from `AbpApplicationCreationOptions.Configuration` (`ConfigurationHelper.BuildConfiguration`). The sample sets `options.Configuration.BasePath` to `AppDomain.CurrentDomain.BaseDirectory` and `Optional = false` in `ConfigureBootstrapper(...)` so `Web/appsettings.json` is loaded consistently under IIS Express and Visual Studio.
 

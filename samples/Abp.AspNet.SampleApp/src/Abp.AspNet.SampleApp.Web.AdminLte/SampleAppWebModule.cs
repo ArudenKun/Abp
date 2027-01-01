@@ -22,6 +22,7 @@ using Volo.Abp.AspNet.Owin;
 using Volo.Abp.AspNet.Security;
 using Volo.Abp.AspNet.RealTime;
 using Volo.Abp.AspNet.SignalR;
+using Volo.Abp.AspNetCore.Serilog;
 using Volo.Abp.BackgroundWorkers;
 using Volo.Abp.BlobStoring;
 using Volo.Abp.BlobStoring.FileSystem;
@@ -38,6 +39,7 @@ namespace Abp.AspNet.SampleApp;
 
 [DependsOn(
     typeof(AbpAspNetMvcModule),
+    typeof(AbpAspNetCoreSerilogModule),
     typeof(AbpAspNetSignalRModule),
     typeof(AbpAspNetIdentityOwinModule),
     typeof(AbpHangfireModule),

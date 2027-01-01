@@ -12,6 +12,7 @@ using Volo.Abp.AspNet.Mvc.UI.Theming;
 using Volo.Abp.AspNet.Mvc.UI.Toolbars;
 using Volo.Abp.AspNet.Owin;
 using Volo.Abp.AspNet.Security;
+using Volo.Abp.AspNetCore.Serilog;
 using Volo.Abp.Identity.Owin;
 using Volo.Abp.Modularity;
 using Volo.Abp.UI.Navigation;
@@ -21,6 +22,7 @@ namespace TemplateApp;
 
 [DependsOn(
     typeof(AbpAspNetMvcModule),
+    typeof(AbpAspNetCoreSerilogModule),
     typeof(AbpAspNetIdentityOwinModule),
     typeof(TemplatePrefixHttpApiModule),
     typeof(TemplatePrefixEntityFrameworkModule),

@@ -19,6 +19,12 @@ public class AbpAspNetOwinOptions
     public bool EnableRequestLocalization { get; set; } = true;
 
     /// <summary>
+    /// Enables request correlation ID middleware.
+    /// Default: true.
+    /// </summary>
+    public bool EnableCorrelationId { get; set; } = true;
+
+    /// <summary>
     /// Enables request auditing middleware. The middleware also respects
     /// <see cref="Volo.Abp.Auditing.AbpAuditingOptions.IsEnabled"/>.
     /// Default: true.

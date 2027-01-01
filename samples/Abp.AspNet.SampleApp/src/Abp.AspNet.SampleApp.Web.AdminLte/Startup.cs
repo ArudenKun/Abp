@@ -11,6 +11,7 @@ using Volo.Abp.AspNet.Owin;
 using Volo.Abp.AspNet.SignalR;
 using Volo.Abp.AspNet.WebApi;
 using Volo.Abp.AspNet.WebApi.Swagger;
+using Volo.Abp.AspNetCore.Serilog;
 using Volo.Abp.AspNet.BackgroundJobs.Hangfire;
 using Volo.Abp.AspNet.Hangfire;
 using Volo.Abp.Identity.Owin;
@@ -36,6 +37,7 @@ public class Startup
                 abpApp.UseAbpIdentityOwin();
 
                 abpApp.UseAbp();
+                abpApp.UseAbpSerilogEnrichers();
 
                 abpApp.UseAbpHangfireDashboard(
                     "/hangfire",

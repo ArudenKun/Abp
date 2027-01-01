@@ -127,6 +127,7 @@ public class OwinUnitOfWorkMiddlewareTests
             configureServices: services => services.Configure<AbpAspNetUnitOfWorkOptions>(
                 options => options.CompleteUnitOfWorkOnResponseStarting = true
             ),
+            configureOwinOptions: options => options.EnableCorrelationId = false,
             configurePipeline: app => app.Run(context =>
             {
                 var requestServices = context.GetAbpRequestServices();
@@ -179,6 +180,7 @@ public class OwinUnitOfWorkMiddlewareTests
             configureServices: services => services.Configure<AbpAspNetUnitOfWorkOptions>(
                 options => options.CompleteUnitOfWorkOnResponseStartingUrls.Add("/connect")
             ),
+            configureOwinOptions: options => options.EnableCorrelationId = false,
             configurePipeline: app => app.Run(context =>
             {
                 var requestServices = context.GetAbpRequestServices();
