@@ -5,6 +5,7 @@ using Microsoft.Owin;
 using Owin;
 using Volo.Abp.AspNet.Hosting;
 using Volo.Abp.AspNet.Mvc.UI.Bundling;
+using Volo.Abp.AspNet.Mvc.VirtualFileSystem;
 using Volo.Abp.AspNet.Owin;
 using Volo.Abp.AspNet.WebApi;
 using Volo.Abp.AspNet.WebApi.Swagger;
@@ -18,6 +19,7 @@ public class Startup
 {
     public void Configuration(IAppBuilder app)
     {
+        app.UseAbpVirtualFiles();
         app.UseAbpBundling();
 
         app.MapWhen(

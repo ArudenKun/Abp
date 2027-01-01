@@ -167,8 +167,24 @@ try {
             $webConfigPath = Join-Path $webRoot 'Web.config'
             $webConfig = Get-Content $webConfigPath -Raw
             Assert-Condition ($webConfig -match 'AbpBundleHandler') "Bundle HTTP handler is not registered for IIS: $name"
+            Assert-Condition ($webConfig -match 'AbpVirtualThemesHandler') "Virtual themes HTTP handler is not registered for IIS: $name"
+            Assert-Condition ($webConfig -match 'AbpVirtualModuleContentHandler') "Virtual module content HTTP handler is not registered for IIS: $name"
             $viewsConfig = Get-Content (Join-Path $webRoot 'Views\Web.config') -Raw
             Assert-Condition ($viewsConfig -match 'Volo\.Abp\.AspNet\.Mvc\.UI\.Bundling') "Views Web.config is missing the bundling namespace: $name"
+            Assert-Condition ($viewsConfig -match 'AbpVirtualFilesHttpHandler') "Views Web.config does not serve virtual view scripts/styles: $name"
+            $startup = Get-Content (Join-Path $webRoot 'Startup.cs') -Raw
+            Assert-Condition ($startup -match 'UseAbpVirtualFiles\(\)') "Startup does not register the virtual files middleware: $name"
+            Assert-Condition ($homeView -match 'Html\.Partial\("~/Views/Shared/Components/ModuleInfo/Default\.cshtml"\)') "Home view does not render the embedded module partial: $name"
+            Assert-Condition ($homeView -match 'TemplateModule/module-ui\.css' -and $homeView -match 'TemplateModule/module-ui\.js') "Home view does not load embedded module assets: $name"
+            $domainSharedRoot = Join-Path (Join-Path $appRoot 'src') "$name.Domain.Shared"
+            Assert-PathExists (Join-Path $domainSharedRoot 'Views\Shared\Components\ModuleInfo\Default.cshtml')
+            Assert-PathExists (Join-Path $domainSharedRoot 'Content\abp\modules\TemplateModule\module-ui.css')
+            Assert-PathExists (Join-Path $domainSharedRoot 'Content\abp\modules\TemplateModule\module-ui.js')
+            $domainSharedProject = Get-ChildItem -LiteralPath (Join-Path $appRoot 'src') -Recurse -Filter "$name.Domain.Shared.csproj" | Select-Object -First 1
+            Assert-Condition ($null -ne $domainSharedProject) "Domain.Shared project was not found for $name"
+            $domainSharedProjectText = Get-Content -LiteralPath $domainSharedProject.FullName -Raw
+            Assert-Condition ($domainSharedProjectText -match 'EmbeddedResource Include="Views') "Domain.Shared does not embed module views: $name"
+            Assert-Condition ($domainSharedProjectText -match 'EmbeddedResource Include="Content') "Domain.Shared does not embed module content: $name"
 
             $usersIndex = Get-Content (Join-Path $webRoot 'Views\Users\Index.cshtml') -Raw
             Assert-Condition ($usersIndex -match 'Url\.AbpScriptUrl' -and $usersIndex -match 'Html\.AbpScript') "Page/modal scripts do not use the bundling helpers: $name"

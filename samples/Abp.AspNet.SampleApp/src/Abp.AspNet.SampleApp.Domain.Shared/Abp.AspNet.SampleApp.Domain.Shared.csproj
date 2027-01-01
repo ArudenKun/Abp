@@ -19,6 +19,10 @@
   <ItemGroup>
     <EmbeddedResource Include="VirtualFiles\**\*.*" />
     <Content Remove="VirtualFiles\**\*.*" />
+    <EmbeddedResource Include="Views\**\*.cshtml" />
+    <Content Remove="Views\**\*.cshtml" />
+    <EmbeddedResource Include="Content\**\*.*" />
+    <Content Remove="Content\**\*.*" />
     <EmbeddedResource Include="Localization\**\*.json" />
     <Content Remove="Localization\**\*.json" />
   </ItemGroup>

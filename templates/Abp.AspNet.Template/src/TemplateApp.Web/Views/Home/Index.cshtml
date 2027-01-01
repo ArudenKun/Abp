@@ -6,12 +6,19 @@
 }
 @section styles {
     @Html.AbpStyle("~/Content/css/getting-started.css")
+    @Html.AbpStyle("~/Content/abp/modules/TemplateModule/module-ui.css")
+}
+@section scripts {
+    @Html.AbpScript("~/Content/abp/modules/TemplateModule/module-ui.js")
 }
 
 <div class="getting-started-page">
     <div class="row mb-3">
         <div class="col-12">
             @(Html.RenderWidget<TemplatePrefixHomeWidget>())
+            <div class="mt-3">
+                @Html.Partial("~/Views/Shared/Components/ModuleInfo/Default.cshtml")
+            </div>
         </div>
     </div>
     <div class="row mb-3">

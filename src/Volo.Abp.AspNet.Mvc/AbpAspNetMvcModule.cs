@@ -16,6 +16,7 @@ using Volo.Abp.AspNet.Mvc.UI.Theme.Shared;
 using Volo.Abp.AspNet.Mvc.UI.Theming;
 using Volo.Abp.AspNet.Mvc.UI.Toolbars;
 using Volo.Abp.AspNet.Mvc.UI.Widgets;
+using Volo.Abp.AspNet.Mvc.VirtualFileSystem;
 using Volo.Abp.Ui.Branding;
 using Volo.Abp.AspNet.Mvc.Uow;
 using Volo.Abp.AspNet.Mvc.Validation;
@@ -25,6 +26,7 @@ using Volo.Abp.UI.Navigation;
 using Volo.Abp.Features;
 using Volo.Abp.Modularity;
 using Volo.Abp.Settings;
+using Volo.Abp.VirtualFileSystem;
 
 namespace Volo.Abp.AspNet.Mvc;
 
@@ -38,7 +40,8 @@ namespace Volo.Abp.AspNet.Mvc;
     typeof(AbpAspNetBundlingModule),
     typeof(AbpSettingsModule),
     typeof(AbpFeaturesModule),
-    typeof(AbpUiNavigationModule)
+    typeof(AbpUiNavigationModule),
+    typeof(AbpVirtualFileSystemModule)
 )]
 public class AbpAspNetMvcModule : AbpModule
 {
@@ -78,6 +81,15 @@ public class AbpAspNetMvcModule : AbpModule
         services.TryAddTransient<ILayoutHookManager, LayoutHookManager>();
         services.TryAddScoped<IPageWidgetManager, PageWidgetManager>();
         services.TryAddTransient<IWidgetManager, WidgetManager>();
+        services.TryAddSingleton<AbpVirtualFileAssetResolver>();
+        services.TryAddTransient<AbpVirtualFilesMiddleware>();
+        services.Replace(
+            ServiceDescriptor.Singleton<IAbpWebRootFileProvider>(provider =>
+                new AbpVirtualFileSystemWebRootFileProvider(
+                    provider.GetRequiredService<IVirtualFileProvider>()
+                )
+            )
+        );
         services.TryAddTransient<IAbpMvcModelStateValidator, AbpMvcModelStateValidator>();
         services.TryAddTransient<AbpApplicationConfigurationScriptBuilder>();
         services.TryAddTransient<AbpApplicationLocalizationScriptBuilder>();
@@ -112,6 +124,7 @@ public class AbpAspNetMvcModule : AbpModule
 
     public override void OnPostApplicationInitialization(ApplicationInitializationContext context)
     {
+        AbpMvcVirtualFileSystemRegistrar.Register(context.ServiceProvider);
         _staticRegistration = AbpMvcStaticRegistration.Register(context.ServiceProvider);
     }
 
