@@ -15,7 +15,7 @@ namespace Volo.Abp.EntityFramework.Repositories;
 /// Entity Framework 6 implementation of ABP's <see cref="IRepository{TEntity}"/>.
 /// Data filters are applied at the Entity Framework query layer by dynamic filters.
 /// </summary>
-public class EfRepository<TDbContext, TEntity> : RepositoryBase<TEntity>
+public class EfRepository<TDbContext, TEntity> : RepositoryBase<TEntity>, IEfBulkOperationRepositoryAccessor
     where TDbContext : DbContext
     where TEntity : class, IEntity
 {
@@ -36,6 +36,12 @@ public class EfRepository<TDbContext, TEntity> : RepositoryBase<TEntity>
     {
         var dbContext = await GetDbContextAsync(cancellationToken);
         return dbContext.Set<TEntity>();
+    }
+
+    async Task<DbContext> IEfBulkOperationRepositoryAccessor.GetDbContextForBulkOperationAsync(
+        CancellationToken cancellationToken)
+    {
+        return await GetDbContextAsync(cancellationToken);
     }
 
     public override async Task<IQueryable<TEntity>> GetQueryableAsync()

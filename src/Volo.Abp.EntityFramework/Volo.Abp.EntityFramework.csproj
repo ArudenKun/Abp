@@ -9,6 +9,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Reference Include="System.Transactions" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Volo.Abp.AspNet\Volo.Abp.AspNet.csproj" />
     <PackageReference Include="EntityFramework" />
     <PackageReference Include="EntityFramework.DynamicFilters" />

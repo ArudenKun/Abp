@@ -199,6 +199,10 @@ pwsh -NoProfile -File templates/Test-AbpAspNetTemplate.ps1 -Build
 
 Generated template checks verify theme/icon pruning, layouts/theming/branding/toolbars/widgets, embedded module UI, bundling/asset mappings, lockfile pruning and generated application builds. For runtime tests with an external SQL Server or SMTP server, copy/configure ignored `appsettings.Development.json` files in both `Web` and `DbMigrator` (never commit credentials), run `DbMigrator`, then host the generated Web project with IIS Express. In Development, identity emails are delivered to `App_Data/Emails`; use a non-Development environment to exercise SMTP delivery through `AbpIdentityEmailSender`.
 
+## EF6 bulk operations
+
+`Volo.Abp.EntityFramework` provides `BulkInsert`, `BulkUpdate`, `BulkMerge`, `BulkDelete` and `BulkSaveChanges` on `DbContext` and repository bulk extensions on `IBasicRepository<TEntity>`, using built-in `System.Data.SqlClient.SqlBulkCopy` (no extra package). Inserts stream directly to SQL Server when no generated values need mapping and use a staging table + `MERGE ... OUTPUT` when identity/computed values must be assigned back to entities. Repository methods support `autoSave: false` (queued until `SaveChanges`/UoW completion) and `autoSave: true` (immediate within the active transaction). `InsertManyAsync` remains the normal tracked EF path; raw bulk operations bypass EF change tracking and change events, while `BulkSaveChanges` applies ABP concepts to tracked entities before batching the inserts/updates/deletes.
+
 ## Data filters
 
 EF6 data filters are implemented with `EntityFramework.DynamicFilters` at the query layer, so they apply to repositories, direct `DbContext.Set<T>()` queries, `Include(...)` navigation queries, and related child collections.

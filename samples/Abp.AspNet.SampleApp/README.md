@@ -159,6 +159,10 @@ Pass `--script` (or `--script-only`) to generate the EF6 migration SQL script wi
 
 The generated script contains schema creation, indexes/constraints and `__MigrationHistory` updates. Sample data seeded by `IDataSeeder` (`SampleAppDataSeedContributor`) is application data, not an EF6 migration, so it is only executed in normal apply mode (or with `--script --apply`).
 
+## EF6 bulk operations
+
+`Volo.Abp.EntityFramework` provides `BulkInsert`, `BulkUpdate`, `BulkMerge`, `BulkDelete` and `BulkSaveChanges` on `DbContext` and repository bulk extensions on `IBasicRepository<TEntity>`, using built-in `System.Data.SqlClient.SqlBulkCopy` (no extra package). Inserts stream directly to SQL Server when no generated values need mapping and use a staging table + `MERGE ... OUTPUT` when identity/computed values must be assigned back to entities. Repository methods support `autoSave: false` (queued until `SaveChanges`/UoW completion) and `autoSave: true` (immediate within the active transaction). `InsertManyAsync` remains the normal tracked EF path; raw bulk operations bypass EF change tracking and change events, while `BulkSaveChanges` applies ABP concepts to tracked entities before batching the inserts/updates/deletes.
+
 ## Data filters
 
 EF6 data filters are implemented with `EntityFramework.DynamicFilters` at the query layer, so they apply to repositories, direct `DbContext.Set<T>()` queries, `Include(...)` navigation queries, and related child collections.

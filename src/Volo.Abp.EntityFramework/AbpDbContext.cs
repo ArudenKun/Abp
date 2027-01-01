@@ -25,10 +25,11 @@ namespace Volo.Abp.EntityFramework;
 /// Base <see cref="DbContext"/> for Entity Framework 6 with automatic ABP audit property setting,
 /// soft-delete handling, GUID primary key generation, and dynamic data filters.
 /// </summary>
-public abstract class AbpDbContext<TDbContext> : DbContext, ITransientDependency, IAbpDataFilterContext
+public abstract class AbpDbContext<TDbContext> : DbContext, ITransientDependency, IAbpDataFilterContext, IAbpBulkDbContext
     where TDbContext : DbContext
 {
     private static readonly ConcurrentDictionary<Type, PropertyInfo?> ExtraPropertiesJsonProperties = new();
+    private readonly BulkOperationQueue _bulkOperationQueue = new();
 
     public const string DefaultExtraPropertiesJsonPropertyName = "ExtraPropertiesJson";
 
@@ -113,13 +114,27 @@ public abstract class AbpDbContext<TDbContext> : DbContext, ITransientDependency
     public override int SaveChanges()
     {
         ApplyAbpConcepts();
-        return base.SaveChanges();
+        var affected = base.SaveChanges();
+        if (_bulkOperationQueue.HasItems)
+        {
+            affected += _bulkOperationQueue.Flush(this, null);
+        }
+
+        return affected;
     }
 
-    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken)
+    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken)
     {
         ApplyAbpConcepts();
-        return base.SaveChangesAsync(cancellationToken);
+        var affected = await base.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        if (_bulkOperationQueue.HasItems)
+        {
+            affected += await _bulkOperationQueue
+                .FlushAsync(this, null, cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        return affected;
     }
 
     protected virtual void ApplyAbpConcepts()
@@ -402,5 +417,73 @@ public abstract class AbpDbContext<TDbContext> : DbContext, ITransientDependency
                 prop.SetValue(entity, CurrentTenant.Id);
             }
         }
+    }
+
+    private void SyncExtraPropertiesForBulkEntity(object entity)
+    {
+        if (!(entity is IHasExtraProperties))
+        {
+            return;
+        }
+
+        var property = GetExtraPropertiesJsonProperty(entity.GetType());
+        if (property == null)
+        {
+            return;
+        }
+
+        property.SetValue(entity, ExtraPropertiesJsonHelper.Serialize((IHasExtraProperties)entity));
+    }
+
+    bool IAbpBulkDbContext.HasPendingBulkOperations => _bulkOperationQueue.HasItems;
+
+    void IAbpBulkDbContext.EnqueueBulkOperation(BulkPendingOperation operation)
+    {
+        _bulkOperationQueue.Enqueue(operation);
+    }
+
+    Task<int> IAbpBulkDbContext.FlushPendingBulkOperationsAsync(
+        BulkOperationContext? operationContext,
+        CancellationToken cancellationToken)
+    {
+        return _bulkOperationQueue.FlushAsync(this, operationContext, cancellationToken);
+    }
+
+    int IAbpBulkDbContext.FlushPendingBulkOperations(BulkOperationContext? operationContext)
+    {
+        return _bulkOperationQueue.Flush(this, operationContext);
+    }
+
+    void IAbpBulkDbContext.PrepareEntityForBulkInsert(object entity)
+    {
+        CheckAndSetId(entity);
+        SetMultiTenantId(entity);
+        AuditPropertySetter?.SetCreationProperties(entity);
+        SyncExtraPropertiesForBulkEntity(entity);
+    }
+
+    void IAbpBulkDbContext.PrepareEntityForBulkUpdate(object entity)
+    {
+        AuditPropertySetter?.SetModificationProperties(entity);
+        if (entity is ISoftDelete softDelete && softDelete.IsDeleted)
+        {
+            AuditPropertySetter?.SetDeletionProperties(entity);
+        }
+
+        SyncExtraPropertiesForBulkEntity(entity);
+    }
+
+    void IAbpBulkDbContext.PrepareEntityForBulkMerge(object entity)
+    {
+        CheckAndSetId(entity);
+        SetMultiTenantId(entity);
+        AuditPropertySetter?.SetCreationProperties(entity);
+        AuditPropertySetter?.SetModificationProperties(entity);
+        SyncExtraPropertiesForBulkEntity(entity);
+    }
+
+    void IAbpBulkDbContext.ApplyAbpConceptsForBulkSaveChanges()
+    {
+        ApplyAbpConcepts();
     }
 }
