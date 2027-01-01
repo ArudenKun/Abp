@@ -67,21 +67,6 @@ $(function () {
         }
     }
 
-    function applyGroupState(group, open) {
-        var tree = getGroupTree(group);
-        if (!tree) {
-            return;
-        }
-
-        group.classList.toggle('menu-open', open);
-        tree.style.display = open ? 'block' : 'none';
-
-        var link = getGroupLink(group);
-        if (link) {
-            link.setAttribute('aria-expanded', open ? 'true' : 'false');
-        }
-    }
-
     function markActiveLinks() {
         var links = menu.querySelectorAll('a.nav-link');
         for (var i = 0; i < links.length; i++) {
@@ -102,6 +87,7 @@ $(function () {
                         var parentLink = getGroupLink(parent);
                         if (parentLink) {
                             parentLink.classList.add('active');
+                            parentLink.setAttribute('aria-expanded', 'true');
                         }
                     }
 
@@ -109,16 +95,6 @@ $(function () {
                 }
             }
         }
-    }
-
-    function restoreStoredState() {
-        var state = readState();
-        groups.forEach(function (group) {
-            var key = getGroupKey(group);
-            if (key && Object.prototype.hasOwnProperty.call(state, key)) {
-                applyGroupState(group, !!state[key]);
-            }
-        });
     }
 
     function rememberCurrentStates() {
@@ -156,7 +132,6 @@ $(function () {
     }
 
     markActiveLinks();
-    restoreStoredState();
     rememberCurrentStates();
 
     groups.forEach(function (group) {
