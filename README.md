@@ -23,6 +23,7 @@ src/                                   Reusable net48 framework projects
   Volo.Abp.AspNet.FluentValidation     FluentValidation 11 integration
   Volo.Abp.AspNet.Validly              Validly integration
   Volo.Abp.EntityFramework             EF6 UoW/context/migration helpers
+  Volo.Abp.AspNet.Serilog              Serilog request enrichers, AddSerilog and ReadFrom.Services helpers
   Volo.Abp.Log4Net                     Log4Net logging integration
 test/                                  xUnit test projects for the framework modules
 samples/Abp.AspNet.SampleApp/          Full showcase sample (Basic Theme + AdminLTE 4 variant)

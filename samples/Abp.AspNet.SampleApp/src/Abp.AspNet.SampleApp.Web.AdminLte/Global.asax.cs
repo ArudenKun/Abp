@@ -46,9 +46,12 @@ public class SampleAppWebApplication : AbpWebApplication<SampleAppWebModule>
 
             options.Services.AddSerilog(
                 (serviceProvider, loggerConfiguration) =>
-                    loggerConfiguration.ReadFrom.Configuration(
-                        serviceProvider.GetRequiredService<IConfiguration>()
-                    )
+                {
+                    var configuration = serviceProvider.GetRequiredService<IConfiguration>();
+                    loggerConfiguration
+                        .ReadFrom.Configuration(configuration)
+                        .ReadFrom.Services(serviceProvider);
+                }
             );
         });
 

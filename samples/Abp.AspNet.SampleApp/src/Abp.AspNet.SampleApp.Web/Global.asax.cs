@@ -48,7 +48,9 @@ public class SampleAppWebApplication : AbpWebApplication<SampleAppWebModule>
                 (serviceProvider, loggerConfiguration) =>
                 {
                     var configuration = serviceProvider.GetRequiredService<IConfiguration>();
-                    loggerConfiguration.ReadFrom.Configuration(configuration);
+                    loggerConfiguration
+                        .ReadFrom.Configuration(configuration)
+                        .ReadFrom.Services(serviceProvider);
                 }
             );
         });
