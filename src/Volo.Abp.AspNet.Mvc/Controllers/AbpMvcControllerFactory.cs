@@ -8,6 +8,11 @@ using System.Web.Mvc;
 using System.Web.Mvc.Async;
 using System.Web.Routing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using Volo.Abp.AspNet.Mvc.ExceptionHandling;
+using Volo.Abp.AspNet.Mvc.Extensions;
 using Volo.Abp.DependencyInjection;
 
 namespace Volo.Abp.AspNet.Mvc.Controllers;
@@ -196,6 +201,12 @@ public class AbpMvcControllerFactory : DefaultControllerFactory
     {
         if (controllerType == null)
         {
+            var notFoundController = TryCreateNotFoundController(requestContext);
+            if (notFoundController != null)
+            {
+                return notFoundController;
+            }
+
             return base.GetControllerInstance(requestContext, controllerType);
         }
 
@@ -232,6 +243,48 @@ public class AbpMvcControllerFactory : DefaultControllerFactory
         }
 
         return controller;
+    }
+
+    private IController? TryCreateNotFoundController(RequestContext? requestContext)
+    {
+        var httpContext = requestContext?.HttpContext;
+        if (httpContext == null)
+        {
+            return null;
+        }
+
+        var serviceProvider = _serviceProviderAccessor.GetServiceProvider(httpContext);
+        var options = serviceProvider.GetService<IOptions<AbpAspNetMvcOptions>>()?.Value;
+        if (options == null ||
+            !options.EnableExceptionHandling ||
+            !options.EnableHtmlErrorPages ||
+            httpContext.Response?.HeadersWritten == true ||
+            !AbpMvcActionHelper.IsHtmlErrorPageRequest(httpContext))
+        {
+            return null;
+        }
+
+        var resultFactory = serviceProvider.GetService<AbpMvcErrorPageResultFactory>();
+        if (resultFactory == null)
+        {
+            return null;
+        }
+
+        var controllerName = requestContext!.RouteData?.Values["controller"] as string;
+        var actionName = requestContext.RouteData?.Values["action"] as string;
+        var logger = serviceProvider.GetService<ILogger<AbpMvcControllerFactory>>()
+                     ?? NullLogger<AbpMvcControllerFactory>.Instance;
+
+        logger.LogWarning(
+            "No MVC controller was found for path '{RequestPath}' (controller '{ControllerName}', action '{ActionName}'). Rendering the HTML 404 page.",
+            httpContext.Request?.Path,
+            controllerName,
+            actionName
+        );
+
+        var notFoundController = new AbpMvcNotFoundController(resultFactory);
+        TrackAsOwned(notFoundController);
+        return notFoundController;
     }
 
     public override void ReleaseController(IController controller)

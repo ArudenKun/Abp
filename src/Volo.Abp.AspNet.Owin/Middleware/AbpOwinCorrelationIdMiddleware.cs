@@ -1,5 +1,7 @@
 using System;
 using System.Threading.Tasks;
+using System.Web;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.Owin;
 using Volo.Abp.Tracing;
@@ -16,11 +18,13 @@ public class AbpOwinCorrelationIdMiddleware
     private readonly AbpCorrelationIdOptions _options;
     private readonly AbpAspNetOwinOptions _owinOptions;
     private readonly ICorrelationIdProvider _correlationIdProvider;
+    private readonly ILogger<AbpOwinCorrelationIdMiddleware> _logger;
 
     public AbpOwinCorrelationIdMiddleware(
         IOptions<AbpCorrelationIdOptions> options,
         IOptions<AbpAspNetOwinOptions> owinOptions,
-        ICorrelationIdProvider correlationIdProvider)
+        ICorrelationIdProvider correlationIdProvider,
+        ILogger<AbpOwinCorrelationIdMiddleware> logger)
     {
         _options = Check.NotNull(options, nameof(options)).Value;
         _owinOptions = Check.NotNull(owinOptions, nameof(owinOptions)).Value;
@@ -28,6 +32,7 @@ public class AbpOwinCorrelationIdMiddleware
             correlationIdProvider,
             nameof(correlationIdProvider)
         );
+        _logger = Check.NotNull(logger, nameof(logger));
     }
 
     public virtual async Task InvokeAsync(IOwinContext context, Func<Task> next)
@@ -73,19 +78,69 @@ public class AbpOwinCorrelationIdMiddleware
 
         if (context.Environment.ContainsKey("server.OnSendingHeaders"))
         {
-            context.Response.OnSendingHeaders(_ =>
-            {
-                if (!context.Response.Headers.ContainsKey(options.HttpHeaderName))
+            context.Response.OnSendingHeaders(
+                state =>
                 {
-                    context.Response.Headers.Set(options.HttpHeaderName, correlationId);
-                }
-            }, null);
+                    var owinContext = (IOwinContext)state!;
+                    TrySetCorrelationIdHeader(owinContext, options, correlationId);
+                },
+                context
+            );
             return;
         }
 
-        if (!context.Response.Headers.ContainsKey(options.HttpHeaderName))
+        TrySetCorrelationIdHeader(context, options, correlationId);
+    }
+
+    protected virtual void TrySetCorrelationIdHeader(
+        IOwinContext context,
+        AbpCorrelationIdOptions options,
+        string? correlationId)
+    {
+        if (string.IsNullOrWhiteSpace(correlationId))
         {
-            context.Response.Headers.Set(options.HttpHeaderName, correlationId);
+            return;
+        }
+
+        try
+        {
+            if (HttpContext.Current?.Response?.HeadersWritten == true)
+            {
+                _logger.LogDebug(
+                    "Correlation ID response header '{HeaderName}' was not set because the response headers were already sent.",
+                    options.HttpHeaderName
+                );
+                return;
+            }
+
+            if (!context.Response.Headers.ContainsKey(options.HttpHeaderName))
+            {
+                context.Response.Headers.Set(options.HttpHeaderName, correlationId);
+            }
+        }
+        catch (HttpException exception)
+        {
+            _logger.LogWarning(
+                exception,
+                "Correlation ID response header '{HeaderName}' was not set because the response headers were already sent.",
+                options.HttpHeaderName
+            );
+        }
+        catch (ObjectDisposedException exception)
+        {
+            _logger.LogDebug(
+                exception,
+                "Correlation ID response header '{HeaderName}' was not set because the response is already completed.",
+                options.HttpHeaderName
+            );
+        }
+        catch (InvalidOperationException exception)
+        {
+            _logger.LogWarning(
+                exception,
+                "Correlation ID response header '{HeaderName}' was not set because the response headers could not be modified.",
+                options.HttpHeaderName
+            );
         }
     }
 }

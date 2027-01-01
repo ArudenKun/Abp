@@ -618,6 +618,11 @@ internal static class AbpBulkOperations
             prepareEntity
         );
 
+        if (!reader.HasAnyRows())
+        {
+            return 0;
+        }
+
         await WriteToServerAsync(
             context,
             operationContext,

@@ -36,6 +36,9 @@ internal sealed class BulkEntityDataReader : IDataReader
     private object? _current;
     private bool _closed;
     private bool _disposed;
+    private bool _firstMoveAttempted;
+    private bool _prefetched;
+    private object? _prefetchedCurrent;
 
     public BulkEntityDataReader(
         IReadOnlyList<BulkField> fields,
@@ -73,6 +76,34 @@ internal sealed class BulkEntityDataReader : IDataReader
 
     public object this[string name] => GetValue(GetOrdinal(name));
 
+    public bool HasAnyRows()
+    {
+        if (_closed)
+        {
+            return false;
+        }
+
+        if (_hasCurrent || _prefetched)
+        {
+            return true;
+        }
+
+        if (_firstMoveAttempted)
+        {
+            return false;
+        }
+
+        _firstMoveAttempted = true;
+        if (!_enumerator.MoveNext())
+        {
+            return false;
+        }
+
+        _prefetched = true;
+        _prefetchedCurrent = _enumerator.Current;
+        return true;
+    }
+
     public bool Read()
     {
         if (_closed)
@@ -80,15 +111,39 @@ internal sealed class BulkEntityDataReader : IDataReader
             return false;
         }
 
-        if (!_enumerator.MoveNext())
+        object? current;
+        if (!_firstMoveAttempted)
         {
-            _hasCurrent = false;
-            _current = null;
-            return false;
+            _firstMoveAttempted = true;
+            if (!_enumerator.MoveNext())
+            {
+                _hasCurrent = false;
+                _current = null;
+                return false;
+            }
+
+            current = _enumerator.Current;
+        }
+        else if (_prefetched)
+        {
+            _prefetched = false;
+            current = _prefetchedCurrent;
+            _prefetchedCurrent = null;
+        }
+        else
+        {
+            if (!_enumerator.MoveNext())
+            {
+                _hasCurrent = false;
+                _current = null;
+                return false;
+            }
+
+            current = _enumerator.Current;
         }
 
-        _current = _enumerator.Current;
-        _prepareEntity?.Invoke(_current);
+        _current = current;
+        _prepareEntity?.Invoke(_current!);
         _rowId++;
         _hasCurrent = true;
         return true;

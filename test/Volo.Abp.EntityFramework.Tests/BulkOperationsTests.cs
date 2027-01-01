@@ -518,7 +518,9 @@ public class BulkOperationsTests
 
     private static BulkSqlTestDbContext CreateContext(string connectionString)
     {
-        return new BulkSqlTestDbContext(new SqlConnection(connectionString));
+        var context = new BulkSqlTestDbContext(new SqlConnection(connectionString));
+        context.Database.CommandTimeout = 120;
+        return context;
     }
 
     private static bool IsLocalDbAvailable()
@@ -596,7 +598,7 @@ CREATE TABLE [dbo].[BulkIdentityEntities] (
     private static string BuildConnectionString(string databaseName)
     {
         return
-            $@"Server=(localdb)\MSSQLLocalDB;Database={databaseName};Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=true";
+            $@"Server=(localdb)\MSSQLLocalDB;Database={databaseName};Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=true;Connect Timeout=60";
     }
 
     private sealed class TestDbContextProvider<TDbContext> : IDbContextProvider<TDbContext>

@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Web;
 using System.Web.Mvc;
 using System.Web.Routing;
 using Microsoft.Extensions.DependencyInjection;
@@ -9,6 +10,7 @@ using Microsoft.Extensions.Logging;
 using Newtonsoft.Json.Linq;
 using Volo.Abp;
 using Volo.Abp.AspNet.Mvc;
+using Volo.Abp.AspNet.Mvc.Controllers;
 using Volo.Abp.AspNet.Mvc.ExceptionHandling;
 using Volo.Abp.AspNet.Mvc.Extensions;
 using Volo.Abp.AspNet.Mvc.UI.Theme.Shared;
@@ -303,6 +305,97 @@ public class MvcExceptionHandlingTests
         Assert.True(model.IsUserFriendly);
         Assert.Equal("Friendly page error", model.ErrorInfo?.Message);
         Assert.Equal("Friendly details", model.ErrorInfo?.Details);
+    }
+
+    [Fact]
+    public async Task Missing_Controller_Html_Request_Should_Render_Not_Found_Page_Without_Exception()
+    {
+        var notifier = new RecordingExceptionNotifier();
+        var loggerProvider = new RecordingLoggerProvider();
+        using var client = MvcTestClient.Create(
+            "MissingController",
+            "Index",
+            configureServices: services =>
+            {
+                services.Replace(ServiceDescriptor.Singleton<IExceptionNotifier>(notifier));
+                services.AddSingleton<ILoggerProvider>(loggerProvider);
+            }
+        );
+
+        var result = await client.InvokeAsync(
+            OwinTestHelper.CreateContext(method: "GET", path: "/a")
+        );
+
+        Assert.Null(result.Exception);
+        Assert.Equal(404, result.Response.StatusCode);
+        Assert.Equal("text/html; charset=utf-8", result.Response.ContentType);
+        Assert.True(result.Response.TrySkipIisCustomErrors);
+        Assert.True(result.Response.SuppressFormsAuthenticationRedirect);
+        Assert.NotNull(result.Controller);
+        Assert.Equal("AbpMvcNotFoundController", result.Controller!.GetType().Name);
+        Assert.Empty(notifier.Contexts);
+        Assert.Contains(
+            loggerProvider.Entries,
+            entry =>
+                entry.CategoryName.Contains(nameof(AbpMvcControllerFactory)) &&
+                entry.LogLevel == LogLevel.Warning &&
+                entry.Message.Contains("No MVC controller was found")
+        );
+    }
+
+    [Fact]
+    public async Task Missing_Action_Html_Request_Should_Render_Not_Found_Page_Without_Exception()
+    {
+        var notifier = new RecordingExceptionNotifier();
+        var loggerProvider = new RecordingLoggerProvider();
+        using var client = MvcTestClient.Create(
+            "MvcTest",
+            "MissingAction",
+            configureServices: services =>
+            {
+                services.Replace(ServiceDescriptor.Singleton<IExceptionNotifier>(notifier));
+                services.AddSingleton<ILoggerProvider>(loggerProvider);
+            }
+        );
+
+        var result = await client.InvokeAsync(
+            OwinTestHelper.CreateContext(method: "GET", path: "/MvcTest/MissingAction")
+        );
+
+        Assert.Null(result.Exception);
+        Assert.Equal(404, result.Response.StatusCode);
+        Assert.Equal("text/html; charset=utf-8", result.Response.ContentType);
+        Assert.True(result.Response.TrySkipIisCustomErrors);
+        Assert.True(result.Response.SuppressFormsAuthenticationRedirect);
+        Assert.Empty(notifier.Contexts);
+        Assert.Contains(
+            loggerProvider.Entries,
+            entry =>
+                entry.LogLevel == LogLevel.Warning &&
+                entry.Message.Contains("No MVC action") &&
+                entry.Message.Contains("MissingAction")
+        );
+    }
+
+    [Fact]
+    public async Task Missing_Controller_Json_Request_Should_Keep_Default_404_Exception()
+    {
+        using var client = MvcTestClient.Create("MissingController", "Index");
+
+        var result = await client.InvokeAsync(
+            OwinTestHelper.CreateContext(
+                method: "GET",
+                path: "/MissingController/Index",
+                configure: context =>
+                {
+                    context.Request.Headers["Accept"] = "application/json";
+                }
+            )
+        );
+
+        var exception = Assert.IsType<HttpException>(result.Exception);
+        Assert.Equal(404, exception.GetHttpCode());
+        Assert.Null(result.Controller);
     }
 
     [Fact]

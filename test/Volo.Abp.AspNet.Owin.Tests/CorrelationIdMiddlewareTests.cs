@@ -1,9 +1,12 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Owin;
+using Volo.Abp.AspNet.Security;
 using Volo.Abp.Auditing;
 using Volo.Abp.Tracing;
 using Xunit;
@@ -74,6 +77,82 @@ public class CorrelationIdMiddlewareTests
         Assert.Equal(observedCorrelationId, context.Request.Headers.Get("X-Correlation-Id"));
         Assert.Equal(observedCorrelationId, context.Response.Headers.Get("X-Correlation-Id"));
         Assert.True(Guid.TryParseExact(observedCorrelationId, "N", out _));
+    }
+
+    private sealed class ThrowingHeadersDictionary : IDictionary<string, string[]>
+    {
+        public string[] this[string key]
+        {
+            get => throw new KeyNotFoundException();
+            set => throw new HttpException(
+                "Server cannot append header after HTTP headers have been sent."
+            );
+        }
+
+        public ICollection<string> Keys => Array.Empty<string>();
+
+        public ICollection<string[]> Values => Array.Empty<string[]>();
+
+        public int Count => 0;
+
+        public bool IsReadOnly => false;
+
+        public void Add(string key, string[] value) => throw new NotSupportedException();
+
+        public void Add(KeyValuePair<string, string[]> item) => throw new NotSupportedException();
+
+        public void Clear()
+        {
+        }
+
+        public bool Contains(KeyValuePair<string, string[]> item) => false;
+
+        public bool ContainsKey(string key) => false;
+
+        public void CopyTo(KeyValuePair<string, string[]>[] array, int arrayIndex)
+        {
+        }
+
+        public IEnumerator<KeyValuePair<string, string[]>> GetEnumerator()
+        {
+            yield break;
+        }
+
+        public bool Remove(string key) => false;
+
+        public bool Remove(KeyValuePair<string, string[]> item) => false;
+
+        public bool TryGetValue(string key, out string[] value)
+        {
+            value = null!;
+            return false;
+        }
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+    }
+
+    [Fact]
+    public async Task Correlation_Id_Header_Should_Not_Throw_When_Response_Headers_Were_Already_Sent()
+    {
+        var callbacks = new List<Action>();
+        using var host = OwinTestHost.Create(
+            configureServices: services => services.Configure<AbpAspNetSecurityOptions>(
+                options => options.EnableSecurityHeaders = false
+            ),
+            configurePipeline: app => app.Run(_ => Task.CompletedTask)
+        );
+
+        var context = OwinTestHelper.CreateContext(path: "/test", onSendingHeaders: callbacks);
+        context.Request.Headers.Set("X-Correlation-Id", "corr-sent");
+        context.Environment["owin.ResponseHeaders"] = new ThrowingHeadersDictionary();
+
+        await host.InvokeAsync(context);
+
+        Assert.NotEmpty(callbacks);
+        foreach (var callback in callbacks)
+        {
+            callback();
+        }
     }
 
     [Fact]

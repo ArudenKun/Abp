@@ -9,6 +9,8 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Volo.Abp.AspNet.Mvc.ExceptionHandling;
+using Volo.Abp.AspNet.Mvc.Extensions;
 using Volo.Abp.AspNet.Mvc.Localization;
 using Volo.Abp.AspNet.Mvc.Results;
 using Volo.Abp.AspNet.Mvc.UI.Alerts;
@@ -283,6 +285,54 @@ public abstract class AbpController : Controller, IValidationEnabled
             filterContext.RequestContext,
             filterContext.HttpContext
         );
+    }
+
+    protected override void HandleUnknownAction(string actionName)
+    {
+        if (TryRenderNotFoundPage(actionName))
+        {
+            return;
+        }
+
+        base.HandleUnknownAction(actionName);
+    }
+
+    private bool TryRenderNotFoundPage(string? actionName)
+    {
+        var controllerContext = ControllerContext;
+        var httpContext = controllerContext?.HttpContext;
+        if (httpContext == null || LazyServiceProvider == null)
+        {
+            return false;
+        }
+
+        var options = LazyServiceProvider
+            .LazyGetService<IOptions<AbpAspNetMvcOptions>>()
+            ?.Value;
+        if (options == null ||
+            !options.EnableExceptionHandling ||
+            !options.EnableHtmlErrorPages ||
+            httpContext.Response?.HeadersWritten == true ||
+            !AbpMvcActionHelper.IsHtmlErrorPageRequest(httpContext))
+        {
+            return false;
+        }
+
+        var resultFactory = LazyServiceProvider.LazyGetService<AbpMvcErrorPageResultFactory>();
+        if (resultFactory == null)
+        {
+            return false;
+        }
+
+        Logger.LogWarning(
+            "No MVC action '{ActionName}' was found on controller '{ControllerName}' for path '{RequestPath}'. Rendering the HTML 404 page.",
+            actionName,
+            GetType().Name,
+            httpContext.Request?.Path
+        );
+
+        AbpMvcNotFoundPageRenderer.Render(this, controllerContext!, resultFactory);
+        return true;
     }
 
     private void EnsureLazyServiceProvider()
