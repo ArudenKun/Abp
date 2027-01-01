@@ -140,6 +140,10 @@ public class BundlingConfigurationTests
         Assert.NotNull(options.StyleBundles);
         Assert.NotNull(options.ScriptBundles);
         Assert.NotNull(options.Parameters);
+        Assert.NotNull(options.GlobalAssets);
+        Assert.False(options.GlobalAssets.Enabled);
+        Assert.Equal("global.js", options.GlobalAssets.JavaScriptFileName);
+        Assert.Equal("global.css", options.GlobalAssets.CssFileName);
     }
 
     [Fact]

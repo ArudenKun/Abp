@@ -34,6 +34,8 @@ public class AbpBundlingOptions
 
     public List<string> PreloadStyles { get; }
 
+    public AbpBundlingGlobalAssetsOptions GlobalAssets { get; set; }
+
     public BundleParameterDictionary Parameters { get; set; }
 
     public AbpBundlingOptions()
@@ -43,6 +45,7 @@ public class AbpBundlingOptions
         MinificationIgnoredFiles = new HashSet<string>();
         DeferScripts = new List<string>();
         PreloadStyles = new List<string>();
+        GlobalAssets = new AbpBundlingGlobalAssetsOptions();
         Parameters = new BundleParameterDictionary();
     }
 }

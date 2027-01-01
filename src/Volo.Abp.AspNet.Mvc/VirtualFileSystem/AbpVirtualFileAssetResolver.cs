@@ -70,7 +70,8 @@ public class AbpVirtualFileAssetResolver
             return false;
         }
 
-        if (!Options.IsAllowedStaticFilePath(normalizedPath))
+        var isAllowedFolder = Options.IsAllowedStaticFilePath(normalizedPath);
+        if (!isAllowedFolder && !Options.IsAllowedStaticFileExtension(normalizedPath))
         {
             return false;
         }
@@ -80,7 +81,7 @@ public class AbpVirtualFileAssetResolver
             normalizedPath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar)
         );
 
-        if (File.Exists(physicalPath))
+        if (isAllowedFolder && File.Exists(physicalPath))
         {
             if (!includePhysicalFiles)
             {
@@ -97,7 +98,9 @@ public class AbpVirtualFileAssetResolver
             return true;
         }
 
-        var fileInfo = GetVirtualFileInfo(normalizedPath.TrimStart('/'));
+        var fileInfo = isAllowedFolder
+            ? GetVirtualFileInfo(normalizedPath.TrimStart('/'))
+            : GetWwwRootVirtualFileInfo(normalizedPath.TrimStart('/'));
         if (fileInfo == null)
         {
             return false;
@@ -123,6 +126,11 @@ public class AbpVirtualFileAssetResolver
             return direct;
         }
 
+        return GetWwwRootVirtualFileInfo(normalizedPath);
+    }
+
+    protected virtual IFileInfo? GetWwwRootVirtualFileInfo(string normalizedPath)
+    {
         var wwwroot = VirtualFileProvider.GetFileInfo("/wwwroot/" + normalizedPath);
         if (wwwroot.Exists && !wwwroot.IsDirectory)
         {

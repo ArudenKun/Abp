@@ -169,6 +169,7 @@ try {
             Assert-Condition ($webConfig -match 'AbpBundleHandler') "Bundle HTTP handler is not registered for IIS: $name"
             Assert-Condition ($webConfig -match 'AbpVirtualThemesHandler') "Virtual themes HTTP handler is not registered for IIS: $name"
             Assert-Condition ($webConfig -match 'AbpVirtualModuleContentHandler') "Virtual module content HTTP handler is not registered for IIS: $name"
+            Assert-Condition ($webConfig -match 'AbpGlobalCssHandler' -and $webConfig -match 'AbpGlobalJsHandler') "Global asset HTTP handlers are not registered for IIS: $name"
             $viewsConfig = Get-Content (Join-Path $webRoot 'Views\Web.config') -Raw
             Assert-Condition ($viewsConfig -match 'Volo\.Abp\.AspNet\.Mvc\.UI\.Bundling') "Views Web.config is missing the bundling namespace: $name"
             Assert-Condition ($viewsConfig -match 'AbpVirtualFilesHttpHandler') "Views Web.config does not serve virtual view scripts/styles: $name"

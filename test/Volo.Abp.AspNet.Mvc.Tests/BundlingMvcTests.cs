@@ -38,7 +38,8 @@ public class BundlingMvcTests
             {
                 ["Content/app.js"] = "var app = true;",
                 ["Content/second.js"] = "var second = true;",
-                ["Content/app.css"] = "body { color: red; }"
+                ["Content/app.css"] = "body { color: red; }",
+                ["Views/Test/Index.cshtml.js"] = "var index = true;"
             }
         );
 

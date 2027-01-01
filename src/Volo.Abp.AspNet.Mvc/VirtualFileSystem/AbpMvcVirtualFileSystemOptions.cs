@@ -109,6 +109,37 @@ public class AbpMvcVirtualFileSystemOptions
         return IsAllowedFilePath(appRelativePath, StaticFileFolders, StaticFileExtensions);
     }
 
+    public virtual bool IsAllowedStaticFileExtension(string appRelativePath)
+    {
+        return IsAllowedExtension(appRelativePath, StaticFileExtensions);
+    }
+
+    protected virtual bool IsAllowedExtension(
+        string appRelativePath,
+        IEnumerable<string> extensions)
+    {
+        if (string.IsNullOrWhiteSpace(appRelativePath))
+        {
+            return false;
+        }
+
+        var normalized = appRelativePath.Replace('\\', '/').Trim();
+        if (!normalized.StartsWith("/", StringComparison.Ordinal))
+        {
+            normalized = "/" + normalized;
+        }
+
+        foreach (var extension in extensions)
+        {
+            if (normalized.EndsWith(extension, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public virtual string GetContentType(string path)
     {
         var extension = System.IO.Path.GetExtension(path);
@@ -155,17 +186,7 @@ public class AbpMvcVirtualFileSystemOptions
             return false;
         }
 
-        var extensionAllowed = false;
-        foreach (var extension in extensions)
-        {
-            if (normalized.EndsWith(extension, StringComparison.OrdinalIgnoreCase))
-            {
-                extensionAllowed = true;
-                break;
-            }
-        }
-
-        if (!extensionAllowed)
+        if (!IsAllowedExtension(normalized, extensions))
         {
             return false;
         }

@@ -15,6 +15,7 @@ using Volo.Abp.AspNet.Mvc.UI.LayoutHooks;
 using Volo.Abp.AspNet.Mvc.UI.Theme.Shared;
 using Volo.Abp.AspNet.Mvc.UI.Theming;
 using Volo.Abp.AspNet.Mvc.UI.Toolbars;
+using Volo.Abp.AspNet.Mvc.UI.Bundling;
 using Volo.Abp.AspNet.Mvc.UI.Widgets;
 using Volo.Abp.AspNet.Mvc.VirtualFileSystem;
 using Volo.Abp.Ui.Branding;
@@ -83,6 +84,7 @@ public class AbpAspNetMvcModule : AbpModule
         services.TryAddTransient<IWidgetManager, WidgetManager>();
         services.TryAddSingleton<AbpVirtualFileAssetResolver>();
         services.TryAddTransient<AbpVirtualFilesMiddleware>();
+        services.TryAddTransient<AbpGlobalAssetsBuilder>();
         services.Replace(
             ServiceDescriptor.Singleton<IAbpWebRootFileProvider>(provider =>
                 new AbpVirtualFileSystemWebRootFileProvider(
@@ -124,6 +126,12 @@ public class AbpAspNetMvcModule : AbpModule
 
     public override void OnPostApplicationInitialization(ApplicationInitializationContext context)
     {
+        var globalAssetsBuilder = context.ServiceProvider.GetService<AbpGlobalAssetsBuilder>();
+        if (globalAssetsBuilder != null)
+        {
+            Volo.Abp.Threading.AsyncHelper.RunSync(() => globalAssetsBuilder.BuildAsync());
+        }
+
         AbpMvcVirtualFileSystemRegistrar.Register(context.ServiceProvider);
         _staticRegistration = AbpMvcStaticRegistration.Register(context.ServiceProvider);
     }
