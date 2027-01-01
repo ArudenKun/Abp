@@ -20,6 +20,7 @@ public class AbpAspNetBundlingModule : AbpModule
         services.TryAddSingleton<IAbpWebRootFileProvider, AbpWebRootFileProvider>();
         services.TryAddSingleton<IBundleStore, BundleStore>();
         services.TryAddSingleton<IBundleCache, BundleCache>();
+        services.TryAddScoped<IWebRequestResources, WebRequestResources>();
         services.TryAddTransient<IScriptBundler, ScriptBundler>();
         services.TryAddTransient<IStyleBundler, StyleBundler>();
         services.TryAddTransient<AbpBundleManager>();

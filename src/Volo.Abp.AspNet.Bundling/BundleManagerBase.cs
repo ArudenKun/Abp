@@ -32,6 +32,7 @@ public abstract class BundleManagerBase : IBundleManager
     protected readonly IBundleCache BundleCache;
     protected readonly IBundleStore BundleStore;
     protected readonly IAbpWebRootFileProvider WebRootFileProvider;
+    protected readonly IWebRequestResources RequestResources;
 
     protected BundleManagerBase(
         IOptions<AbpBundlingOptions> options,
@@ -41,7 +42,8 @@ public abstract class BundleManagerBase : IBundleManager
         IServiceProvider serviceProvider,
         IBundleCache bundleCache,
         IBundleStore bundleStore,
-        IAbpWebRootFileProvider webRootFileProvider)
+        IAbpWebRootFileProvider webRootFileProvider,
+        IWebRequestResources requestResources)
     {
         Options = options.Value;
         ContributorOptions = contributorOptions.Value;
@@ -51,6 +53,7 @@ public abstract class BundleManagerBase : IBundleManager
         BundleCache = bundleCache;
         BundleStore = bundleStore;
         WebRootFileProvider = webRootFileProvider;
+        RequestResources = requestResources;
         Logger = NullLogger<BundleManagerBase>.Instance;
     }
 
@@ -197,7 +200,7 @@ public abstract class BundleManagerBase : IBundleManager
             await contributor.PostConfigureBundleAsync(context);
         }
 
-        return context.Files;
+        return RequestResources.TryAdd(context.Files);
     }
 
     protected virtual async Task<List<BundleFile>> GetDynamicResourcesAsync(
@@ -210,7 +213,7 @@ public abstract class BundleManagerBase : IBundleManager
             await contributor.ConfigureDynamicResourcesAsync(context);
         }
 
-        return context.Files;
+        return RequestResources.TryAdd(context.Files);
     }
 
     protected virtual BundleConfigurationContext CreateBundleConfigurationContext()
@@ -284,7 +287,8 @@ public class AbpBundleManager : BundleManagerBase
         IServiceProvider serviceProvider,
         IBundleCache bundleCache,
         IBundleStore bundleStore,
-        IAbpWebRootFileProvider webRootFileProvider)
+        IAbpWebRootFileProvider webRootFileProvider,
+        IWebRequestResources requestResources)
         : base(
             options,
             contributorOptions,
@@ -293,7 +297,8 @@ public class AbpBundleManager : BundleManagerBase
             serviceProvider,
             bundleCache,
             bundleStore,
-            webRootFileProvider)
+            webRootFileProvider,
+            requestResources)
     {
     }
 

@@ -1,0 +1,4 @@
+/* Styles contributed by the sample home widget. */
+.template-home-widget-card {
+    border-left: 4px solid var(--bs-primary, #0d6efd);
+}

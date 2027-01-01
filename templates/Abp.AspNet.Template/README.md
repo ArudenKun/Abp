@@ -456,6 +456,8 @@ pnpm libs:clean  # remove generated Content/libs files
 - **Page header:** scoped `IPageLayout` exposes `Title`, `BreadCrumb` and `MenuItemName`; layouts render title/breadcrumbs via `Html.GetPageLayoutTitle(...)` and `Html.AbpPageBreadcrumb()`, and `Html.IsMenuActive(...)` honors the selected menu item.
 - **Toolbars:** `IToolbarContributor` / `IToolbarManager` / `StandardToolbars.Main` render contributed view items through `IViewRenderer`; `TemplatePrefixToolbarContributor` adds the theme user menu partial and layouts render `@Html.AbpToolbar(StandardToolbars.Main)`.
 - **Layout hooks:** `AbpLayoutHookOptions` (`LayoutHooks.Head.First/Last`, `Body.First/Last`, `PageContent.First/Last`) and `ILayoutHookManager` are rendered in all theme layouts with `@Html.AbpLayoutHook(...)` for partial views or `IAbpViewItemRenderer` components.
+- **Widgets:** `[Widget]` classes derive from `AbpWidget` (or implement `IAbpViewItemRenderer`); `WidgetDefinition` supports `StyleFiles`/`StyleTypes`, `ScriptFiles`/`ScriptTypes`, `RequiredPolicies`, `RequiresAuthentication`, `RefreshUrl` and `AutoInitialize`. The sample `TemplatePrefixHomeWidget` (`Views/Shared/Components/TemplatePrefixHomeWidget/Default.cshtml`) is rendered with `@(Html.RenderWidget<TemplatePrefixHomeWidget>())`; `IPageWidgetManager` tracks widgets used by the page and theme layouts include `@Html.AbpWidgetStyles()` / `@Html.AbpWidgetScripts()`. Widget wrappers use the upstream `.abp-widget-wrapper` markup consumed by `widget-manager.js`.
+- **Resource pipeline:** `IWebRequestResources` deduplicates resources across bundles/widgets per request path; bundle helpers also accept contributor types (`Html.AbpStyle(typeof(...))`, `Html.AbpScript(typeof(...))`).
 
 ## Frontend notes
 

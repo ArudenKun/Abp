@@ -63,6 +63,7 @@ try {
             }
 
             $appRoot = Join-Path $OutputPath $name
+            $safeName = $name.Replace('.', '')
             $webRoot = Join-Path (Join-Path $appRoot 'src') "$name.Web"
             $sharedViews = Join-Path $webRoot 'Views\Shared'
             $content = Join-Path $webRoot 'Content'
@@ -104,6 +105,8 @@ try {
             Assert-Condition ($layout -match 'Html\.AbpStyleBundle') "Layout does not use the style bundle helper: $name"
             Assert-Condition ($layout -match 'Html\.AbpScriptBundle\(StandardBundles\.Scripts\.Global\)') "Layout does not use the global script bundle helper: $name"
             Assert-Condition ($layout -match 'Html\.AbpLayoutHook\(LayoutHooks\.Head\.First') "Layout does not render layout hooks: $name"
+            Assert-Condition ($layout -match 'Html\.AbpWidgetStyles\(\)') "Layout does not render widget styles: $name"
+            Assert-Condition ($layout -match 'Html\.AbpWidgetScripts\(\)') "Layout does not render widget scripts: $name"
             Assert-Condition ($layout -match 'Html\.GetBranding\(\)') "Layout does not use branding: $name"
             Assert-Condition ($layout -notmatch '<link[^>]*rel="stylesheet"') "Layout still contains raw stylesheet links: $name"
             Assert-Condition ($layout -notmatch '<script[^>]*src="@Url\.Content\("~/Content/') "Layout still contains raw Content script tags: $name"
@@ -146,6 +149,20 @@ try {
                 Get-Content (Join-Path $sharedViews '_AdminLteHeader.cshtml') -Raw
             }
             Assert-Condition ($toolbarHost -match 'Html\.AbpToolbar\(StandardToolbars\.Main\)') "Navigation does not render the main toolbar: $name"
+            $widgetFile = Get-ChildItem -LiteralPath (Join-Path $webRoot 'Widgets') -Filter '*HomeWidget.cs' -File -ErrorAction SilentlyContinue | Select-Object -First 1
+            Assert-Condition ($null -ne $widgetFile) "Home widget was not found for $name"
+            $widgetSource = Get-Content -LiteralPath $widgetFile.FullName -Raw
+            Assert-Condition ($widgetSource -notmatch 'TemplatePrefix') "Home widget still contains TemplatePrefix: $name"
+            Assert-Condition ($widgetSource -match ':\s*AbpWidget') "Home widget does not derive from AbpWidget: $name"
+            Assert-Condition ($widgetSource -match 'RenderPartial\(') "Home widget does not render its partial view: $name"
+            Assert-PathExists (Join-Path $webRoot "Views\Shared\Components\$($safeName)HomeWidget\Default.cshtml")
+            Assert-PathExists (Join-Path $webRoot 'Content\css\template-home-widget.css')
+            Assert-PathExists (Join-Path $webRoot 'Content\abp\widgets\template-home-widget.js')
+            $widgetJs = Get-Content (Join-Path $webRoot 'Content\abp\widgets\template-home-widget.js') -Raw
+            Assert-Condition ($widgetJs -notmatch 'TemplatePrefix') "Home widget script still contains TemplatePrefix: $name"
+            Assert-Condition ($widgetJs -match "abp\.widgets\.$($safeName)Home\s*=") "Home widget script does not register the generated widget: $name"
+            $homeView = Get-Content (Join-Path $webRoot 'Views\Home\Index.cshtml') -Raw
+            Assert-Condition ($homeView -match 'RenderWidget<') "Home view does not render the generated widget: $name"
 
             $webConfigPath = Join-Path $webRoot 'Web.config'
             $webConfig = Get-Content $webConfigPath -Raw

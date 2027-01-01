@@ -65,6 +65,33 @@ public static class AbpBundlingHtmlHelperExtensions
         );
     }
 
+    public static IHtmlString AbpScript(
+        this HtmlHelper htmlHelper,
+        Type bundleContributorType,
+        object? htmlAttributes = null)
+    {
+        Check.NotNull(htmlHelper, nameof(htmlHelper));
+        Check.NotNull(bundleContributorType, nameof(bundleContributorType));
+
+        var services = GetServices(htmlHelper.ViewContext?.HttpContext);
+        var manager = services.GetRequiredService<IBundleManager>();
+        var options = services.GetRequiredService<IOptions<AbpBundlingOptions>>().Value;
+        var bundleName = RegisterContributorBundle(
+            options.ScriptBundles,
+            "script-type",
+            bundleContributorType
+        );
+        var files = AsyncHelper.RunSync(() => manager.GetScriptBundleFilesAsync(bundleName));
+
+        return RenderScriptTags(
+            htmlHelper,
+            manager,
+            files,
+            htmlAttributes,
+            ShouldDefer(options, bundleName)
+        );
+    }
+
     public static string AbpScriptUrl(this UrlHelper urlHelper, string file)
     {
         Check.NotNull(urlHelper, nameof(urlHelper));
@@ -118,6 +145,27 @@ public static class AbpBundlingHtmlHelperExtensions
         return RenderStyleTags(htmlHelper, manager, files, htmlAttributes);
     }
 
+    public static IHtmlString AbpStyle(
+        this HtmlHelper htmlHelper,
+        Type bundleContributorType,
+        object? htmlAttributes = null)
+    {
+        Check.NotNull(htmlHelper, nameof(htmlHelper));
+        Check.NotNull(bundleContributorType, nameof(bundleContributorType));
+
+        var services = GetServices(htmlHelper.ViewContext?.HttpContext);
+        var manager = services.GetRequiredService<IBundleManager>();
+        var options = services.GetRequiredService<IOptions<AbpBundlingOptions>>().Value;
+        var bundleName = RegisterContributorBundle(
+            options.StyleBundles,
+            "style-type",
+            bundleContributorType
+        );
+        var files = AsyncHelper.RunSync(() => manager.GetStyleBundleFilesAsync(bundleName));
+
+        return RenderStyleTags(htmlHelper, manager, files, htmlAttributes);
+    }
+
     private static IServiceProvider GetServices(HttpContextBase? httpContext)
     {
         var services = AbpMvcRequestServicesHelper.GetRequestServices(httpContext);
@@ -140,6 +188,16 @@ public static class AbpBundlingHtmlHelperExtensions
         var normalized = file.Replace('\\', '/');
         var bundleName = $"{prefix}-{normalized}";
         bundles.TryAdd(bundleName, bundle => bundle.AddFiles(file));
+        return bundleName;
+    }
+
+    private static string RegisterContributorBundle(
+        BundleConfigurationCollection bundles,
+        string prefix,
+        Type bundleContributorType)
+    {
+        var bundleName = $"{prefix}-{bundleContributorType.FullName}";
+        bundles.TryAdd(bundleName, bundle => bundle.AddContributors(bundleContributorType));
         return bundleName;
     }
 

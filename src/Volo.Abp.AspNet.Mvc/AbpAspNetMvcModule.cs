@@ -15,6 +15,7 @@ using Volo.Abp.AspNet.Mvc.UI.LayoutHooks;
 using Volo.Abp.AspNet.Mvc.UI.Theme.Shared;
 using Volo.Abp.AspNet.Mvc.UI.Theming;
 using Volo.Abp.AspNet.Mvc.UI.Toolbars;
+using Volo.Abp.AspNet.Mvc.UI.Widgets;
 using Volo.Abp.Ui.Branding;
 using Volo.Abp.AspNet.Mvc.Uow;
 using Volo.Abp.AspNet.Mvc.Validation;
@@ -46,6 +47,7 @@ public class AbpAspNetMvcModule : AbpModule
     public override void PreConfigureServices(ServiceConfigurationContext context)
     {
         context.Services.AddConventionalRegistrar(new AbpMvcConventionalRegistrar());
+        AutoAddWidgets(context.Services);
     }
 
     public override void ConfigureServices(ServiceConfigurationContext context)
@@ -74,11 +76,38 @@ public class AbpAspNetMvcModule : AbpModule
         services.TryAddScoped<IPageLayout, PageLayout>();
         services.TryAddTransient<IToolbarManager, ToolbarManager>();
         services.TryAddTransient<ILayoutHookManager, LayoutHookManager>();
+        services.TryAddScoped<IPageWidgetManager, PageWidgetManager>();
+        services.TryAddTransient<IWidgetManager, WidgetManager>();
         services.TryAddTransient<IAbpMvcModelStateValidator, AbpMvcModelStateValidator>();
         services.TryAddTransient<AbpApplicationConfigurationScriptBuilder>();
         services.TryAddTransient<AbpApplicationLocalizationScriptBuilder>();
         services.TryAddSingleton<IExtensionPropertyAttributeDtoFactory, ExtensionPropertyAttributeDtoFactory>();
         services.TryAddSingleton<ICachedObjectExtensionsDtoService, CachedObjectExtensionsDtoService>();
+    }
+
+    private static void AutoAddWidgets(IServiceCollection services)
+    {
+        var widgetTypes = new System.Collections.Generic.List<System.Type>();
+
+        services.OnRegistered(context =>
+        {
+            if (context.ImplementationType != null &&
+                WidgetAttribute.IsWidget(context.ImplementationType))
+            {
+                widgetTypes.Add(context.ImplementationType);
+            }
+        });
+
+        services.Configure<AbpWidgetOptions>(options =>
+        {
+            foreach (var widgetType in widgetTypes)
+            {
+                if (options.Widgets.Find(widgetType) == null)
+                {
+                    options.Widgets.Add(new WidgetDefinition(widgetType));
+                }
+            }
+        });
     }
 
     public override void OnPostApplicationInitialization(ApplicationInitializationContext context)

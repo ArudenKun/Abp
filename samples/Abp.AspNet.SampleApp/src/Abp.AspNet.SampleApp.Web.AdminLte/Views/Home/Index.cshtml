@@ -1,5 +1,6 @@
 @using Abp.AspNet.SampleApp
 @using Abp.AspNet.SampleApp.Books
+@using Abp.AspNet.SampleApp.Widgets
 @{
     ViewBag.Title = "Home";
 }
@@ -16,12 +17,7 @@
                 </p>
                 <div class="row mb-4">
                     <div class="col-sm-4 mb-3">
-                        <div class="card border-primary">
-                            <div class="card-body">
-                                <div class="text-muted text-uppercase small">Books</div>
-                                <h3 class="mb-0">@ViewBag.BookCount</h3>
-                            </div>
-                        </div>
+                        @(Html.RenderWidget<SampleBookCountWidget>((object)ViewBag.BookCount))
                     </div>
                     <div class="col-sm-4 mb-3">
                         <div class="card border-success">

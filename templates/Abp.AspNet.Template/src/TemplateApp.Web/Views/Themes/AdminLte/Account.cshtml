@@ -28,6 +28,7 @@
     <title>@pageTitle</title>
     @Html.Partial("_IconStyles")
     @Html.AbpStyleBundle("AccountStyles")
+    @Html.AbpWidgetStyles()
     @RenderSection("styles", false)
     @Html.AbpLayoutHook(LayoutHooks.Head.Last, StandardLayouts.Account)
 </head>
@@ -54,6 +55,7 @@
     <script src="@Url.Content("~/Abp/ApplicationConfigurationScript")"></script>
     <script src="@Url.Content("~/Abp/ServiceProxyScript")"></script>
     @Html.AbpScript("~/Content/abp/theme-shared/authentication-state-listener.js")
+    @Html.AbpWidgetScripts()
     @RenderSection("scripts", false)
     @Html.AbpLayoutHook(LayoutHooks.Body.Last, StandardLayouts.Account)
 </body>

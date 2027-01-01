@@ -22,6 +22,7 @@
     <link rel="icon" href="@Url.Content("~/Content/abp/themes/adminlte/favicon.svg")" type="image/svg+xml" />
     <title>@pageTitle</title>
     @Html.AbpStyleBundle(StandardBundles.Styles.Global)
+    @Html.AbpWidgetStyles()
     @RenderSection("styles", false)
     @Html.AbpLayoutHook(LayoutHooks.Head.Last, StandardLayouts.Application)
 </head>
@@ -72,6 +73,7 @@
             trash: 'bi bi-trash'
         };
     </script>
+    @Html.AbpWidgetScripts()
     @RenderSection("scripts", false)
     @Html.AbpLayoutHook(LayoutHooks.Body.Last, StandardLayouts.Application)
 </body>

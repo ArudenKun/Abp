@@ -20,6 +20,7 @@
     <link rel="icon" href="@Url.Content("~/Content/abp/themes/basic/favicon.svg")" type="image/svg+xml" />
     <title>@pageTitle</title>
     @Html.AbpStyleBundle("EmptyStyles")
+    @Html.AbpWidgetStyles()
     @RenderSection("styles", false)
     @Html.AbpLayoutHook(LayoutHooks.Head.Last, StandardLayouts.Empty)
 </head>
@@ -33,6 +34,7 @@
         @Html.AbpLayoutHook(LayoutHooks.PageContent.Last, StandardLayouts.Empty)
     </div>
     @Html.AbpScriptBundle(StandardBundles.Scripts.Global)
+    @Html.AbpWidgetScripts()
     @RenderSection("scripts", false)
     @Html.AbpLayoutHook(LayoutHooks.Body.Last, StandardLayouts.Empty)
 </body>

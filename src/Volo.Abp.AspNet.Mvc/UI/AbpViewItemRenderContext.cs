@@ -45,7 +45,8 @@ internal static class AbpViewItemRenderHelper
         IViewRenderer viewRenderer,
         string? partialViewName,
         Type? componentType,
-        object? model)
+        object? model,
+        string? defaultViewName = null)
     {
         if (!string.IsNullOrWhiteSpace(partialViewName))
         {
@@ -80,16 +81,20 @@ internal static class AbpViewItemRenderHelper
             ));
         }
 
-        var componentName = componentType.Name;
-        if (componentName.EndsWith("ViewComponent", StringComparison.Ordinal))
+        if (string.IsNullOrWhiteSpace(defaultViewName))
         {
-            componentName = componentName.Substring(
-                0,
-                componentName.Length - "ViewComponent".Length
-            );
+            var componentName = componentType.Name;
+            if (componentName.EndsWith("ViewComponent", StringComparison.Ordinal))
+            {
+                componentName = componentName.Substring(
+                    0,
+                    componentName.Length - "ViewComponent".Length
+                );
+            }
+
+            defaultViewName = "~/Views/Shared/Components/" + componentName + "/Default.cshtml";
         }
 
-        var viewName = "~/Views/Shared/Components/" + componentName + "/Default.cshtml";
-        return viewRenderer.RenderPartial(viewContext, viewName, model);
+        return viewRenderer.RenderPartial(viewContext, defaultViewName!, model);
     }
 }
