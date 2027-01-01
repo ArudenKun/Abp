@@ -5,6 +5,7 @@ using Hangfire.Dashboard;
 using Microsoft.Owin;
 using Owin;
 using Volo.Abp.AspNet.Hosting;
+using Volo.Abp.AspNet.Mvc.UI.Bundling;
 using Volo.Abp.AspNet.Owin;
 using Volo.Abp.AspNet.SignalR;
 using Volo.Abp.AspNet.WebApi;
@@ -21,6 +22,8 @@ public class Startup
 {
     public void Configuration(IAppBuilder app)
     {
+        app.UseAbpBundling();
+
         // Keep static files completely outside the ABP OWIN pipeline. IIS/System.Web
         // serves /Content assets directly; this branch is a safety net for hosts that
         // route static requests through OWIN anyway.

@@ -220,17 +220,24 @@ function Remove-LockfilePackageEntries {
     [System.IO.File]::WriteAllText($Path, (($kept -join "`n") + "`n"), $utf8NoBom)
 }
 
-function Write-GeneratedThemeHelper {
+function Update-GeneratedIconClasses {
     param(
-        [Parameter(Mandatory = $true)][string]$Path,
+        [Parameter(Mandatory = $true)][string]$OutputPath,
+        [Parameter(Mandatory = $true)][string]$Name,
+        [Parameter(Mandatory = $true)][string]$SafeName,
         [Parameter(Mandatory = $true)][string]$IconPack
     )
 
-    $existing = [System.IO.File]::ReadAllText($Path)
-    $namespaceMatch = [regex]::Match($existing, 'namespace\s+([^\s\{]+)')
+    $webProjectDirectory = Join-Path (Join-Path $OutputPath 'src') "$Name.Web"
+    $themeHelperPath = Join-Path $webProjectDirectory (($SafeName) + 'Theme.cs')
+    if (-not (Test-Path -LiteralPath $themeHelperPath)) {
+        throw "Generated theme helper was not found at '$themeHelperPath'."
+    }
+
+    $existing = [System.IO.File]::ReadAllText($themeHelperPath)
     $classMatch = [regex]::Match($existing, 'public\s+static\s+class\s+(\w+)')
-    if (-not $namespaceMatch.Success -or -not $classMatch.Success) {
-        throw "Could not detect the theme helper namespace/class in '$Path'."
+    if (-not $classMatch.Success) {
+        throw "Could not detect the theme helper class in '$themeHelperPath'."
     }
 
     $fontAwesomeIcons = [ordered]@{
@@ -290,34 +297,53 @@ function Write-GeneratedThemeHelper {
 
     # For "both", Font Awesome remains the primary class used by views (matching previous behavior).
     $selectedIcons = if ($IconPack -eq 'bootstrap-icons') { $bootstrapIcons } else { $fontAwesomeIcons }
-    $namespace = $namespaceMatch.Groups[1].Value
     $className = $classMatch.Groups[1].Value
-
-    $builder = New-Object System.Text.StringBuilder
-    [void]$builder.AppendLine('using System;')
-    [void]$builder.AppendLine('using System.Collections.Generic;')
-    [void]$builder.AppendLine()
-    [void]$builder.AppendLine("namespace $namespace")
-    [void]$builder.AppendLine('{')
-    [void]$builder.AppendLine("    public static class $className")
-    [void]$builder.AppendLine('    {')
-    [void]$builder.AppendLine('        private static readonly Dictionary<string, string> Icons = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)')
-    [void]$builder.AppendLine('        {')
-    foreach ($entry in $selectedIcons.GetEnumerator()) {
-        [void]$builder.AppendLine("            [`"$($entry.Key)`"] = `"$($entry.Value)`",")
-    }
-    [void]$builder.AppendLine('        };')
-    [void]$builder.AppendLine()
-    [void]$builder.AppendLine('        public static string Icon(string name)')
-    [void]$builder.AppendLine('        {')
-    [void]$builder.AppendLine('            return Icons.TryGetValue(name, out var iconClass) ? iconClass : string.Empty;')
-    [void]$builder.AppendLine('        }')
-    [void]$builder.AppendLine('    }')
-    [void]$builder.AppendLine('}')
-    [void]$builder.AppendLine()
-
     $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-    [System.IO.File]::WriteAllText($Path, $builder.ToString(), $utf8NoBom)
+    $iconPattern = [regex]::Escape($className) + '\.Icon\("([^"]+)"\)'
+    $sourceFiles = Get-ChildItem -LiteralPath $webProjectDirectory -Recurse -File | Where-Object {
+        $_.FullName -notmatch '\\(bin|obj)\\' -and
+        $_.FullName -ne $themeHelperPath -and
+        ($_.Extension -eq '.cshtml' -or $_.Extension -eq '.cs')
+    }
+
+    foreach ($sourceFile in $sourceFiles) {
+        $content = [System.IO.File]::ReadAllText($sourceFile.FullName)
+        $before = $content
+        if ($sourceFile.Extension -eq '.cshtml') {
+            $content = [regex]::Replace($content, '@\(' + $iconPattern + '\)', {
+                param($match)
+                $icon = $selectedIcons[$match.Groups[1].Value]
+                if ($null -eq $icon) { throw "Unknown icon key '$($match.Groups[1].Value)'." }
+                return $icon
+            })
+            $content = [regex]::Replace($content, '@' + $iconPattern, {
+                param($match)
+                $icon = $selectedIcons[$match.Groups[1].Value]
+                if ($null -eq $icon) { throw "Unknown icon key '$($match.Groups[1].Value)'." }
+                return $icon
+            })
+        } else {
+            $content = [regex]::Replace($content, $iconPattern, {
+                param($match)
+                $icon = $selectedIcons[$match.Groups[1].Value]
+                if ($null -eq $icon) { throw "Unknown icon key '$($match.Groups[1].Value)'." }
+                return '"' + $icon + '"'
+            })
+        }
+
+        if ($content -ne $before) {
+            [System.IO.File]::WriteAllText($sourceFile.FullName, $content, $utf8NoBom)
+        }
+    }
+
+    Remove-Item -LiteralPath $themeHelperPath -Force
+
+    $remainingReferences = Get-ChildItem -LiteralPath $webProjectDirectory -Recurse -File | Where-Object {
+        $_.FullName -notmatch '\\(bin|obj)\\'
+    } | Select-String -Pattern ([regex]::Escape($className)) -List
+    if ($remainingReferences) {
+        throw "Generated files still reference the removed theme helper '$className': $($remainingReferences.Path -join ', ')"
+    }
 }
 
 function Update-GeneratedTemplateSelections {
@@ -412,12 +438,11 @@ function Update-GeneratedTemplateSelections {
 
     Remove-GeneratedLinesMatching -Path (Join-Path $webProjectDirectory 'abp.resourcemapping.js') -Patterns $mappingPatterns
 
-    $themeHelperPath = Join-Path $webProjectDirectory (($SafeName) + 'Theme.cs')
-    if (Test-Path -LiteralPath $themeHelperPath) {
-        Write-GeneratedThemeHelper -Path $themeHelperPath -IconPack $IconPack
-    } else {
-        throw "Generated theme helper was not found at '$themeHelperPath'."
-    }
+    Update-GeneratedIconClasses `
+        -OutputPath $OutputPath `
+        -Name $Name `
+        -SafeName $SafeName `
+        -IconPack $IconPack
 }
 
 if ($Name -notmatch '^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$') {

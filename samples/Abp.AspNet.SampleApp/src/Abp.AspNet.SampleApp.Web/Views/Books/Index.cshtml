@@ -11,12 +11,12 @@
             </div>
             <div class="col-md-6 text-end">
                 <button id="ExportBooksToExcelButton" type="button" class="btn btn-secondary">
-                    <i class="@SampleAppUi.Icon("download")"></i> @SampleAppLocalizer.L("ExportToExcel")
+                    <i class="fa fa-download"></i> @SampleAppLocalizer.L("ExportToExcel")
                 </button>
                 @if (Html.IsGranted(SampleAppPermissions.Books.Create))
                 {
                     <button id="NewBookButton" type="button" class="btn btn-primary ms-2">
-                        <i class="@SampleAppUi.Icon("plus")"></i> @SampleAppLocalizer.L("NewBook")
+                        <i class="fa fa-plus"></i> @SampleAppLocalizer.L("NewBook")
                     </button>
                 }
             </div>
@@ -28,5 +28,5 @@
 </div>
 
 @section scripts {
-    <script src="@Url.AssetUrl("~/Views/Books/Index.cshtml.js")"></script>
+    @Html.AbpScript("~/Views/Books/Index.cshtml.js")
 }

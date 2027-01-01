@@ -75,11 +75,11 @@ try {
             Assert-PathExists (Join-Path $sharedViews 'NotFound.cshtml')
             Assert-PathExists (Join-Path $sharedViews '_PageAlerts.cshtml')
             Assert-PathMissing (Join-Path $appRoot '.template.config')
-            $errorView = Get-Content (Join-Path $sharedViews 'Error.cshtml') -Raw
-            $notFoundView = Get-Content (Join-Path $sharedViews 'NotFound.cshtml') -Raw
+            $errorViewContent = Get-Content (Join-Path $sharedViews 'Error.cshtml') -Raw
+            $notFoundViewContent = Get-Content (Join-Path $sharedViews 'NotFound.cshtml') -Raw
             $menuContributor = Get-Content (Join-Path $webRoot "Menus\$($name)MenuContributor.cs") -Raw
-            Assert-Condition ($errorView -notmatch 'TemplatePrefix') "Error view still contains TemplatePrefix: $name"
-            Assert-Condition ($notFoundView -notmatch 'TemplatePrefix') "NotFound view still contains TemplatePrefix: $name"
+            Assert-Condition ($errorViewContent -notmatch 'TemplatePrefix') "Error view still contains TemplatePrefix: $name"
+            Assert-Condition ($notFoundViewContent -notmatch 'TemplatePrefix') "NotFound view still contains TemplatePrefix: $name"
             Assert-Condition ($menuContributor -notmatch 'TemplatePrefix') "Menu contributor still contains TemplatePrefix: $name"
             Assert-Condition ($menuContributor -notmatch 'TemplateApp') "Menu contributor still contains TemplateApp: $name"
             Assert-PathMissing (Join-Path $webRoot 'Views\Shared\_Layout.Basic.cshtml')
@@ -88,13 +88,43 @@ try {
 
             $layout = Get-Content (Join-Path $sharedViews '_Layout.cshtml') -Raw
             Assert-Condition ($layout -notmatch 'IsAdminLte|HasFontAwesome|HasBootstrapIcons|NeedsFontAwesome') "Layout still contains runtime theme/icon conditionals: $name"
+            Assert-Condition ($layout -match 'Html\.AbpStyleBundle') "Layout does not use the style bundle helper: $name"
+            Assert-Condition ($layout -match 'Html\.AbpScriptBundle\(StandardBundles\.Scripts\.Global\)') "Layout does not use the global script bundle helper: $name"
+            Assert-Condition ($layout -notmatch '<link[^>]*rel="stylesheet"') "Layout still contains raw stylesheet links: $name"
+            Assert-Condition ($layout -notmatch '<script[^>]*src="@Url\.Content\("~/Content/') "Layout still contains raw Content script tags: $name"
             Assert-PathExists (Join-Path $sharedViews '_IconStyles.cshtml')
             $iconStyles = Get-Content (Join-Path $sharedViews '_IconStyles.cshtml') -Raw
+            Assert-Condition ($iconStyles -match 'Html\.AbpStyle\(') "Icon stylesheet partial does not use the bundling helper: $name"
+
+            $accountLayout = Get-Content (Join-Path $sharedViews '_AccountLayout.cshtml') -Raw
+            $emptyLayout = Get-Content (Join-Path $sharedViews '_EmptyLayout.cshtml') -Raw
+            Assert-Condition ($accountLayout -match 'Html\.AbpStyleBundle\("AccountStyles"\)') "Account layout does not use AccountStyles: $name"
+            Assert-Condition ($emptyLayout -match 'Html\.AbpStyleBundle\("EmptyStyles"\)') "Empty layout does not use EmptyStyles: $name"
+
+            $webModuleFile = Get-ChildItem -LiteralPath $webRoot -Filter '*WebModule.cs' -File | Select-Object -First 1
+            Assert-Condition ($null -ne $webModuleFile) "Web module was not found for $name"
+            $webModule = Get-Content -LiteralPath $webModuleFile.FullName -Raw
+            Assert-Condition ($webModule -match 'Configure<AbpBundlingOptions>') "Web module does not configure bundling: $name"
+            Assert-Condition ($webModule -match 'ScriptBundles\.Add\(StandardBundles\.Scripts\.Global') "Global script bundle is not configured: $name"
+            Assert-Condition ($webModule -match 'StyleBundles\.Add\(StandardBundles\.Styles\.Global') "Global style bundle is not configured: $name"
+            Assert-Condition ($webModule -match 'ExistingFilesBundleContributor') "Template bundle configuration does not skip pruned files: $name"
+
+            $webConfigPath = Join-Path $webRoot 'Web.config'
+            $webConfig = Get-Content $webConfigPath -Raw
+            Assert-Condition ($webConfig -match 'AbpBundleHandler') "Bundle HTTP handler is not registered for IIS: $name"
+            $viewsConfig = Get-Content (Join-Path $webRoot 'Views\Web.config') -Raw
+            Assert-Condition ($viewsConfig -match 'Volo\.Abp\.AspNet\.Mvc\.UI\.Bundling') "Views Web.config is missing the bundling namespace: $name"
+
+            $usersIndex = Get-Content (Join-Path $webRoot 'Views\Users\Index.cshtml') -Raw
+            Assert-Condition ($usersIndex -match 'Url\.AbpScriptUrl' -and $usersIndex -match 'Html\.AbpScript') "Page/modal scripts do not use the bundling helpers: $name"
+            $booksIndex = Get-Content (Join-Path $webRoot 'Views\Books\Index.cshtml') -Raw
+            Assert-Condition ($booksIndex -match 'Html\.AbpScript') "Page script does not use the bundling helper: $name"
 
             $themeHelper = Get-ChildItem -LiteralPath $webRoot -Filter '*Theme.cs' -File | Select-Object -First 1
-            Assert-Condition ($null -ne $themeHelper) "Theme helper was not found for $name"
-            $helperText = Get-Content -LiteralPath $themeHelper.FullName -Raw
-            Assert-Condition ($helperText -notmatch 'IsAdminLte|HasFontAwesome|HasBootstrapIcons|NeedsFontAwesome|UiTheme|IconPack') "Theme helper still contains unused branches: $name"
+            Assert-Condition ($null -eq $themeHelper) "Custom theme helper was not removed for $name"
+            Assert-Condition ($menuContributor -notmatch '\.Icon\("') "Menu contributor still uses a custom icon helper: $name"
+            Assert-Condition ($booksIndex -notmatch '\.Icon\("') "View still uses a custom icon helper: $name"
+            Assert-Condition ($booksIndex -match 'fa fa-download' -or $booksIndex -match 'bi bi-download') "View is missing direct official icon classes: $name"
 
             $packageJson = Get-Content (Join-Path $webRoot 'package.json') -Raw
             $mapping = Get-Content (Join-Path $webRoot 'abp.resourcemapping.js') -Raw
@@ -129,7 +159,10 @@ try {
                 Assert-PathMissing (Join-Path $content 'libs\bootstrap-icons')
                 Assert-PathMissing $compatPath
                 Assert-Condition ($iconStyles -notmatch 'bootstrap-icons') "Bootstrap Icons link remains in _IconStyles.cshtml: $name"
-                Assert-Condition ($helperText -notmatch 'bi bi-') "Bootstrap Icons mapping remains in theme helper: $name"
+                Assert-Condition ($menuContributor -notmatch 'bi bi-') "Bootstrap Icons classes remain in menu markup: $name"
+                Assert-Condition ($booksIndex -notmatch 'bi bi-') "Bootstrap Icons classes remain in view markup: $name"
+                Assert-Condition ($menuContributor -match 'fa fa-home') "Font Awesome classes missing from menu markup: $name"
+                Assert-Condition ($booksIndex -match 'fa fa-download') "Font Awesome classes missing from view markup: $name"
                 Assert-Condition ($packageJson -notmatch 'bootstrap-icons') "bootstrap-icons remains in package.json: $name"
                 Assert-Condition ($mapping -notmatch 'bootstrap-icons') "bootstrap-icons remains in abp.resourcemapping.js: $name"
                 Assert-Condition ($lockfile -notmatch "bootstrap-icons@|      bootstrap-icons:") "bootstrap-icons remains in pnpm-lock.yaml: $name"
@@ -139,7 +172,10 @@ try {
                 Assert-PathExists $compatPath
                 Assert-Condition ($iconStyles -notmatch 'font-awesome') "Font Awesome link remains in _IconStyles.cshtml: $name"
                 Assert-Condition ($iconStyles -match 'bootstrap-icons-compat\.css') "Compatibility shim is not linked: $name"
-                Assert-Condition ($helperText -notmatch 'fa fa-') "Font Awesome mapping remains in theme helper: $name"
+                Assert-Condition ($menuContributor -notmatch 'fa fa-') "Font Awesome classes remain in menu markup: $name"
+                Assert-Condition ($booksIndex -notmatch 'fa fa-') "Font Awesome classes remain in view markup: $name"
+                Assert-Condition ($menuContributor -match 'bi bi-house-door-fill') "Bootstrap Icons classes missing from menu markup: $name"
+                Assert-Condition ($booksIndex -match 'bi bi-download') "Bootstrap Icons classes missing from view markup: $name"
                 Assert-Condition ($packageJson -notmatch 'fontawesome|@abp/font-awesome') "Font Awesome dependency remains in package.json: $name"
                 Assert-Condition ($mapping -notmatch 'font-awesome|@fortawesome') "Font Awesome mapping remains in abp.resourcemapping.js: $name"
                 Assert-Condition ($lockfile -notmatch "fontawesome|@abp/font-awesome|font-awesome@") "Font Awesome entry remains in pnpm-lock.yaml: $name"
@@ -149,6 +185,8 @@ try {
                 Assert-PathMissing $compatPath
                 Assert-Condition ($iconStyles -match 'font-awesome') "Font Awesome link missing: $name"
                 Assert-Condition ($iconStyles -match 'bootstrap-icons') "Bootstrap Icons link missing: $name"
+                Assert-Condition ($menuContributor -match 'fa fa-home') "Font Awesome classes missing from menu markup: $name"
+                Assert-Condition ($booksIndex -match 'fa fa-download') "Font Awesome classes missing from view markup: $name"
             }
 
             if ($Build) {

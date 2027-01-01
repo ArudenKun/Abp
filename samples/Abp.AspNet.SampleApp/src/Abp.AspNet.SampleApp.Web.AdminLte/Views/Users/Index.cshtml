@@ -5,8 +5,8 @@
 <div id="UsersPage" class="card"
      data-create-modal-url="@Url.Action("CreateModal", "Users")"
      data-edit-modal-url="@Url.Action("EditModal", "Users")"
-     data-create-script-url="@Url.AssetUrl("~/Views/Users/CreateModal.cshtml.js")"
-     data-edit-script-url="@Url.AssetUrl("~/Views/Users/EditModal.cshtml.js")">
+     data-create-script-url="@Url.AbpScriptUrl("~/Views/Users/CreateModal.cshtml.js")"
+     data-edit-script-url="@Url.AbpScriptUrl("~/Views/Users/EditModal.cshtml.js")">
     <div class="card-header">
         <div class="row">
             <div class="col-md-6">
@@ -16,7 +16,7 @@
                 @if (Html.IsGranted("AbpIdentity.Users.Create"))
                 {
                     <button id="CreateUserButton" type="button" class="btn btn-primary">
-                        <i class="@SampleAppUi.Icon("plus")"></i> @SampleAppLocalizer.L("NewUser")
+                        <i class="bi bi-plus-lg"></i> @SampleAppLocalizer.L("NewUser")
                     </button>
                 }
             </div>
@@ -28,5 +28,5 @@
 </div>
 
 @section scripts {
-    <script src="@Url.AssetUrl("~/Views/Users/Index.cshtml.js")"></script>
+    @Html.AbpScript("~/Views/Users/Index.cshtml.js")
 }

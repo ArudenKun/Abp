@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Volo.Abp.AspNet.Bundling;
 using Volo.Abp.AspNet.Mvc.ApplicationConfigurations;
 using Volo.Abp.AspNet.Mvc.ApplicationConfigurations.ObjectExtending;
 using Volo.Abp.AspNet.Mvc.Auditing;
@@ -27,6 +28,7 @@ namespace Volo.Abp.AspNet.Mvc;
 /// </summary>
 [DependsOn(
     typeof(AbpAspNetOwinModule),
+    typeof(AbpAspNetBundlingModule),
     typeof(AbpSettingsModule),
     typeof(AbpFeaturesModule),
     typeof(AbpUiNavigationModule)

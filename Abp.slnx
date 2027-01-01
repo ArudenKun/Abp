@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Volo.Abp.AspNet/Volo.Abp.AspNet.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.Bundling/Volo.Abp.AspNet.Bundling.csproj" />
     <Project Path="src/Volo.Abp.AspNet.Owin/Volo.Abp.AspNet.Owin.csproj" />
     <Project Path="src/Volo.Abp.AspNet.Mvc/Volo.Abp.AspNet.Mvc.csproj" />
     <Project Path="src/Volo.Abp.AspNet.WebApi/Volo.Abp.AspNet.WebApi.csproj" />

@@ -4,7 +4,7 @@
     var isAuthenticated = User != null && User.Identity != null && User.Identity.IsAuthenticated;
 }
 @section styles {
-    <link rel="stylesheet" href="@Url.Content("~/Content/css/getting-started.css")" />
+    @Html.AbpStyle("~/Content/css/getting-started.css")
 }
 
 <div class="getting-started-page">

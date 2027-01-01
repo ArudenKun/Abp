@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Volo.Abp.AspNet.Bundling</AssemblyName>
+    <RootNamespace>Volo.Abp.AspNet.Bundling</RootNamespace>
+    <PackageId>Volo.Abp.AspNet.Bundling</PackageId>
+    <Description>ABP bundling and minification infrastructure for ASP.NET (.NET Framework 4.8).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Volo.Abp.AspNet\Volo.Abp.AspNet.csproj" />
+    <PackageReference Include="Volo.Abp.Minify" />
+    <PackageReference Include="Microsoft.Extensions.FileProviders.Physical" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Web" />
+  </ItemGroup>
+
+</Project>

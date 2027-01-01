@@ -17,6 +17,7 @@ The template keeps the ABP-compatible browser base and client package workflow w
 - Selectable icon pack: Font Awesome (default), Bootstrap Icons, or both
 - ABP-provided JavaScript/CSS from `@abp/*` 11.0.1 packs in `Content/abp` and MVC 5 compatibility/glue in `Content/abp/mvc5`
 - Client package management with pnpm, Gulp, `pnpm-lock.yaml`, `abp.resourcemapping.js` and `gulpfile.js`
+- Modern ABP bundling and minification through `Volo.Abp.AspNet.Bundling` and the official `Volo.Abp.Minify` 11.0.1 package
 
 The template intentionally omits Jobs/Hangfire, BlobStoring pages, VirtualFiles, RealTime/SignalR pages, MailKit, multi-language UI and a language switcher; the English localization resource is still used by Razor views and client scripts. The reusable framework modules for the omitted application features remain in the repository if you want to add them back.
 
@@ -104,7 +105,7 @@ AdminLTE uses the npm `admin-lte` 4.x distribution (`Content/libs/admin-lte`) an
 
 Run `./templates/Test-AbpAspNetTemplate.ps1` to generate and validate all theme/icon-pack combinations (add `-Build` to build every generated app). It verifies unused assets, package mappings, lockfile entries and layout/theme-helper references are pruned.
 
-`New-AbpAspNetApp.ps1` prunes the generated app after template expansion: the selected theme keeps only its own layouts, partials, theme assets and `admin-lte` dependency; the selected icon pack keeps only its own library, links, helper mappings and package/resource-mapping entries. Unused admin/theme/icon files and layout conditionals are removed, and `TemplatePrefixTheme.cs` is reduced to the selected icon map.
+`New-AbpAspNetApp.ps1` prunes the generated app after template expansion: the selected theme keeps only its own layouts, partials, theme assets and `admin-lte` dependency; the selected icon pack keeps only its own library, links and package/resource-mapping entries. Unused admin/theme/icon files and layout conditionals are removed. Icon references in generated Razor views and menu contributors are rewritten to the official icon classes of the selected pack (Font Awesome for `-IconPack both`), and the template-only icon helper file is deleted.
 
 This creates a linked application under `samples/Acme.BookStore`.
 
@@ -449,9 +450,16 @@ pnpm libs:clean  # remove generated Content/libs files
 
 ## Frontend notes
 
-- Static frontend assets under `Content/` use plain `Url.Content` URLs because they are served as versioned library files. View-specific `Views/**/*.cshtml.js` scripts use the shared `Url.AssetUrl` extension from `Volo.Abp.AspNet.Mvc.Extensions` to append a last-write timestamp for cache busting; permission-gated UI uses the `Html.IsGranted` extension (`Volo.Abp.AspNet.Mvc.Authorization`) that resolves `IPermissionChecker` from the current OWIN request.
-- `Content/abp/themes/basic/fonts/lexend/` contains the self-hosted Lexend WOFF2 files used by `googlefonts.css`. No external font service is requested at runtime.
+- Static frontend assets under `Content/` are rendered through the modern ABP bundling helpers instead of plain `Url.Content` links for layouts and pages: layouts use `@Html.AbpStyleBundle(StandardBundles.Styles.Global)` / `@Html.AbpScriptBundle(StandardBundles.Scripts.Global)`, the icon selection partial uses `@Html.AbpStyle(...)`, and view-specific `Views/**/*.cshtml.js` scripts use `@Html.AbpScript(...)` plus `@Url.AbpScriptUrl(...)` for modal script URLs. In `None`/Development mode raw `Content` assets are emitted without cache-busting query strings; view-specific scripts keep a last-write version query. Permission-gated UI uses the `Html.IsGranted` extension (`Volo.Abp.AspNet.Mvc.Authorization`) that resolves `IPermissionChecker` from the current OWIN request.
+- `Content/abp/themes/{basic,adminlte}/fonts/lexend/` contains the self-hosted Lexend WOFF2 files used by the selected theme's `googlefonts.css`. No external font service is requested at runtime.
 - Page scripts live next to their views as `Views/**/*.cshtml.js`; user custom CSS/JS belongs under `Content/css`/`Content/js` or any application folder.
+
+## Bundling and minification
+
+- The generated Web module configures `AbpBundlingOptions` with `GlobalScripts`, `GlobalStyles`, `AccountStyles` and `EmptyStyles`. Because the template prunes unselected theme/icon assets during generation, bundle file lists are contributed through `ExistingFilesBundleContributor`, which only includes files present in the generated web root.
+- `AbpBundlingOptions.Mode` defaults to `Auto`: development (`ASPNETCORE_ENVIRONMENT`/`DOTNET_ENVIRONMENT`/Web.config `Environment` = `Development`) emits raw files, while other environments emit hashed bundles from `/__bundles/...`. `None`, `Bundle` and `BundleAndMinify` can be set explicitly.
+- `Startup` registers `app.UseAbpBundling()` and `Web.config` registers `AbpBundleHttpHandler` for IIS direct requests. Generated bundles support ETag/conditional `304` caching, CSS relative URL rewriting, source file watchers and minifier-failure fallback.
+- The icon stylesheet partial (`_IconStyles.cshtml`) is selected by the generator from the chosen `-IconPack` and serves the selected Font Awesome and/or Bootstrap Icons stylesheets through `@Html.AbpStyle(...)`.
 
 ## Content layout
 

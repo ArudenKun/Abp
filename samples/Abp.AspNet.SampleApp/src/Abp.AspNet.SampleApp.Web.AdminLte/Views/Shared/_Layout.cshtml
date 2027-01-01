@@ -13,24 +13,7 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
     <link rel="icon" href="@Url.Content("~/Content/abp/themes/adminlte/favicon.svg")" type="image/svg+xml" />
     <title>@pageTitle</title>
-    <link rel="stylesheet" href="@Url.Content("~/Content/libs/bootstrap/bootstrap.min.css")" />
-    <link rel="stylesheet" href="@Url.Content("~/Content/libs/bootstrap-icons/font/bootstrap-icons.min.css")" />
-    <link rel="stylesheet" href="@Url.Content("~/Content/css/bootstrap-icons-compat.css")" />
-    <link rel="stylesheet" href="@Url.Content("~/Content/libs/admin-lte/css/adminlte.min.css")" />
-    <link rel="stylesheet" href="@Url.Content("~/Content/libs/datatables/dataTables.bootstrap5.min.css")" />
-    <link rel="stylesheet" href="@Url.Content("~/Content/libs/datatables/responsive.bootstrap5.min.css")" />
-    <link rel="stylesheet" href="@Url.Content("~/Content/abp/theme-shared/datatables-styles.css")" />
-    <link rel="stylesheet" href="@Url.Content("~/Content/abp/theme-shared/date-range-picker-styles.css")" />
-    <link rel="stylesheet" href="@Url.Content("~/Content/css/datatables-extensions.css")" />
-    <link rel="stylesheet" href="@Url.Content("~/Content/abp/core/abp.css")" />
-    <link rel="stylesheet" href="@Url.Content("~/Content/abp/theme-shared/abp-toast.css")" />
-    <link rel="stylesheet" href="@Url.Content("~/Content/libs/sweetalert2/sweetalert2.min.css")" />
-    <link rel="stylesheet" href="@Url.Content("~/Content/libs/select2/css/select2.min.css")" />
-    <link rel="stylesheet" href="@Url.Content("~/Content/libs/select2/css/select2-bootstrap-5-theme.min.css")" />
-    <link rel="stylesheet" href="@Url.Content("~/Content/libs/bootstrap-datepicker/bootstrap-datepicker3.min.css")" />
-    <link rel="stylesheet" href="@Url.Content("~/Content/abp/bootstrap-daterangepicker/daterangepicker.css")" />
-    <link rel="stylesheet" href="@Url.Content("~/Content/abp/themes/adminlte/googlefonts.css")" />
-    <link rel="stylesheet" href="@Url.Content("~/Content/abp/themes/adminlte/layout.css")" />
+    @Html.AbpStyleBundle(StandardBundles.Styles.Global)
     @RenderSection("styles", false)
 </head>
 <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
@@ -64,49 +47,16 @@
         </footer>
     </div>
 
-    <script src="@Url.Content("~/Content/libs/jquery/jquery.min.js")"></script>
-    <script src="@Url.Content("~/Content/libs/bootstrap/bootstrap.bundle.min.js")"></script>
-    <script src="@Url.Content("~/Content/libs/admin-lte/js/adminlte.min.js")"></script>
-    <script src="@Url.Content("~/Content/libs/moment/moment.min.js")"></script>
-    <script src="@Url.Content("~/Content/libs/luxon/luxon.min.js")"></script>
-    <script src="@Url.Content("~/Content/libs/select2/js/select2.min.js")"></script>
-    <script src="@Url.Content("~/Content/abp/bootstrap-datepicker/bootstrap-datepicker.js")"></script>
-    <script src="@Url.Content("~/Content/abp/bootstrap-daterangepicker/daterangepicker.js")"></script>
-    <script src="@Url.Content("~/Content/libs/datatables/dataTables.min.js")"></script>
-    <script src="@Url.Content("~/Content/libs/datatables/dataTables.bootstrap5.min.js")"></script>
-    <script src="@Url.Content("~/Content/libs/datatables/dataTables.responsive.min.js")"></script>
-    <script src="@Url.Content("~/Content/libs/datatables/responsive.bootstrap5.min.js")"></script>
-    <script src="@Url.Content("~/Content/libs/jquery/jquery.validate.min.js")"></script>
-    <script src="@Url.Content("~/Content/abp/jquery-validation/abp.jquery.validate.js")"></script>
-    <script src="@Url.Content("~/Content/abp/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js")"></script>
-    <script src="@Url.Content("~/Content/libs/sweetalert2/sweetalert2.all.min.js")"></script>
-    <script src="@Url.Content("~/Content/abp/core/abp.js")"></script>
-    <script src="@Url.Content("~/Content/abp/jquery/abp.jquery.js")"></script>
-    <script src="@Url.Content("~/Content/abp/mvc5/abp.mvc5.js")"></script>
-    <script src="@Url.Content("~/Content/abp/theme-shared/jquery-extensions.js")"></script>
-    <script src="@Url.Content("~/Content/abp/theme-shared/jquery-form-extensions.js")"></script>
-    <script src="@Url.Content("~/Content/abp/luxon/abp.luxon.js")"></script>
-    <script src="@Url.Content("~/Content/abp/mvc5/abp.ajax.js")"></script>
-    <script src="@Url.Content("~/Content/abp/mvc5/abp.validation.js")"></script>
-    <script src="@Url.Content("~/Content/libs/timeago/timeago.full.min.js")"></script>
-    <script src="@Url.Content("~/Content/abp/timeago/abp.timeago.js")"></script>
-    <script src="@Url.Content("~/Content/abp/theme-shared/abp-sweetalert2.js")"></script>
-    <script src="@Url.Content("~/Content/abp/theme-shared/abp-toast.js")"></script>
-    <script src="@Url.Content("~/Content/abp/theme-shared/dom-event-handlers.js")"></script>
-    <script src="@Url.Content("~/Content/abp/theme-shared/datatables-extensions.js")"></script>
-    <script src="@Url.Content("~/Content/abp/theme-shared/ui-extensions.js")"></script>
-    <script src="@Url.Content("~/Content/abp/theme-shared/modal-manager.js")"></script>
-    <script src="@Url.Content("~/Content/abp/theme-shared/date-range-picker-extensions.js")"></script>
-    <script src="@Url.Content("~/Content/abp/theme-shared/widget-manager.js")"></script>
-    <script src="@Url.Content("~/Content/abp/themes/adminlte/layout.js")"></script>
+    @Html.AbpScriptBundle(StandardBundles.Scripts.Global)
+
     <script src="@Url.Content("~/Abp/ApplicationLocalizationScript")"></script>
     <script src="@Url.Content("~/Abp/ApplicationConfigurationScript")"></script>
     <script src="@Url.Content("~/Abp/ServiceProxyScript")"></script>
-    <script src="@Url.Content("~/Content/abp/theme-shared/authentication-state-listener.js")"></script>
+    @Html.AbpScript("~/Content/abp/theme-shared/authentication-state-listener.js")
     <script>
         window.appIcons = {
-            edit: '@SampleAppUi.Icon("edit")',
-            trash: '@SampleAppUi.Icon("trash")'
+            edit: 'bi bi-pencil-square',
+            trash: 'bi bi-trash'
         };
     </script>
     @RenderSection("scripts", false)

@@ -29,7 +29,7 @@ public class SampleAppMenuContributor : IMenuContributor
                 "SampleApp.Home",
                 l["Menu:Home"].Value,
                 "~/",
-                icon: SampleAppUi.Icon("home"),
+                icon: "bi bi-house-door-fill",
                 order: 1
             )
         );
@@ -38,7 +38,7 @@ public class SampleAppMenuContributor : IMenuContributor
             new ApplicationMenuItem(
                 "SampleApp.BookStore",
                 l["Menu:SampleApp"].Value,
-                icon: SampleAppUi.Icon("book"),
+                icon: "bi bi-book",
                 order: 10
             )
                 .AddItem(
@@ -46,7 +46,7 @@ public class SampleAppMenuContributor : IMenuContributor
                         "SampleApp.Books",
                         l["Menu:Books"].Value,
                         "~/Books",
-                        icon: SampleAppUi.Icon("book")
+                        icon: "bi bi-book"
                     ).RequirePermissions(SampleAppPermissions.Books.Default)
                 )
                 .AddItem(
@@ -54,7 +54,7 @@ public class SampleAppMenuContributor : IMenuContributor
                         "SampleApp.Authors",
                         l["Menu:Authors"].Value,
                         "~/Authors",
-                        icon: SampleAppUi.Icon("userTag")
+                        icon: "bi bi-person-badge"
                     ).RequirePermissions(SampleAppPermissions.Authors.Default)
                 )
         );
@@ -64,7 +64,7 @@ public class SampleAppMenuContributor : IMenuContributor
                 "SampleApp.Blob",
                 l["Blob"].Value,
                 "~/Blob",
-                icon: SampleAppUi.Icon("cloud"),
+                icon: "bi bi-cloud-arrow-up",
                 order: 20
             ).RequirePermissions(SampleAppPermissions.Books.Default)
         );
@@ -74,7 +74,7 @@ public class SampleAppMenuContributor : IMenuContributor
                 "SampleApp.VirtualFiles",
                 l["VirtualFiles"].Value,
                 "~/VirtualFiles",
-                icon: SampleAppUi.Icon("folder"),
+                icon: "bi bi-folder2-open",
                 order: 21
             ).RequirePermissions(SampleAppPermissions.Books.Default)
         );
@@ -84,7 +84,7 @@ public class SampleAppMenuContributor : IMenuContributor
                 "SampleApp.RealTime",
                 l["RealTime"].Value,
                 "~/RealTime",
-                icon: SampleAppUi.Icon("broadcast"),
+                icon: "bi bi-broadcast",
                 order: 22
             ).RequirePermissions(SampleAppPermissions.Books.Default)
         );
@@ -94,7 +94,7 @@ public class SampleAppMenuContributor : IMenuContributor
                 "SampleApp.Jobs",
                 l["Jobs"].Value,
                 "~/Jobs",
-                icon: SampleAppUi.Icon("bolt"),
+                icon: "bi bi-lightning-charge-fill",
                 order: 23
             ).RequirePermissions("AbpIdentity.Users")
         );
@@ -103,7 +103,7 @@ public class SampleAppMenuContributor : IMenuContributor
             new ApplicationMenuItem(
                 "SampleApp.Administration",
                 l["Administration"].Value,
-                icon: SampleAppUi.Icon("users"),
+                icon: "bi bi-people-fill",
                 order: 100
             )
                 .AddItem(
@@ -111,7 +111,7 @@ public class SampleAppMenuContributor : IMenuContributor
                         "SampleApp.Administration.Users",
                         l["Users"].Value,
                         "~/Users",
-                        icon: SampleAppUi.Icon("users")
+                        icon: "bi bi-people-fill"
                     ).RequirePermissions("AbpIdentity.Users")
                 )
                 .AddItem(
@@ -119,7 +119,7 @@ public class SampleAppMenuContributor : IMenuContributor
                         "SampleApp.Administration.Roles",
                         l["Roles"].Value,
                         "~/Roles",
-                        icon: SampleAppUi.Icon("userTag")
+                        icon: "bi bi-person-badge"
                     ).RequirePermissions("AbpIdentity.Roles")
                 )
                 .AddItem(
@@ -127,7 +127,7 @@ public class SampleAppMenuContributor : IMenuContributor
                         "SampleApp.Administration.Permissions",
                         l["Permissions"].Value,
                         "~/Permissions",
-                        icon: SampleAppUi.Icon("key")
+                        icon: "bi bi-key-fill"
                     ).RequirePermissions("AbpIdentity.Roles.ManagePermissions")
                 )
                 .AddItem(
@@ -135,7 +135,7 @@ public class SampleAppMenuContributor : IMenuContributor
                         "SampleApp.Administration.Settings",
                         l["Menu:Settings"].Value,
                         "~/Settings",
-                        icon: SampleAppUi.Icon("key")
+                        icon: "bi bi-key-fill"
                     ).RequirePermissions("AbpSettingManagement.Settings")
                 )
                 .AddItem(
@@ -143,7 +143,7 @@ public class SampleAppMenuContributor : IMenuContributor
                         "SampleApp.Administration.AuditLogs",
                         l["Menu:AuditLogs"].Value,
                         "~/AuditLogs",
-                        icon: SampleAppUi.Icon("gauge")
+                        icon: "bi bi-speedometer2"
                     ).RequirePermissions("AbpAuditLogging")
                 )
                 .AddItem(
@@ -151,7 +151,7 @@ public class SampleAppMenuContributor : IMenuContributor
                         "SampleApp.Administration.Hangfire",
                         "Hangfire Dashboard",
                         "~/hangfire",
-                        icon: SampleAppUi.Icon("gauge"),
+                        icon: "bi bi-speedometer2",
                         target: "_blank"
                     ).RequirePermissions("AbpIdentity.Users")
                 )
@@ -169,7 +169,7 @@ public class SampleAppMenuContributor : IMenuContributor
                 "SampleApp.User.Profile",
                 l["Menu:Profile"].Value,
                 "~/Account/ManageProfile",
-                icon: SampleAppUi.Icon("user"),
+                icon: "bi bi-person-circle",
                 order: 1
             )
         );
@@ -179,7 +179,7 @@ public class SampleAppMenuContributor : IMenuContributor
                 "SampleApp.User.Logout",
                 l["Logout"].Value,
                 "~/Account/Logout",
-                icon: SampleAppUi.Icon("signOut"),
+                icon: "bi bi-box-arrow-right",
                 order: 2
             )
         );

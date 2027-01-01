@@ -83,7 +83,7 @@
 </div>
 
 @section scripts {
-    <script src="@Url.Content("~/Content/libs/signalr/jquery.signalR.min.js")"></script>
+    @Html.AbpScript("~/Content/libs/signalr/jquery.signalR.min.js")
     <script src="@Url.Content("~/signalr/hubs")"></script>
-    <script src="@Url.AssetUrl("~/Views/RealTime/Index.cshtml.js")"></script>
+    @Html.AbpScript("~/Views/RealTime/Index.cshtml.js")
 }

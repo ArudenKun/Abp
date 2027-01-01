@@ -18,7 +18,7 @@
         <ul class="navbar-nav">
             <li class="nav-item">
                 <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button" aria-label="Toggle sidebar">
-                    <i class="@SampleAppUi.Icon("menu")" aria-hidden="true"></i>
+                    <i class="bi bi-list" aria-hidden="true"></i>
                 </a>
             </li>
         </ul>
@@ -27,12 +27,12 @@
             {
                 <li class="nav-item dropdown user-menu">
                     <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="@(SampleAppUi.Icon("user")) user-image d-inline-flex align-items-center justify-content-center" aria-hidden="true"></i>
+                        <i class="bi bi-person-circle user-image d-inline-flex align-items-center justify-content-center" aria-hidden="true"></i>
                         <span class="d-none d-xl-inline">@userName</span>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
                         <li class="user-header text-bg-primary">
-                            <i class="@SampleAppUi.Icon("user") user-avatar-icon d-block mx-auto" aria-hidden="true"></i>
+                            <i class="bi bi-person-circle user-avatar-icon d-block mx-auto" aria-hidden="true"></i>
                             <p>@userName</p>
                         </li>
                         <li class="user-footer">
@@ -58,7 +58,7 @@
             {
                 <li class="nav-item">
                     <a class="nav-link" href="@Url.Action("Login", "Account", new { returnUrl })">
-                        <i class="@SampleAppUi.Icon("signIn") me-1"></i>@SampleAppLocalizer.L("Login")
+                        <i class="bi bi-box-arrow-in-right me-1"></i>@SampleAppLocalizer.L("Login")
                     </a>
                 </li>
             }

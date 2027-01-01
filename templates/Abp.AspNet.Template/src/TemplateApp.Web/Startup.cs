@@ -4,6 +4,7 @@ using System.Web.Http;
 using Microsoft.Owin;
 using Owin;
 using Volo.Abp.AspNet.Hosting;
+using Volo.Abp.AspNet.Mvc.UI.Bundling;
 using Volo.Abp.AspNet.Owin;
 using Volo.Abp.AspNet.WebApi;
 using Volo.Abp.AspNet.WebApi.Swagger;
@@ -17,6 +18,8 @@ public class Startup
 {
     public void Configuration(IAppBuilder app)
     {
+        app.UseAbpBundling();
+
         app.MapWhen(
             context => !IsStaticFileRequest(context.Request),
             abpApp =>

@@ -18,6 +18,8 @@
     <PackageVersion Include="Volo.Abp.AuditLogging.Domain" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.Uow" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.Json.Newtonsoft" Version="11.0.1" />
+    <PackageVersion Include="Volo.Abp.Minify" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.FileProviders.Physical" Version="11.0.0" />
     <PackageVersion Include="Volo.Abp.Http" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.AspNetCore.Abstractions" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.Autofac" Version="11.0.1" />

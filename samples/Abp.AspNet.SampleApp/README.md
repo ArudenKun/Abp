@@ -28,6 +28,7 @@ The default `Abp.AspNet.SampleApp.Web` sample uses the Basic Theme + Font Awesom
 Related reusable packages in the repository (`../../src`):
 
 - `Volo.Abp.AspNet*` and `Volo.Abp.EntityFramework` - ASP.NET/OWIN/MVC/Web API/SignalR/EF6 integration
+- `Volo.Abp.AspNet.Bundling` - modern ABP bundling/minification infrastructure ported to net48 on top of official `Volo.Abp.Minify` 11.0.1
 - `Volo.Abp.AspNet.Identity` - ASP.NET Identity 2.2.4 user/role entities, stores, managers and login manager
 - `Volo.Abp.AspNet.Identity.Application` - modern `IdentityUserAppService` / `IdentityRoleAppService` API
 - `Volo.Abp.AspNet.Identity.Owin` - OWIN cookie authentication and `IdentitySignInManager`
@@ -845,7 +846,7 @@ ASP.NET Boilerplate's real-time feature is ported in `src/Volo.Abp.AspNet.RealTi
 ## Basic Theme port
 
 - Theme assets: `Content/abp/themes/basic/{layout.css,layout.js,googlefonts.css,favicon.svg,logo.svg}` from ABP 11.0.1 Basic Theme.
-- Fonts are self-hosted: `googlefonts.css` defines local `@font-face` rules for the Lexend variable font using WOFF2 files under `Content/abp/themes/basic/fonts/lexend/`. No Google Fonts or other external font requests are made at runtime.
+- Fonts are self-hosted: each theme's `googlefonts.css` defines local `@font-face` rules for the Lexend variable font using WOFF2 files under `Content/abp/themes/basic/fonts/lexend/` and `Content/abp/themes/adminlte/fonts/lexend/`. No Google Fonts or other external font requests are made at runtime.
 - Local front-end packages: Bootstrap 5.3.3, Font Awesome 6.5.2, jQuery 3.7.1, jQuery Validation/Unobtrusive, DataTables 2.3.8 (Bootstrap 5 integration + Responsive 3.0.8), SweetAlert2 11, timeago.js 4.3.1, and Swiper 14.5.0 (`@abp/swiper` 11.0.1 pack mapped to `Content/libs/swiper`).
 - ABP-provided client files: `Content/abp/core/{abp.js,abp.css}`, `Content/abp/jquery/abp.jquery.js`, `Content/abp/jquery-validation/abp.jquery.validate.js`, `Content/abp/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js`, `Content/abp/timeago/abp.timeago.js`, `Content/abp/luxon/abp.luxon.js`, `Content/abp/bootstrap/bootstrap.enable.{tooltips,popovers}.everywhere.js`, ABP-patched `Content/abp/bootstrap-datepicker/bootstrap-datepicker.js`, `Content/abp/bootstrap-daterangepicker/{daterangepicker.js,daterangepicker.css}`, and all upstream Theme.Shared files under `Content/abp/theme-shared/` (`jquery-extensions.js`, `jquery-form-extensions.js`, `abp-sweetalert2.js`, `abp-toast.js`/`.css`, `dom-event-handlers.js`, `datatables-extensions.js`, `datatables-styles.css`, `ui-extensions.js`, `modal-manager.js`, `date-range-picker-extensions.js`/`.css`, `widget-manager.js`, `authentication-state-listener.js`). The AdminLTE sample additionally uses `Content/abp/themes/adminlte`, `Content/libs/admin-lte`, `Content/libs/bootstrap-icons` and `Content/css/bootstrap-icons-compat.css`.
 - MVC 5 compatibility/glue under `Content/abp/mvc5/` only: `abp.mvc5.js` (application-configuration/object-extension metadata adapter and `LinkedList` shim), `abp.ajax.js` (System.Web antiforgery and legacy/MVC 5 error-envelope bridge) and `abp.validation.js` (service-proxy modal validation mapping). Upstream Theme.Shared scripts replace the previous local ports of jQuery extensions, SweetAlert messages, toasts, DOM event handlers, DataTables extensions, modal manager, dynamic forms/widget initialization, UI extensions, date range picker and widget manager.
@@ -855,6 +856,15 @@ ASP.NET Boilerplate's real-time feature is ported in `src/Volo.Abp.AspNet.RealTi
 - Layouts: `_Layout.cshtml` (Application), `_AccountLayout.cshtml` (Account), `_EmptyLayout.cshtml` (Empty).
 - Components as partials: `_MainNavbar.cshtml`, `_PageAlerts.cshtml`.
 - Branding/assets are served from `Content/` and wired in layouts exactly in the Basic Theme style.
+
+## Bundling and minification
+
+- Frontend assets are combined and minified by the ported modern ABP bundling stack: `Volo.Abp.AspNet.Bundling` (bundle configuration, contributors, bundle manager/cache/store and official `Volo.Abp.Minify` 11.0.1 integration) and MVC 5 helpers/middleware in `Volo.Abp.AspNet.Mvc.UI.Bundling`.
+- Bundles are configured in the Web module through `Configure<AbpBundlingOptions>(...)`: `StandardBundles.Scripts.Global` (`GlobalScripts`) and `StandardBundles.Styles.Global` (`GlobalStyles`) for application layouts, plus `AccountStyles` and `EmptyStyles` for the account/empty layouts. Contributors can add files, base bundles, external URLs or dynamic resources, and `ExistingFilesBundleContributor` skips files pruned from a generated template.
+- Razor layouts use `@Html.AbpScriptBundle(...)` and `@Html.AbpStyleBundle(...)`; page scripts use `@Html.AbpScript("~/Views/...cshtml.js")` and modal script URLs use `@Url.AbpScriptUrl(...)`.
+- `AbpBundlingOptions.Mode` defaults to `Auto` (`None` in Development, `BundleAndMinify` in other environments); explicit `None`, `Bundle` and `BundleAndMinify` modes are supported. `DeferScripts`/`DeferScriptsByDefault`, `MinificationIgnoredFiles`, `WatchSourceFiles` and custom bundle folder names are honored.
+- Generated assets are served from `/__bundles/...` with ETag/conditional `304` and long-lived caching by `AbpBundleMiddleware` (`app.UseAbpBundling()` in `Startup`) and `AbpBundleHttpHandler` (registered in `Web.config` for IIS direct routing). CSS `url(...)` references are rewritten relative to the bundle location, source file watching invalidates cached bundles, and minification failures fall back to the original content.
+- In `None`/Development mode raw `Content` assets are emitted without cache-busting query strings; view-specific scripts keep their last-write version query.
 
 ## Development configuration and secrets
 
