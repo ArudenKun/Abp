@@ -82,11 +82,11 @@ pnpm libs:clean    # remove generated libraries only
 Frontend assets live under the ASP.NET Core-style `wwwroot` web root and are served from application-root URLs: `wwwroot/css/site.css` is requested as `/css/site.css`, and `wwwroot/libs/...` as `/libs/...` (the physical `/wwwroot/...` path is not exposed as a URL). Frontend assets follow this layout:
 
 - `wwwroot/abp/` - files copied from ABP 11.0.1 `@abp/*` packages (`core`, `jquery`, `jquery-validation`, `jquery-validation-unobtrusive`, `timeago`, `luxon`, `bootstrap`, `bootstrap-datepicker`, `bootstrap-daterangepicker`). These managed folders are cleaned and re-copied by Gulp.
-- `wwwroot/abp/theme-shared/` - upstream ABP 11.0.1 Theme.Shared client files vendored unchanged: `jquery-extensions.js`, `jquery-form-extensions.js`, `abp-sweetalert2.js`, `abp-toast.js`, `abp-toast.css`, `dom-event-handlers.js`, `datatables-extensions.js`, `datatables-styles.css`, `ui-extensions.js`, `modal-manager.js`, `date-range-picker-extensions.js`, `date-range-picker-styles.css`, `widget-manager.js`, `authentication-state-listener.js`.
+- `wwwroot/abp/theme-shared/` - upstream ABP 11.0.1 Theme.Shared client files vendored unchanged: `jquery-extensions.js`, `jquery-form-extensions.js`, `abp-sweetalert2.js`, `abp-toast.js`, `abp-toast.css`, `dom-event-handlers.js`, `datatables-extensions.js`, `datatables-styles.css`, `ui-extensions.js`, `modal-manager.js`, `date-range-picker-extensions.js`, `date-range-picker-styles.css`, `widget-manager.js`, `authentication-state-listener.js`, plus the local `datatables-extensions.css` action-button companion override.
 - `wwwroot/abp/mvc5/` - System.Web MVC 5 compatibility/glue only (`abp.mvc5.js`, `abp.ajax.js`, `abp.validation.js`). This folder is never touched by `gulp clean`.
 - `wwwroot/abp/themes/basic/` - ABP Basic Theme assets and self-hosted Lexend fonts.
 - `wwwroot/libs/` - pure third-party vendor libraries copied from npm.
-- `wwwroot/css/` and `wwwroot/js/` - application custom code (for example `wwwroot/css/datatables-extensions.css`); page-specific scripts are co-located under `Views/**/*.cshtml.js`.
+- `wwwroot/css/` and `wwwroot/js/` - application custom code (for example `wwwroot/css/sample-book-count-widget.css`); page-specific scripts are co-located under `Views/**/*.cshtml.js`.
 
 `pnpm-workspace.yaml` allows the Font Awesome postinstall attribution script.
 
@@ -654,7 +654,7 @@ var dataTable = $('#BooksTable').DataTable(
 - `abp.libs.datatables.defaultRenderers` provides `boolean`, `date`, `time` and `datetime` renderers using `abp.clock.normalizeToLocaleString`.
 - `rowAction` supports single-button and Bootstrap 5 dropdown actions with `text`, `icon` / `iconClass`, `visible`, `enabled`, `confirmMessage`, `divider`, `displayNameHtml` and `element`.
 - `dataTable.ajax.reloadEx()` reloads server-side data and moves back one page when the last row of the current page was removed.
-- Local assets: DataTables 2.3.8, Bootstrap 5 integration, Responsive 3.0.8, upstream `wwwroot/abp/theme-shared/datatables-styles.css` and small custom `wwwroot/css/datatables-extensions.css` action-button styles. Books and Authors enable DataTables `processing: true` so the built-in DataTables 2 Bootstrap 5 spinner is shown while server-side requests run.
+- Local assets: DataTables 2.3.8, Bootstrap 5 integration, Responsive 3.0.8, upstream `wwwroot/abp/theme-shared/datatables-styles.css` and local companion `wwwroot/abp/theme-shared/datatables-extensions.css` action-button styles. Books and Authors enable DataTables `processing: true` so the built-in DataTables 2 Bootstrap 5 spinner is shown while server-side requests run.
 - `wwwroot/abp/theme-shared/ui-extensions.js` supplies `abp.ui.extensions.tableColumns` and `abp.ui.extensions.entityActions` with upstream `LinkedList` contributors; object-extension columns are appended via `tableColumns.get('sampleApp.book').columns.toArray()` (and `identity.user` / `identity.role` on Users/Roles).
 
 `BookAppService.GetListAsync` handles DataTables sorting (`name asc`, `type desc`, `publishDate`, `price`, `authorId`, `authorName`, comma-separated fields) as well as `filter`, `skipCount` and `maxResultCount`. `BookDto.AuthorName` is derived from the related `Author`; `BookAppService.GetAsync` fills it from `IAuthorRepository` after reading the cached `BookDto` so author renames are reflected, while the `Authors` page uses the same server-side DataTables and Dynamic Forms modal pattern.

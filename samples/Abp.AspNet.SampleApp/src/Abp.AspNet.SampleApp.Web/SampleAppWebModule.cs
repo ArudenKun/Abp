@@ -198,7 +198,7 @@ public class SampleAppWebModule : AbpModule
                     "~/libs/datatables/responsive.bootstrap5.min.css",
                     "~/abp/theme-shared/datatables-styles.css",
                     "~/abp/theme-shared/date-range-picker-styles.css",
-                    "~/css/datatables-extensions.css",
+                    "~/abp/theme-shared/datatables-extensions.css",
                     "~/abp/core/abp.css",
                     "~/abp/theme-shared/abp-toast.css",
                     "~/libs/sweetalert2/sweetalert2.min.css",
