@@ -74,6 +74,9 @@ internal static class MvcTestHttpContextFactory
         requestMock.SetupGet(r => r.Cookies).Returns(cookies);
         requestMock.SetupGet(r => r.InputStream).Returns(Stream.Null);
         requestMock.SetupGet(r => r.Path).Returns(requestPath);
+        requestMock.SetupGet(r => r.AppRelativeCurrentExecutionFilePath)
+            .Returns("~" + requestPath);
+        requestMock.SetupGet(r => r.PathInfo).Returns(string.Empty);
         requestMock.SetupGet(r => r.ApplicationPath).Returns(pathBase);
         requestMock.SetupGet(r => r.RawUrl).Returns(
             pathBase + requestPath +
@@ -91,6 +94,9 @@ internal static class MvcTestHttpContextFactory
         );
 
         var responseMock = new Mock<HttpResponseBase>();
+        responseMock
+            .Setup(r => r.ApplyAppPathModifier(It.IsAny<string>()))
+            .Returns((string value) => value);
         responseMock.SetupGet(r => r.StatusCode).Returns(() => state.StatusCode);
         responseMock.SetupSet(r => r.StatusCode = It.IsAny<int>()).Callback<int>(value => state.StatusCode = value);
         responseMock.SetupGet(r => r.StatusDescription).Returns(() => state.StatusDescription!);

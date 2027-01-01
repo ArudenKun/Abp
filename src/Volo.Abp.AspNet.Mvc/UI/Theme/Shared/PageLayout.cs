@@ -5,6 +5,7 @@ using System.Web.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp;
 using Volo.Abp.AspNet.Mvc.Extensions;
+using Volo.Abp.AspNet.Mvc.Localization;
 using Volo.Abp.AspNet.Mvc.UI;
 
 namespace Volo.Abp.AspNet.Mvc.UI.Theme.Shared;
@@ -93,10 +94,23 @@ public static class PageLayoutHtmlHelperExtensions
         var items = new List<AbpBreadcrumbItem>();
         if (breadCrumb.ShowHome)
         {
+            var homeUrl = "~/";
+            var homeServices = AbpMvcRequestServicesHelper.GetRequestServices(
+                htmlHelper.ViewContext?.HttpContext
+            );
+            if (AbpCultureUrlHelper.TryGetRouteCulture(
+                    htmlHelper.ViewContext?.HttpContext,
+                    htmlHelper.ViewContext?.RequestContext?.RouteData,
+                    homeServices,
+                    out var homeCulture))
+            {
+                homeUrl = AbpCultureUrlHelper.PrefixUrl(homeUrl, homeCulture);
+            }
+
             items.Add(new AbpBreadcrumbItem
             {
                 Text = "Home",
-                Url = new UrlHelper(htmlHelper.ViewContext.RequestContext).Content("~/")
+                Url = new UrlHelper(htmlHelper.ViewContext!.RequestContext).Content(homeUrl)
             });
         }
 
@@ -143,6 +157,18 @@ public static class PageLayoutHtmlHelperExtensions
             return value;
         }
 
-        return new UrlHelper(htmlHelper.ViewContext.RequestContext).Content(value);
+        var services = AbpMvcRequestServicesHelper.GetRequestServices(
+            htmlHelper.ViewContext?.HttpContext
+        );
+        if (AbpCultureUrlHelper.TryGetRouteCulture(
+                htmlHelper.ViewContext?.HttpContext,
+                htmlHelper.ViewContext?.RequestContext?.RouteData,
+                services,
+                out var culture))
+        {
+            value = AbpCultureUrlHelper.PrefixUrl(value, culture);
+        }
+
+        return new UrlHelper(htmlHelper.ViewContext!.RequestContext).Content(value);
     }
 }

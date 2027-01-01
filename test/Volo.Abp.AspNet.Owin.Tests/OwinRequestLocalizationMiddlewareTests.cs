@@ -2,7 +2,10 @@ using System;
 using System.Globalization;
 using System.Threading.Tasks;
 using System.Web;
+using Microsoft.AspNetCore.RequestLocalization;
+using Microsoft.Extensions.DependencyInjection;
 using Owin;
+using Volo.Abp.AspNet.Localization;
 using Volo.Abp.AspNet.Owin;
 using Xunit;
 
@@ -149,6 +152,84 @@ public class OwinRequestLocalizationMiddlewareTests
 
             Assert.Equal("de-DE", CultureInfo.CurrentCulture.Name);
             Assert.Equal("de-DE", CultureInfo.CurrentUICulture.Name);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = originalCulture;
+            CultureInfo.CurrentUICulture = originalUiCulture;
+        }
+    }
+
+    [Fact]
+    public async Task Should_Apply_Route_Culture_And_Persist_Culture_Cookies()
+    {
+        var originalCulture = CultureInfo.CurrentCulture;
+        var originalUiCulture = CultureInfo.CurrentUICulture;
+
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
+
+            string? cultureName = null;
+            string? uiCultureName = null;
+
+            using var host = OwinTestHost.Create(
+                configureServices: services =>
+                {
+                    services.Configure<AbpRequestLocalizationOptions>(options =>
+                    {
+                        options.UseRouteBasedCulture = true;
+                    });
+                },
+                configurePipeline: app => app.Run(context =>
+                {
+                    cultureName = CultureInfo.CurrentCulture.Name;
+                    uiCultureName = CultureInfo.CurrentUICulture.Name;
+                    return Task.CompletedTask;
+                })
+            );
+
+            var context = OwinTestHelper.CreateContext(path: "/fr/Home/Index");
+            await host.InvokeAsync(context);
+
+            Assert.Equal("fr", cultureName);
+            Assert.Equal("fr", uiCultureName);
+            var setCookie = context.Response.Headers.Get("Set-Cookie");
+            Assert.Contains("Abp.Localization.CultureName=fr", setCookie);
+            Assert.Contains(".AspNetCore.Culture=", setCookie);
+            Assert.Equal("en-US", CultureInfo.CurrentCulture.Name);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = originalCulture;
+            CultureInfo.CurrentUICulture = originalUiCulture;
+        }
+    }
+
+    [Fact]
+    public async Task Should_Persist_Query_String_Culture_Cookie()
+    {
+        var originalCulture = CultureInfo.CurrentCulture;
+        var originalUiCulture = CultureInfo.CurrentUICulture;
+
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
+
+            using var host = OwinTestHost.Create(
+                configurePipeline: app => app.Run(_ => Task.CompletedTask)
+            );
+
+            var context = OwinTestHelper.CreateContext(
+                queryString: "culture=fr&ui-culture=tr"
+            );
+            await host.InvokeAsync(context);
+
+            var setCookie = context.Response.Headers.Get("Set-Cookie");
+            Assert.Contains("Abp.Localization.CultureName=fr", setCookie);
+            Assert.Contains(".AspNetCore.Culture=", setCookie);
         }
         finally
         {

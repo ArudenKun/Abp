@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Threading.Tasks;
 using Microsoft.Owin;
 
@@ -10,4 +11,6 @@ namespace Volo.Abp.AspNet.Localization;
 public interface IAbpRequestCultureResolver
 {
     Task<AbpRequestCultureResult> ResolveAsync(IOwinContext context);
+
+    Task<CultureInfo?> ResolveCultureAsync(string? name, bool uiCulture = false);
 }

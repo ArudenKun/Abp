@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Web;
+using Microsoft.AspNetCore.RequestLocalization;
 using Microsoft.Extensions.Options;
 using Microsoft.Owin;
 using Volo.Abp.DependencyInjection;
@@ -22,15 +24,21 @@ namespace Volo.Abp.AspNet.Localization;
 public class AbpRequestCultureResolver : IAbpRequestCultureResolver, ITransientDependency
 {
     protected AbpAspNetLocalizationOptions Options { get; }
+    protected AbpRequestLocalizationOptions RequestLocalizationOptions { get; }
     protected ILanguageProvider LanguageProvider { get; }
     protected ISettingProvider SettingProvider { get; }
 
+    protected virtual bool IsRouteBasedCultureEnabled =>
+        Options.UseRouteBasedCulture || RequestLocalizationOptions.UseRouteBasedCulture;
+
     public AbpRequestCultureResolver(
         IOptions<AbpAspNetLocalizationOptions> options,
+        IOptions<AbpRequestLocalizationOptions> requestLocalizationOptions,
         ILanguageProvider languageProvider,
         ISettingProvider settingProvider)
     {
         Options = options.Value;
+        RequestLocalizationOptions = requestLocalizationOptions.Value;
         LanguageProvider = languageProvider;
         SettingProvider = settingProvider;
     }
@@ -45,9 +53,15 @@ public class AbpRequestCultureResolver : IAbpRequestCultureResolver, ITransientD
         var languages = await LanguageProvider.GetLanguagesAsync();
 
         if (Options.EnableQueryString &&
-            TryResolveFromName(languages, context.Request.Query.Get(Options.CultureName), out var culture, out var uiCulture))
+            TryResolveFromQueryString(context, languages, out var culture, out var uiCulture))
         {
             return new AbpRequestCultureResult(culture, uiCulture, AbpRequestCultureSource.QueryString);
+        }
+
+        if (IsRouteBasedCultureEnabled &&
+            TryResolveFromRoute(context, languages, out culture, out uiCulture))
+        {
+            return new AbpRequestCultureResult(culture, uiCulture, AbpRequestCultureSource.Route);
         }
 
         if (Options.EnableHeader &&
@@ -57,7 +71,7 @@ public class AbpRequestCultureResolver : IAbpRequestCultureResolver, ITransientD
         }
 
         if (Options.EnableCookie &&
-            TryResolveFromName(languages, context.Request.Cookies[Options.CultureName], out culture, out uiCulture))
+            TryResolveFromCookie(context, languages, out culture, out uiCulture))
         {
             return new AbpRequestCultureResult(culture, uiCulture, AbpRequestCultureSource.Cookie);
         }
@@ -79,6 +93,236 @@ public class AbpRequestCultureResolver : IAbpRequestCultureResolver, ITransientD
 
         ResolveFallback(languages, out culture, out uiCulture);
         return new AbpRequestCultureResult(culture, uiCulture, AbpRequestCultureSource.Fallback);
+    }
+
+    public virtual async Task<CultureInfo?> ResolveCultureAsync(
+        string? name,
+        bool uiCulture = false)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return null;
+        }
+
+        var languages = await LanguageProvider.GetLanguagesAsync();
+        var candidate = name!.Trim();
+
+        if (languages.Count == 0)
+        {
+            return TryGetCulture(candidate, out var parsedCulture)
+                ? parsedCulture
+                : null;
+        }
+
+        for (var depth = 0; !string.IsNullOrWhiteSpace(candidate) && depth < 8; depth++)
+        {
+            var language = languages.FirstOrDefault(l =>
+                string.Equals(
+                    uiCulture ? l.UiCultureName : l.CultureName,
+                    candidate,
+                    StringComparison.OrdinalIgnoreCase
+                )
+            );
+
+            if (language != null)
+            {
+                return CultureInfo.GetCultureInfo(
+                    uiCulture ? language.UiCultureName : language.CultureName
+                );
+            }
+
+            if (string.IsNullOrWhiteSpace(candidate))
+            {
+                return null;
+            }
+
+            candidate = GetParentCultureName(candidate);
+        }
+
+        return null;
+    }
+
+    protected virtual bool TryResolveFromQueryString(
+        IOwinContext context,
+        IReadOnlyList<LanguageInfo> languages,
+        out CultureInfo culture,
+        out CultureInfo uiCulture)
+    {
+        if (!string.IsNullOrWhiteSpace(Options.CultureName) &&
+            !string.Equals(Options.CultureName, "culture", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(Options.CultureName, "ui-culture", StringComparison.OrdinalIgnoreCase) &&
+            TryResolveFromSetting(
+                languages,
+                context.Request.Query.Get(Options.CultureName),
+                out culture,
+                out uiCulture))
+        {
+            return true;
+        }
+
+        var cultureName = context.Request.Query.Get("culture");
+        var uiCultureName = context.Request.Query.Get("ui-culture");
+        if (string.IsNullOrWhiteSpace(cultureName) &&
+            string.IsNullOrWhiteSpace(uiCultureName))
+        {
+            culture = null!;
+            uiCulture = null!;
+            return false;
+        }
+
+        if (!string.IsNullOrWhiteSpace(cultureName) &&
+            !string.IsNullOrWhiteSpace(uiCultureName))
+        {
+            if (TryResolveCultureName(languages, cultureName, out var resolvedCulture) &&
+                TryResolveUiCultureName(languages, uiCultureName, out var resolvedUiCulture))
+            {
+                culture = resolvedCulture;
+                uiCulture = resolvedUiCulture;
+                return true;
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(cultureName) &&
+            TryResolveFromName(languages, cultureName, out culture, out uiCulture))
+        {
+            if (!string.IsNullOrWhiteSpace(uiCultureName) &&
+                TryResolveUiCultureName(languages, uiCultureName, out var resolvedUiCulture))
+            {
+                uiCulture = resolvedUiCulture;
+            }
+
+            return true;
+        }
+
+        if (!string.IsNullOrWhiteSpace(uiCultureName) &&
+            TryResolveUiCultureName(languages, uiCultureName, out uiCulture))
+        {
+            ResolveFallback(languages, out culture, out _);
+            return true;
+        }
+
+        culture = null!;
+        uiCulture = null!;
+        return false;
+    }
+
+    protected virtual bool TryResolveFromRoute(
+        IOwinContext context,
+        IReadOnlyList<LanguageInfo> languages,
+        out CultureInfo culture,
+        out CultureInfo uiCulture)
+    {
+        culture = null!;
+        uiCulture = null!;
+
+        var routeCulture = GetRouteCulture(context);
+        if (string.IsNullOrWhiteSpace(routeCulture) || languages.Count == 0)
+        {
+            return false;
+        }
+
+        var language = languages.FirstOrDefault(l =>
+            string.Equals(l.CultureName, routeCulture, StringComparison.OrdinalIgnoreCase)
+        );
+        if (language == null)
+        {
+            return false;
+        }
+
+        culture = CultureInfo.GetCultureInfo(language.CultureName);
+        uiCulture = CultureInfo.GetCultureInfo(language.UiCultureName);
+        return true;
+    }
+
+    protected virtual string? GetRouteCulture(IOwinContext context)
+    {
+        try
+        {
+            var routeValues = HttpContext.Current?
+                .Request?
+                .RequestContext?
+                .RouteData?
+                .Values;
+            if (routeValues != null &&
+                routeValues["culture"] is string routeCulture &&
+                !string.IsNullOrWhiteSpace(routeCulture))
+            {
+                return routeCulture;
+            }
+        }
+        catch
+        {
+            // HttpContext.Current may be unavailable in non-hosted tests.
+        }
+
+        var path = context.Request.Path.HasValue ? context.Request.Path.Value : null;
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return null;
+        }
+
+        var trimmed = path!.TrimStart('/');
+        var slashIndex = trimmed.IndexOf('/');
+        var segment = slashIndex >= 0
+            ? trimmed.Substring(0, slashIndex)
+            : trimmed;
+        return string.IsNullOrWhiteSpace(segment) ? null : segment;
+    }
+
+    protected virtual bool TryResolveFromCookie(
+        IOwinContext context,
+        IReadOnlyList<LanguageInfo> languages,
+        out CultureInfo culture,
+        out CultureInfo uiCulture)
+    {
+        if (TryResolveFromSetting(
+                languages,
+                context.Request.Cookies[Options.CultureName],
+                out culture,
+                out uiCulture))
+        {
+            return true;
+        }
+
+        var aspNetCoreCookie = context.Request.Cookies[
+            AbpRequestCultureCookieHelper.AspNetCoreCultureCookieName
+        ];
+        if (!AbpRequestCultureCookieHelper.TryParseAspNetCoreCookie(
+                aspNetCoreCookie,
+                out var cultureName,
+                out var uiCultureName))
+        {
+            culture = null!;
+            uiCulture = null!;
+            return false;
+        }
+
+        if (!string.IsNullOrWhiteSpace(cultureName) &&
+            !string.IsNullOrWhiteSpace(uiCultureName) &&
+            TryResolveCultureName(languages, cultureName, out var resolvedCulture) &&
+            TryResolveUiCultureName(languages, uiCultureName, out var resolvedUiCulture))
+        {
+            culture = resolvedCulture;
+            uiCulture = resolvedUiCulture;
+            return true;
+        }
+
+        if (!string.IsNullOrWhiteSpace(cultureName) &&
+            TryResolveFromName(languages, cultureName, out culture, out uiCulture))
+        {
+            return true;
+        }
+
+        if (!string.IsNullOrWhiteSpace(uiCultureName) &&
+            TryResolveUiCultureName(languages, uiCultureName, out uiCulture))
+        {
+            culture = uiCulture;
+            return true;
+        }
+
+        culture = null!;
+        uiCulture = null!;
+        return false;
     }
 
     protected virtual bool TryResolveFromName(
@@ -148,7 +392,17 @@ public class AbpRequestCultureResolver : IAbpRequestCultureResolver, ITransientD
             return false;
         }
 
-        var parts = settingValue!.Split(';');
+        var value = settingValue!.Trim();
+        try
+        {
+            value = Uri.UnescapeDataString(value);
+        }
+        catch (UriFormatException)
+        {
+            // Keep the raw value when it is not URL encoded.
+        }
+
+        var parts = value.Split(';');
         if (parts.Length == 1)
         {
             return TryResolveFromName(languages, parts[0], out culture, out uiCulture);

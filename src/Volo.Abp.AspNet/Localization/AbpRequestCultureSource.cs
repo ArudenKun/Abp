@@ -6,6 +6,7 @@ namespace Volo.Abp.AspNet.Localization;
 public enum AbpRequestCultureSource
 {
     QueryString,
+    Route,
     Header,
     Cookie,
     BrowserLanguage,

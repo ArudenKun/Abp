@@ -5,6 +5,7 @@ using Abp.AspNet.SampleApp.Menus;
 using Hangfire;
 using Hangfire.SqlServer;
 using MailKit.Security;
+using Microsoft.AspNetCore.RequestLocalization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
@@ -111,9 +112,9 @@ public class SampleAppWebModule : AbpModule
             );
         });
 
-        Configure<AbpAspNetOwinOptions>(options =>
+        Configure<AbpRequestLocalizationOptions>(options =>
         {
-            options.EnableRequestLocalization = false;
+            options.UseRouteBasedCulture = true;
         });
 
         Configure<AbpAspNetMvcOptions>(options =>

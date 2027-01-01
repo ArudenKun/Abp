@@ -238,6 +238,41 @@ function Test-SampleSite {
         Assert-Condition ($booksHtml -match 'BooksTable') "$Name /Books does not render the books table."
         Assert-Condition ($booksHtml -match 'ExportBooksToExcelButton') "$Name /Books does not render Excel export action."
 
+        $localizedHome = Invoke-SmokeRequest -Uri "$baseUrl/en/" -Session $session
+        $localizedHomeHtml = Get-ResponseText $localizedHome
+        Assert-Condition ($localizedHome.StatusCode -eq 200) "$Name /en/ returned $($localizedHome.StatusCode)."
+        Assert-Condition ($localizedHomeHtml -match 'SampleApp') "$Name /en/ does not contain application branding."
+        Assert-Condition ($localizedHomeHtml -match 'href="/en/Books"') "$Name /en/ does not prefix menu links with the route culture."
+        $routeCultureCookie = $session.Cookies.GetCookies([Uri]$baseUrl)['.AspNetCore.Culture']
+        Assert-Condition ($null -ne $routeCultureCookie) "$Name route culture request did not persist the .AspNetCore.Culture cookie."
+        Assert-Condition ($routeCultureCookie.Value -match 'c(%3D|=)en') "$Name route culture cookie has an unexpected value: $($routeCultureCookie.Value)"
+
+        $localizedBooks = Invoke-SmokeRequest -Uri "$baseUrl/en/Books" -Session $session
+        $localizedBooksHtml = Get-ResponseText $localizedBooks
+        Assert-Condition ($localizedBooks.StatusCode -eq 200) "$Name /en/Books returned $($localizedBooks.StatusCode)."
+        Assert-Condition ($localizedBooksHtml -match 'BooksTable') "$Name /en/Books does not render the books table."
+
+        $switchHandler = [System.Net.Http.HttpClientHandler]::new()
+        $switchHandler.AllowAutoRedirect = $false
+        $switchHandler.UseCookies = $false
+        $switchClient = [System.Net.Http.HttpClient]::new($switchHandler)
+        try {
+            $switchResponse = $switchClient.GetAsync(
+                "$baseUrl/Abp/Languages/Switch?culture=en&uiCulture=en&returnUrl=%2Fen%2FBooks"
+            ).GetAwaiter().GetResult()
+            $switchStatus = [int]$switchResponse.StatusCode
+            $switchLocation = [string]$switchResponse.Headers.Location
+            $switchCookies = ($switchResponse.Headers.GetValues('Set-Cookie') -join '; ')
+            $switchResponse.Dispose()
+        } finally {
+            $switchClient.Dispose()
+            $switchHandler.Dispose()
+        }
+        Assert-Condition ($switchStatus -eq 302) "$Name language switch returned $switchStatus instead of a redirect."
+        Assert-Condition ($switchLocation -match '/en/Books') "$Name language switch redirected to an unexpected location: $switchLocation"
+        Assert-Condition ($switchCookies -match 'Abp\.Localization\.CultureName=en') "$Name language switch did not set the legacy culture cookie."
+        Assert-Condition ($switchCookies -match '\.AspNetCore\.Culture=') "$Name language switch did not set the .AspNetCore.Culture cookie."
+
         $authors = Invoke-SmokeRequest -Uri "$baseUrl/Authors" -Session $session
         Assert-Condition ($authors.StatusCode -eq 200) "$Name /Authors returned $($authors.StatusCode)."
         Assert-Condition ((Get-ResponseText $authors) -match 'AuthorsTable') "$Name /Authors does not render the authors table."

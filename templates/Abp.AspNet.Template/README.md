@@ -500,7 +500,7 @@ The Web project follows ASP.NET Core's `wwwroot` convention: files under `wwwroo
 - `wwwroot/abp/mvc5/` - System.Web MVC 5 compatibility/glue only (`abp.mvc5.js`, `abp.ajax.js`, `abp.validation.js`). Never touched by `gulp clean`.
 - `wwwroot/libs/` - pure third-party vendor libraries copied from npm.
 - `wwwroot/css/` and `wwwroot/js/` - application custom code (`wwwroot/css/datatables-extensions.css` is the project-provided custom stylesheet).
-- Request-localization UI is disabled in the template (`EnableRequestLocalization = false`) and the UI is English-only. `/Abp/ApplicationLocalizationScript` provides the English `TemplatePrefix` resource values (menus, columns, actions, enum labels, confirmations and notifications from `Localization/TemplatePrefix/en.json`) plus `AbpUi` strings required by the upstream Theme.Shared scripts, with culture fallback (for example `en-US` to `en`).
+- URL-based request localization is enabled through `Configure<AbpRequestLocalizationOptions>(options => options.UseRouteBasedCulture = true)` with the `{culture}/{controller}/{action}/{id}` route, `AbpCultureRouteConstraint`, culture-aware URL and menu generation, `/Abp/Languages/Switch` and culture-cookie persistence. Only `en` is configured in `AbpLocalizationOptions.Languages`, so localized URLs use `/en/...` and the UI remains English-only with no language-switcher UI. `/Abp/ApplicationLocalizationScript` provides the English `TemplatePrefix` resource values (menus, columns, actions, enum labels, confirmations and notifications from `Localization/TemplatePrefix/en.json`) plus `AbpUi` strings required by the upstream Theme.Shared scripts, with culture fallback (for example `en-US` to `en`).
 
 ## Logging and correlation IDs
 

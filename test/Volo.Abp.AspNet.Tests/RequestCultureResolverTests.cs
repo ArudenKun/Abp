@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.RequestLocalization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Owin;
 using Volo.Abp.AspNet.Localization;
@@ -296,5 +297,195 @@ public class RequestCultureResolverTests
 
         Assert.Equal("tr", result.Culture.Name);
         Assert.Equal(AbpRequestCultureSource.QueryString, result.Source);
+    }
+
+    [Fact]
+    public async Task Should_Resolve_Modern_Culture_And_UiCulture_Query_Keys()
+    {
+        using var app = TestAppHelper.Create();
+        app.Initialize();
+
+        var context = OwinTestHelper.CreateContext(
+            queryString: "culture=fr&ui-culture=tr"
+        );
+
+        var result = await ResolveAsync(app, context);
+
+        Assert.Equal("fr", result.Culture.Name);
+        Assert.Equal("tr", result.UICulture.Name);
+        Assert.Equal(AbpRequestCultureSource.QueryString, result.Source);
+    }
+
+    [Fact]
+    public async Task Should_Resolve_Culture_From_Route_Only_When_Enabled()
+    {
+        using var disabledApp = TestAppHelper.Create();
+        disabledApp.Initialize();
+
+        var disabledResult = await ResolveAsync(
+            disabledApp,
+            OwinTestHelper.CreateContext(
+                path: "/tr/Home/Index",
+                acceptLanguage: "fr"
+            )
+        );
+
+        Assert.Equal("fr", disabledResult.Culture.Name);
+        Assert.Equal(AbpRequestCultureSource.BrowserLanguage, disabledResult.Source);
+
+        using var enabledApp = TestAppHelper.Create(services =>
+        {
+            services.Configure<AbpRequestLocalizationOptions>(options =>
+            {
+                options.UseRouteBasedCulture = true;
+            });
+        });
+        enabledApp.Initialize();
+
+        var enabledResult = await ResolveAsync(
+            enabledApp,
+            OwinTestHelper.CreateContext(path: "/tr/Home/Index")
+        );
+
+        Assert.Equal("tr", enabledResult.Culture.Name);
+        Assert.Equal("tr", enabledResult.UICulture.Name);
+        Assert.Equal(AbpRequestCultureSource.Route, enabledResult.Source);
+    }
+
+    [Fact]
+    public async Task Should_Respect_Query_Route_And_Cookie_Precedence()
+    {
+        using var app = TestAppHelper.Create(services =>
+        {
+            services.Configure<AbpRequestLocalizationOptions>(options =>
+            {
+                options.UseRouteBasedCulture = true;
+            });
+        });
+        app.Initialize();
+
+        var queryContext = OwinTestHelper.CreateContext(
+            path: "/tr/Home/Index",
+            queryString: "culture=fr"
+        );
+        queryContext.Request.Headers["Cookie"] =
+            AbpAspNetConsts.DefaultCultureNameKey + "=en";
+
+        var queryResult = await ResolveAsync(app, queryContext);
+        Assert.Equal("fr", queryResult.Culture.Name);
+        Assert.Equal(AbpRequestCultureSource.QueryString, queryResult.Source);
+
+        var routeContext = OwinTestHelper.CreateContext(path: "/tr/Home/Index");
+        routeContext.Request.Headers[AbpAspNetConsts.DefaultCultureNameKey] = "fr";
+        routeContext.Request.Headers["Cookie"] =
+            AbpAspNetConsts.DefaultCultureNameKey + "=en";
+
+        var routeResult = await ResolveAsync(app, routeContext);
+        Assert.Equal("tr", routeResult.Culture.Name);
+        Assert.Equal(AbpRequestCultureSource.Route, routeResult.Source);
+
+        var fallbackContext = OwinTestHelper.CreateContext(path: "/unknown/Home/Index");
+        fallbackContext.Request.Headers["Cookie"] =
+            "Abp.Localization.CultureName=en; " +
+            AbpRequestCultureCookieHelper.AspNetCoreCultureCookieName + "=c=fr|uic=tr";
+
+        var fallbackResult = await ResolveAsync(app, fallbackContext);
+        Assert.Equal("en", fallbackResult.Culture.Name);
+        Assert.Equal(AbpRequestCultureSource.Cookie, fallbackResult.Source);
+    }
+
+    [Fact]
+    public async Task Should_Parse_AspNetCore_Culture_Cookie()
+    {
+        using var app = TestAppHelper.Create();
+        app.Initialize();
+
+        var context = OwinTestHelper.CreateContext();
+        context.Request.Headers["Cookie"] =
+            AbpRequestCultureCookieHelper.AspNetCoreCultureCookieName + "=c=fr|uic=tr";
+
+        var result = await ResolveAsync(app, context);
+
+        Assert.Equal("fr", result.Culture.Name);
+        Assert.Equal("tr", result.UICulture.Name);
+        Assert.Equal(AbpRequestCultureSource.Cookie, result.Source);
+    }
+
+    [Fact]
+    public async Task Should_Parse_Url_Encoded_AspNetCore_Culture_Cookie()
+    {
+        using var app = TestAppHelper.Create();
+        app.Initialize();
+
+        var context = OwinTestHelper.CreateContext();
+        context.Request.Headers["Cookie"] =
+            AbpRequestCultureCookieHelper.AspNetCoreCultureCookieName +
+            "=c%3Dfr%7Cuic%3Dtr";
+
+        var result = await ResolveAsync(app, context);
+
+        Assert.Equal("fr", result.Culture.Name);
+        Assert.Equal("tr", result.UICulture.Name);
+        Assert.Equal(AbpRequestCultureSource.Cookie, result.Source);
+    }
+
+    [Fact]
+    public async Task Should_Parse_Url_Encoded_Legacy_Culture_Cookie()
+    {
+        using var app = TestAppHelper.Create();
+        app.Initialize();
+
+        var context = OwinTestHelper.CreateContext();
+        context.Request.Headers["Cookie"] =
+            AbpAspNetConsts.DefaultCultureNameKey + "=fr%3Btr";
+
+        var result = await ResolveAsync(app, context);
+
+        Assert.Equal("fr", result.Culture.Name);
+        Assert.Equal("tr", result.UICulture.Name);
+        Assert.Equal(AbpRequestCultureSource.Cookie, result.Source);
+    }
+
+    [Fact]
+    public async Task Should_Not_Resolve_Invalid_Route_Culture()
+    {
+        using var app = TestAppHelper.Create(services =>
+        {
+            services.Configure<AbpRequestLocalizationOptions>(options =>
+            {
+                options.UseRouteBasedCulture = true;
+            });
+        });
+        app.Initialize();
+
+        var context = OwinTestHelper.CreateContext(
+            path: "/enterprise/Home/Index",
+            acceptLanguage: "fr"
+        );
+        context.Request.Headers[AbpAspNetConsts.DefaultCultureNameKey] = "tr";
+
+        var result = await ResolveAsync(app, context);
+
+        Assert.Equal("tr", result.Culture.Name);
+        Assert.Equal(AbpRequestCultureSource.Header, result.Source);
+    }
+
+    [Fact]
+    public async Task Should_Resolve_Supported_Culture_Names_For_Language_Switch()
+    {
+        using var app = TestAppHelper.Create();
+        app.Initialize();
+
+        var resolver = app.ServiceProvider.GetRequiredService<IAbpRequestCultureResolver>();
+
+        var culture = await resolver.ResolveCultureAsync("fr");
+        var parentCulture = await resolver.ResolveCultureAsync("fr-CA");
+        var unsupported = await resolver.ResolveCultureAsync("de");
+        var uiCulture = await resolver.ResolveCultureAsync("tr", uiCulture: true);
+
+        Assert.Equal("fr", culture?.Name);
+        Assert.Equal("fr", parentCulture?.Name);
+        Assert.Null(unsupported);
+        Assert.Equal("tr", uiCulture?.Name);
     }
 }

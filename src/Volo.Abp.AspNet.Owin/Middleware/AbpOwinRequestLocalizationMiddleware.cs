@@ -14,13 +14,16 @@ public class AbpOwinRequestLocalizationMiddleware
 {
     private readonly IAbpRequestCultureResolver _cultureResolver;
     private readonly AbpAspNetOwinOptions _owinOptions;
+    private readonly AbpAspNetLocalizationOptions _localizationOptions;
 
     public AbpOwinRequestLocalizationMiddleware(
         IAbpRequestCultureResolver cultureResolver,
-        IOptions<AbpAspNetOwinOptions> owinOptions)
+        IOptions<AbpAspNetOwinOptions> owinOptions,
+        IOptions<AbpAspNetLocalizationOptions> localizationOptions)
     {
         _cultureResolver = cultureResolver;
         _owinOptions = owinOptions.Value;
+        _localizationOptions = localizationOptions.Value;
     }
 
     public virtual async Task InvokeAsync(IOwinContext context, Func<Task> next)
@@ -35,6 +38,17 @@ public class AbpOwinRequestLocalizationMiddleware
         }
 
         var result = await _cultureResolver.ResolveAsync(context);
+
+        if (result.Source == AbpRequestCultureSource.QueryString ||
+            result.Source == AbpRequestCultureSource.Route)
+        {
+            AbpRequestCultureCookieHelper.SetCultureCookie(
+                context,
+                _localizationOptions.CultureName,
+                result.Culture,
+                result.UICulture
+            );
+        }
 
         var previousCulture = CultureInfo.CurrentCulture;
         var previousUiCulture = CultureInfo.CurrentUICulture;

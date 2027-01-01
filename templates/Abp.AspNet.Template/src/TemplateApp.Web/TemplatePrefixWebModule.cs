@@ -1,4 +1,5 @@
 using System;
+using Microsoft.AspNetCore.RequestLocalization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
@@ -54,9 +55,9 @@ public class TemplatePrefixWebModule : AbpModule
             });
             options.IgnoredPaths.Add("/hangfire");
         });
-        Configure<AbpAspNetOwinOptions>(options =>
+        Configure<AbpRequestLocalizationOptions>(options =>
         {
-            options.EnableRequestLocalization = false;
+            options.UseRouteBasedCulture = true;
         });
 
         Configure<AbpAspNetMvcOptions>(options =>

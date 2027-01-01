@@ -83,6 +83,18 @@ public class MvcTestController : AbpController
         return Content("simple");
     }
 
+    public ContentResult LocalizationUrls()
+    {
+        _state.ActionExecuted = true;
+        return Content(string.Join(
+            "|",
+            Url.Action("Simple", "MvcTest"),
+            Url.Action("Index", "Home"),
+            Url.Action("Simple"),
+            Url.Action("Simple", new { id = 7 })
+        ));
+    }
+
     public ContentResult AlertsProbe()
     {
         _state.ActionExecuted = true;

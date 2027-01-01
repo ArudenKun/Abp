@@ -8,6 +8,7 @@ using Volo.Abp.AspNet.Mvc.Authorization;
 using Volo.Abp.AspNet.Mvc.Controllers;
 using Volo.Abp.AspNet.Mvc.DependencyInjection;
 using Volo.Abp.AspNet.Mvc.ExceptionHandling;
+using Volo.Abp.AspNet.Mvc.Localization;
 using Volo.Abp.AspNet.Mvc.Security.AntiForgery;
 using Volo.Abp.AspNet.Mvc.UI;
 using Volo.Abp.AspNet.Mvc.UI.Alerts;
@@ -97,6 +98,9 @@ public class AbpAspNetMvcModule : AbpModule
         services.TryAddTransient<IAbpMvcModelStateValidator, AbpMvcModelStateValidator>();
         services.TryAddTransient<AbpApplicationConfigurationScriptBuilder>();
         services.TryAddTransient<AbpApplicationLocalizationScriptBuilder>();
+        services.TryAddEnumerable(
+            ServiceDescriptor.Transient<IMenuItemUrlProvider, AbpCultureMenuItemUrlProvider>()
+        );
         services.TryAddSingleton<IExtensionPropertyAttributeDtoFactory, ExtensionPropertyAttributeDtoFactory>();
         services.TryAddSingleton<ICachedObjectExtensionsDtoService, CachedObjectExtensionsDtoService>();
     }

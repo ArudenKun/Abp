@@ -58,6 +58,17 @@ The MVC 5 integration follows ASP.NET Core's `wwwroot` web-root convention:
 - The web-root folder is configurable through `AbpWebRootOptions.WebRootPath` (default `wwwroot`).
 - Raw web-root assets are emitted without cache-busting query strings; view-specific scripts keep their last-write version query.
 
+## URL-based localization
+
+Setting `Configure<AbpRequestLocalizationOptions>(options => options.UseRouteBasedCulture = true)` enables modern ABP route-based request localization on `net48`:
+
+- Registers the `{culture}/{controller}/{action}/{id}` MVC route guarded by `AbpCultureRouteConstraint`, which only matches cultures configured in `AbpLocalizationOptions.Languages`.
+- Resolves request culture in modern priority (`culture`/`ui-culture` query string or legacy culture key, route culture, legacy header, cookie, `Accept-Language`, default language setting, fallback) and persists route/query culture in both `Abp.Localization.CultureName` and `.AspNetCore.Culture` cookies.
+- Makes `Url.Action`/`Url.RouteUrl` culture-aware in `AbpController` and Razor views (`AbpWebViewPage`/`AbpWebViewPage<TModel>`), and prefixes menu/breadcrumb links with the active route culture.
+- Provides `/Abp/Languages/Switch` (culture validation, cookie update, culture segment/query-string replacement and local redirect) without requiring a language-switcher UI.
+
+The sample and template enable route-based localization with an English-only language list, so `/en/...` URLs work out of the box; add `LanguageInfo` entries to support more cultures.
+
 ## Requirements
 
 - .NET SDK compatible with `net48` builds and the repository `Abp.slnx`

@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.RequestLocalization;
+
 namespace Volo.Abp.AspNet;
 
 /// <summary>
 /// Options for resolving the request culture from an OWIN request.
 /// </summary>
-public class AbpAspNetLocalizationOptions
+public class AbpAspNetLocalizationOptions : AbpRequestLocalizationOptions
 {
     /// <summary>
     /// Query string, header and cookie key used to specify the culture.

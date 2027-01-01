@@ -2,15 +2,20 @@ using System;
 using System.Linq;
 using System.Web.Mvc;
 using System.Web.Routing;
+using Microsoft.AspNetCore.RequestLocalization;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using Volo.Abp.AspNet;
 using Volo.Abp.AspNet.Mvc.Auditing;
 using Volo.Abp.AspNet.Mvc.Authorization;
 using Volo.Abp.AspNet.Mvc.Controllers;
 using Volo.Abp.AspNet.Mvc.ExceptionHandling;
+using Volo.Abp.AspNet.Mvc.Localization;
 using Volo.Abp.AspNet.Mvc.ObjectExtending;
 using Volo.Abp.AspNet.Mvc.Security.AntiForgery;
 using Volo.Abp.AspNet.Mvc.Uow;
 using Volo.Abp.AspNet.Mvc.Validation;
+using Volo.Abp.Localization;
 
 namespace Volo.Abp.AspNet.Mvc;
 
@@ -32,11 +37,17 @@ internal sealed class AbpMvcStaticRegistration : IDisposable
 
     internal const string AbpUiRouteName = "AbpUi";
     private const string AbpUiRouteUrl = "Abp/{action}";
+    internal const string AbpLanguagesRouteName = "AbpLanguages";
+    private const string AbpLanguagesRouteUrl = "Abp/Languages/{action}";
+    internal const string AbpCultureRouteName = "AbpCulture";
+    private const string AbpCultureRouteUrl = "{culture}/{controller}/{action}/{id}";
 
     private readonly IControllerFactory _controllerFactory;
     private readonly IControllerFactory _previousControllerFactory;
     private readonly object[] _filters;
     private readonly RouteBase? _abpUiRoute;
+    private readonly RouteBase? _abpLanguagesRoute;
+    private readonly RouteBase? _cultureRoute;
     private readonly IModelBinderProvider? _modelBinderProvider;
     private bool _disposed;
 
@@ -45,12 +56,16 @@ internal sealed class AbpMvcStaticRegistration : IDisposable
         IControllerFactory previousControllerFactory,
         object[] filters,
         RouteBase? abpUiRoute,
+        RouteBase? abpLanguagesRoute,
+        RouteBase? cultureRoute,
         IModelBinderProvider? modelBinderProvider)
     {
         _controllerFactory = controllerFactory;
         _previousControllerFactory = previousControllerFactory;
         _filters = filters;
         _abpUiRoute = abpUiRoute;
+        _abpLanguagesRoute = abpLanguagesRoute;
+        _cultureRoute = cultureRoute;
         _modelBinderProvider = modelBinderProvider;
     }
 
@@ -80,6 +95,8 @@ internal sealed class AbpMvcStaticRegistration : IDisposable
             AddFilter(errorPageFilter, ErrorPageFilterOrder);
             AddFilter(exceptionFilter, ExceptionFilterOrder);
 
+            var cultureRoute = AddCultureRoute(serviceProvider);
+            var abpLanguagesRoute = AddAbpLanguagesRoute();
             var abpUiRoute = AddAbpUiRoute();
 
             IModelBinderProvider? extraPropertiesBinderProvider = null;
@@ -103,9 +120,78 @@ internal sealed class AbpMvcStaticRegistration : IDisposable
                     antiForgeryFilter
                 },
                 abpUiRoute,
+                abpLanguagesRoute,
+                cultureRoute,
                 extraPropertiesBinderProvider
             );
         }
+    }
+
+    private static RouteBase? AddCultureRoute(IServiceProvider serviceProvider)
+    {
+        var aspNetLocalizationOptions = serviceProvider
+            .GetRequiredService<IOptions<AbpAspNetLocalizationOptions>>()
+            .Value;
+        var requestLocalizationOptions = serviceProvider
+            .GetRequiredService<IOptions<AbpRequestLocalizationOptions>>()
+            .Value;
+        if (!aspNetLocalizationOptions.UseRouteBasedCulture &&
+            !requestLocalizationOptions.UseRouteBasedCulture)
+        {
+            return null;
+        }
+
+        if (RouteTable.Routes.OfType<Route>().Any(route =>
+            string.Equals(route.Url, AbpCultureRouteUrl, StringComparison.OrdinalIgnoreCase)))
+        {
+            return null;
+        }
+
+        var constraint = new AbpCultureRouteConstraint(
+            serviceProvider.GetRequiredService<IOptions<AbpLocalizationOptions>>()
+        );
+        var route = new Route(
+            AbpCultureRouteUrl,
+            new RouteValueDictionary(new
+            {
+                controller = "Home",
+                action = "Index",
+                id = UrlParameter.Optional
+            }),
+            new RouteValueDictionary(new { culture = constraint }),
+            new RouteValueDictionary(),
+            new MvcRouteHandler()
+        );
+
+        RouteTable.Routes.Insert(0, route);
+        return route;
+    }
+
+    private static RouteBase? AddAbpLanguagesRoute()
+    {
+        if (RouteTable.Routes.OfType<Route>().Any(route =>
+            string.Equals(route.Url, AbpLanguagesRouteUrl, StringComparison.OrdinalIgnoreCase)))
+        {
+            return null;
+        }
+
+        var route = new Route(
+            AbpLanguagesRouteUrl,
+            new RouteValueDictionary(new
+            {
+                controller = "AbpLanguages",
+                action = "Switch"
+            }),
+            new RouteValueDictionary(new
+            {
+                action = "Switch"
+            }),
+            new RouteValueDictionary(),
+            new MvcRouteHandler()
+        );
+
+        RouteTable.Routes.Insert(0, route);
+        return route;
     }
 
     private static void AddFilter(object filter, int order)
@@ -172,6 +258,16 @@ internal sealed class AbpMvcStaticRegistration : IDisposable
                 RouteTable.Routes.Remove(_abpUiRoute);
             }
 
+            if (_abpLanguagesRoute != null && RouteTable.Routes.Contains(_abpLanguagesRoute))
+            {
+                RouteTable.Routes.Remove(_abpLanguagesRoute);
+            }
+
+            if (_cultureRoute != null && RouteTable.Routes.Contains(_cultureRoute))
+            {
+                RouteTable.Routes.Remove(_cultureRoute);
+            }
+
             if (_modelBinderProvider != null &&
                 ModelBinderProviders.BinderProviders.Contains(_modelBinderProvider))
             {
@@ -205,11 +301,11 @@ internal sealed class AbpMvcStaticRegistration : IDisposable
 
             var abpRoutes = RouteTable.Routes
                 .OfType<Route>()
-                .Where(route => string.Equals(
-                    route.Url,
-                    AbpUiRouteUrl,
-                    StringComparison.OrdinalIgnoreCase
-                ))
+                .Where(route =>
+                    string.Equals(route.Url, AbpUiRouteUrl, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(route.Url, AbpLanguagesRouteUrl, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(route.Url, AbpCultureRouteUrl, StringComparison.OrdinalIgnoreCase)
+                )
                 .ToArray();
 
             foreach (var route in abpRoutes)

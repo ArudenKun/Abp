@@ -4,10 +4,12 @@ using System.Globalization;
 using System.Text;
 using System.Threading.Tasks;
 using System.Web.Mvc;
+using System.Web.Routing;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Volo.Abp.AspNet.Mvc.Localization;
 using Volo.Abp.AspNet.Mvc.Results;
 using Volo.Abp.AspNet.Mvc.UI.Alerts;
 using Volo.Abp.AspNet.Mvc.UI.Theme.Shared;
@@ -32,6 +34,17 @@ namespace Volo.Abp.AspNet.Mvc.Controllers;
 public abstract class AbpController : Controller, IValidationEnabled
 {
     public IAbpLazyServiceProvider LazyServiceProvider { get; set; } = default!;
+
+    protected override void Initialize(RequestContext requestContext)
+    {
+        base.Initialize(requestContext);
+
+        Url = AbpCultureUrlHelper.Wrap(
+            Url,
+            requestContext,
+            requestContext.HttpContext
+        );
+    }
 
     protected override IActionInvoker CreateActionInvoker()
     {
@@ -264,6 +277,12 @@ public abstract class AbpController : Controller, IValidationEnabled
     {
         EnsureLazyServiceProvider();
         base.OnActionExecuting(filterContext);
+
+        Url = AbpCultureUrlHelper.Wrap(
+            Url,
+            filterContext.RequestContext,
+            filterContext.HttpContext
+        );
     }
 
     private void EnsureLazyServiceProvider()
