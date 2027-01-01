@@ -365,20 +365,7 @@ function Update-GeneratedTemplateSelections {
     $libsDirectory = Join-Path $contentDirectory 'libs'
     $cssDirectory = Join-Path $contentDirectory 'css'
     $sharedViewsDirectory = Join-Path $webProjectDirectory 'Views\Shared'
-
-    $layoutSuffix = if ($UiTheme -eq 'basic') { 'Basic' } else { 'AdminLte' }
-    foreach ($layoutBase in @('_Layout', '_AccountLayout', '_EmptyLayout')) {
-        $variantPath = Join-Path $sharedViewsDirectory "$layoutBase.$layoutSuffix.cshtml"
-        if (-not (Test-Path -LiteralPath $variantPath)) {
-            throw "Generated layout variant was not found at '$variantPath'."
-        }
-
-        Copy-Item -LiteralPath $variantPath -Destination (Join-Path $sharedViewsDirectory "$layoutBase.cshtml") -Force
-    }
-
-    Get-ChildItem -LiteralPath $sharedViewsDirectory -Filter '_Layout.*.cshtml' -File | Remove-Item -Force
-    Get-ChildItem -LiteralPath $sharedViewsDirectory -Filter '_AccountLayout.*.cshtml' -File | Remove-Item -Force
-    Get-ChildItem -LiteralPath $sharedViewsDirectory -Filter '_EmptyLayout.*.cshtml' -File | Remove-Item -Force
+    $themesViewsDirectory = Join-Path $webProjectDirectory 'Views\Themes'
 
     $iconStyleVariant = switch ($IconPack) {
         'font-awesome' { '_IconStyles.FontAwesome.cshtml' }
@@ -396,8 +383,10 @@ function Update-GeneratedTemplateSelections {
     $removeNpmDependencies = @()
     $mappingPatterns = @()
 
+    $webModulePath = Join-Path $webProjectDirectory (($SafeName) + 'WebModule.cs')
     if ($UiTheme -eq 'basic') {
         Remove-GeneratedPath (Join-Path $themeDirectory 'adminlte')
+        Remove-GeneratedPath (Join-Path $themesViewsDirectory 'AdminLte')
         Remove-GeneratedPath (Join-Path $libsDirectory 'admin-lte')
         Remove-GeneratedPath (Join-Path $sharedViewsDirectory '_AdminLteColorMode.cshtml')
         Remove-GeneratedPath (Join-Path $sharedViewsDirectory '_AdminLteHeader.cshtml')
@@ -406,9 +395,12 @@ function Update-GeneratedTemplateSelections {
         $removeNpmDependencies += 'admin-lte'
         $mappingPatterns += '^\s*"@libs/admin-lte",?\s*$'
         $mappingPatterns += '^\s*"@node_modules/admin-lte/'
+        Remove-GeneratedLinesMatching -Path $webModulePath -Patterns @('^\s*options\.AddTheme\(new AdminLteTheme\(\)\);\s*$')
     } else {
         Remove-GeneratedPath (Join-Path $themeDirectory 'basic')
+        Remove-GeneratedPath (Join-Path $themesViewsDirectory 'Basic')
         Remove-GeneratedPath (Join-Path $sharedViewsDirectory '_MainNavbar.cshtml')
+        Remove-GeneratedLinesMatching -Path $webModulePath -Patterns @('^\s*options\.AddTheme\(new BasicTheme\(\)\);\s*$')
     }
 
     if ($IconPack -eq 'font-awesome') {

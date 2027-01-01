@@ -1,18 +1,6 @@
 @using System
 @using System.Linq
-@using Abp.AspNet.SampleApp
-@using Volo.Abp.AspNet.Mvc.UI.Navigation
-@using Volo.Abp.UI.Navigation
-@{
-    var returnUrl = Request.Url != null ? Request.Url.PathAndQuery : "/";
-    var isAuthenticated = User != null && User.Identity != null && User.Identity.IsAuthenticated;
-    var userName = isAuthenticated ? User.Identity.Name : null;
-    var userMenu = Html.GetUserMenu();
-    var userItems = userMenu.Items
-        .Where(item => !string.IsNullOrWhiteSpace(item.Url))
-        .OrderBy(item => item.Order)
-        .ToList();
-}
+@using Volo.Abp.AspNet.Mvc.UI.Toolbars
 <nav class="app-header navbar navbar-expand bg-body">
     <div class="container-fluid">
         <ul class="navbar-nav">
@@ -23,45 +11,7 @@
             </li>
         </ul>
         <ul class="navbar-nav ms-auto">
-            @if (isAuthenticated)
-            {
-                <li class="nav-item dropdown user-menu">
-                    <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="bi bi-person-circle user-image d-inline-flex align-items-center justify-content-center" aria-hidden="true"></i>
-                        <span class="d-none d-xl-inline">@userName</span>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
-                        <li class="user-header text-bg-primary">
-                            <i class="bi bi-person-circle user-avatar-icon d-block mx-auto" aria-hidden="true"></i>
-                            <p>@userName</p>
-                        </li>
-                        <li class="user-footer">
-                            @foreach (var item in userItems)
-                            {
-                                var isLogout = item.Name.IndexOf("Logout", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                               (!string.IsNullOrWhiteSpace(item.Url) &&
-                                                item.Url.IndexOf("Logout", StringComparison.OrdinalIgnoreCase) >= 0);
-                                var buttonClass = isLogout ? "btn btn-outline-danger float-end" : "btn btn-outline-primary float-start";
-                                <a href="@Html.ResolveMenuUrl(item.Url)" class="@buttonClass">
-                                    @if (!string.IsNullOrWhiteSpace(item.Icon))
-                                    {
-                                        <i class="@item.Icon me-1"></i>
-                                    }
-                                    @item.DisplayName
-                                </a>
-                            }
-                        </li>
-                    </ul>
-                </li>
-            }
-            else
-            {
-                <li class="nav-item">
-                    <a class="nav-link" href="@Url.Action("Login", "Account", new { returnUrl })">
-                        <i class="bi bi-box-arrow-in-right me-1"></i>@SampleAppLocalizer.L("Login")
-                    </a>
-                </li>
-            }
+            @Html.AbpToolbar(StandardToolbars.Main)
         </ul>
     </div>
 </nav>

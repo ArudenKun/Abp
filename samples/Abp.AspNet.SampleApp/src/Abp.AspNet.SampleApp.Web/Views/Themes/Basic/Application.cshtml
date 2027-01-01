@@ -1,31 +1,41 @@
-@using TemplateApp
+@using Abp.AspNet.SampleApp
+@using Volo.Abp.AspNet.Mvc.UI.LayoutHooks
+@using Volo.Abp.AspNet.Mvc.UI.Toolbars
+@using Volo.Abp.AspNet.Mvc.UI.Theme.Shared
+@using Volo.Abp.AspNet.Mvc.UI.Theming
 @{
     Layout = null;
-    var appName = TemplatePrefixLocalizer.L("AppName");
-    var pageTitle = ViewBag.Title == null ? appName : ViewBag.Title + " | " + appName;
+    var branding = Html.GetBranding();
+    var appName = branding.AppName;
+    var pageLayout = Html.GetPageLayout();
+    var pageTitleText = Html.GetPageLayoutTitle(ViewBag.Title as string);
+    var pageTitle = string.IsNullOrWhiteSpace(pageTitleText) ? appName : pageTitleText + " | " + appName;
 }
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    @Html.AbpLayoutHook(LayoutHooks.Head.First, StandardLayouts.Application)
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
     <link rel="icon" href="@Url.Content("~/Content/abp/themes/basic/favicon.svg")" type="image/svg+xml" />
     <title>@pageTitle</title>
-    @Html.Partial("_IconStyles")
     @Html.AbpStyleBundle(StandardBundles.Styles.Global)
     @RenderSection("styles", false)
+    @Html.AbpLayoutHook(LayoutHooks.Head.Last, StandardLayouts.Application)
 </head>
 <body class="abp-application-layout">
+    @Html.AbpLayoutHook(LayoutHooks.Body.First, StandardLayouts.Application)
     @Html.AntiForgeryToken()
     @Html.Partial("_MainNavbar")
 
     <div class="container">
         @Html.Partial("_PageAlerts")
+        @Html.AbpPageBreadcrumb()
         <div id="AbpContentToolbar">
             <div class="row mb-2">
                 <div class="col">
-                    <h4>@ViewBag.Title</h4>
+                    <h4>@(pageTitleText ?? string.Empty)</h4>
                 </div>
                 <div class="col">
                     <div class="text-end">
@@ -34,7 +44,9 @@
                 </div>
             </div>
         </div>
+        @Html.AbpLayoutHook(LayoutHooks.PageContent.First, StandardLayouts.Application)
         @RenderBody()
+        @Html.AbpLayoutHook(LayoutHooks.PageContent.Last, StandardLayouts.Application)
     </div>
 
     @Html.AbpScriptBundle(StandardBundles.Scripts.Global)
@@ -45,10 +57,11 @@
     @Html.AbpScript("~/Content/abp/theme-shared/authentication-state-listener.js")
     <script>
         window.appIcons = {
-            edit: '@TemplatePrefixTheme.Icon("edit")',
-            trash: '@TemplatePrefixTheme.Icon("trash")'
+            edit: 'fa fa-edit',
+            trash: 'fa fa-trash'
         };
     </script>
     @RenderSection("scripts", false)
+    @Html.AbpLayoutHook(LayoutHooks.Body.Last, StandardLayouts.Application)
 </body>
 </html>

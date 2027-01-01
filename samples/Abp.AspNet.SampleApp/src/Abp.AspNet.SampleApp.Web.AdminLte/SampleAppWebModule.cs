@@ -6,6 +6,7 @@ using Hangfire;
 using Hangfire.SqlServer;
 using MailKit.Security;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Volo.Abp;
 using Volo.Abp.AspNet.BackgroundJobs.Hangfire;
@@ -15,6 +16,8 @@ using Volo.Abp.AspNet.Hangfire;
 using Volo.Abp.AspNet.Hosting;
 using Volo.Abp.AspNet.Mvc;
 using Volo.Abp.AspNet.Mvc.UI.Theme.Shared;
+using Volo.Abp.AspNet.Mvc.UI.Theming;
+using Volo.Abp.AspNet.Mvc.UI.Toolbars;
 using Volo.Abp.AspNet.Owin;
 using Volo.Abp.AspNet.Security;
 using Volo.Abp.AspNet.RealTime;
@@ -29,6 +32,7 @@ using Volo.Abp.Modularity;
 using Volo.Abp.Settings;
 using Volo.Abp.Threading;
 using Volo.Abp.UI.Navigation;
+using Volo.Abp.Ui.Branding;
 
 namespace Abp.AspNet.SampleApp;
 
@@ -53,6 +57,10 @@ public class SampleAppWebModule : AbpModule
 {
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
+        context.Services.Replace(
+            ServiceDescriptor.Singleton<IBrandingProvider, SampleAppBrandingProvider>()
+        );
+
         Configure<AbpRateLimitingOptions>(options =>
         {
             options.IsEnabled = true;
@@ -115,6 +123,17 @@ public class SampleAppWebModule : AbpModule
         {
             options.ErrorViewUrls["404"] = "~/Views/Shared/NotFound.cshtml";
             options.ErrorViewUrls["500"] = "~/Views/Shared/Error.cshtml";
+        });
+
+        Configure<AbpThemingOptions>(options =>
+        {
+            options.DefaultThemeName = AdminLteTheme.ThemeName;
+            options.AddTheme(new AdminLteTheme());
+        });
+
+        Configure<AbpToolbarOptions>(options =>
+        {
+            options.Contributors.Add(new SampleAppToolbarContributor());
         });
 
         Configure<AbpBundlingOptions>(options =>

@@ -1,6 +1,7 @@
 @using System.Linq
 @using Abp.AspNet.SampleApp
 @using Volo.Abp.AspNet.Mvc.UI.Navigation
+@using Volo.Abp.Ui.Branding
 @using Volo.Abp.UI.Navigation
 @{
     var mainMenu = Html.GetMainMenu();
@@ -12,8 +13,8 @@
 <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
     <div class="sidebar-brand">
         <a href="@Url.Content("~/")" class="brand-link">
-            <img src="@Url.Content("~/Content/abp/themes/adminlte/logo.svg")" class="brand-image" alt="@SampleAppLocalizer.L("AppName")" />
-            <span class="brand-text fw-light">@SampleAppLocalizer.L("AppName")</span>
+            <img src="@(Url.ResolveBrandingUrl(Html.GetBranding().LogoUrl) is var logo && !string.IsNullOrWhiteSpace(logo) ? logo : Url.Content("~/Content/abp/themes/adminlte/logo.svg"))" class="brand-image" alt="@Html.GetBranding().AppName" />
+            <span class="brand-text fw-light">@Html.GetBranding().AppName</span>
         </a>
     </div>
     <div class="sidebar-wrapper">

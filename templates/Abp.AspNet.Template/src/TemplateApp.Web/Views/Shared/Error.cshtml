@@ -1,7 +1,7 @@
 @using TemplateApp
 @model Volo.Abp.AspNet.Mvc.ExceptionHandling.AbpMvcErrorViewModel
 @{
-    Layout = "~/Views/Shared/_EmptyLayout.cshtml";
+    Layout = Html.GetThemeLayout(StandardLayouts.Empty);
     var title = TemplatePrefixLocalizer.L("Errors:InternalServerTitle");
     var errorMessage = Model.ErrorInfo?.Message;
     var errorDetails = Model.ErrorInfo?.Details;

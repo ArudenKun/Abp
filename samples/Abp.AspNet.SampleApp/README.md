@@ -855,9 +855,13 @@ ASP.NET Boilerplate's real-time feature is ported in `src/Volo.Abp.AspNet.RealTi
 - Page-specific scripts are co-located with views following the modern ABP convention: `Views/Books/Index.cshtml.js`, `Views/Authors/Index.cshtml.js`, and the equivalent Roles, Users, Home, Permissions, RealTime, Blob, Jobs and VirtualFiles scripts. Book/Author create/edit modals are standard partial views submitted to MVC POST actions and need no modal script; Users/Roles modals still load their co-located modal scripts through `scriptUrl`. URLs that require Razor routing are passed through `data-*` attributes. `Content/abp/mvc5/abp.validation.js` remains the validation mapping helper for those modal scripts, not an ABP framework script.
 - `Views/Web.config` allows only `.js` and `.css` static files under `Views` through `System.Web.StaticFileHandler`; Razor `.cshtml` files remain blocked by `BlockViewHandler`. `Views/**/*.js` are included as Web project content so they are served and published in Release builds.
 - ABP 11 frontend alignment: Toastr was removed (ABP now uses its own toast implementation), and legacy jQuery timeago was replaced by `timeago.js` plus `@abp/timeago` (`abp.timeago.js`). The Jobs page renders worker/report timestamps with `<time class="timeago">`, and the RealTime online-client table renders and refreshes relative connection times through the DOM MutationObserver integration.
-- Layouts: `_Layout.cshtml` (Application), `_AccountLayout.cshtml` (Account), `_EmptyLayout.cshtml` (Empty).
-- Components as partials: `_MainNavbar.cshtml`, `_PageAlerts.cshtml`.
-- Branding/assets are served from `Content/` and wired in layouts exactly in the Basic Theme style.
+- Theme layouts: `Views/Themes/Basic/{Application,Account,Empty}.cshtml` in the Basic sample and `Views/Themes/AdminLte/{Application,Account,Empty}.cshtml` in the AdminLTE sample, resolved through `IThemeManager` / `ITheme` (`BasicTheme`, `AdminLteTheme`) and `AbpThemingOptions` (`DefaultThemeName`, `AddTheme`); `_ViewStart.cshtml` and account/error views use `Html.GetThemeLayout(StandardLayouts.*)` instead of hard-coded layout paths.
+- Branding: `IBrandingProvider` / official `DefaultBrandingProvider` is replaced by `SampleAppBrandingProvider` (`AppName`, `LogoUrl`, `LogoReverseUrl`); layouts and navigation resolve branding via `Html.GetBranding()` and `Url.ResolveBrandingUrl(...)` / `ResolveBrandingCssUrl(...)`.
+- Page header: scoped `IPageLayout` (`PageLayoutContent.Title`, `MenuItemName`, `BreadCrumb`) is exposed through `AbpController.PageLayout`; layouts render the page title, breadcrumbs via `Html.AbpPageBreadcrumb()`, and `Html.IsMenuActive(...)` honors `MenuItemName`.
+- Toolbars: `IToolbarContributor` / `IToolbarManager` / `StandardToolbars.Main` render contributed view items through `IViewRenderer`; `SampleAppToolbarContributor` registers the theme user menu partial, and layouts render `@Html.AbpToolbar(StandardToolbars.Main)` (the user menu remains top-right).
+- Layout hooks: `AbpLayoutHookOptions` (`LayoutHooks.Head.First/Last`, `Body.First/Last`, `PageContent.First/Last`) and `ILayoutHookManager` are rendered in all theme layouts with `@Html.AbpLayoutHook(...)`; items can be partial views or `IAbpViewItemRenderer` components.
+- Components as partials: `_MainNavbar.cshtml`, `_PageAlerts.cshtml`, `_AdminLteHeader.cshtml`, `_AdminLteSidebar.cshtml`.
+- Assets are served from `Content/` and wired into theme layouts.
 
 ## Bundling and minification
 
@@ -878,7 +882,7 @@ ASP.NET Boilerplate's real-time feature is ported in `src/Volo.Abp.AspNet.RealTi
 ## Global exception and not-found pages
 
 - MVC/JSON/AJAX and Web API exceptions continue to use the ABP JSON error pipeline (`AbpMvcExceptionFilter` / `AbpApiExceptionFilter`); modern error JSON is the default and `AbpAspNetOptions.UseLegacyAjaxResponse` enables the legacy envelope.
-- Non-JSON HTML requests render themed pages through `ErrorController` and `Views/Shared/{Error,NotFound}.cshtml` using `_EmptyLayout.cshtml`; no `customErrors` setting is required.
+- Non-JSON HTML requests render themed pages through `ErrorController` and `Views/Shared/{Error,NotFound}.cshtml` using the selected theme's `Empty` layout (`Views/Themes/<Theme>/Empty.cshtml`); no `customErrors` setting is required.
 - Unhandled action/view exceptions return HTTP 500 with a generic localized message. `UserFriendlyException` / business exceptions show their safe message and details; stack traces and internal exception details remain in logs.
 - Unhandled exceptions outside MVC filters (for example missing controllers such as `/TestPage`) are handled by `AbpWebApplication.Application_Error` through `IAbpWebErrorHandler` and `AbpMvcWebErrorHandler`, which internally transfer to `/Error` or `/Error/NotFound` while preserving 404/500 status codes.
 - `HttpNotFound()` results on HTML requests are converted to the not-found page by `AbpMvcErrorPageFilter`. API, AJAX, JSON, SignalR, Hangfire, Swagger, static-asset and child-action responses are left unchanged.

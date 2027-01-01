@@ -1,0 +1,61 @@
+@using Abp.AspNet.SampleApp
+@using Volo.Abp.AspNet.Mvc.UI.LayoutHooks
+@using Volo.Abp.AspNet.Mvc.UI.Toolbars
+@using Volo.Abp.AspNet.Mvc.UI.Theme.Shared
+@using Volo.Abp.AspNet.Mvc.UI.Theming
+@{
+    Layout = null;
+    var branding = Html.GetBranding();
+    var appName = branding.AppName;
+    var pageLayout = Html.GetPageLayout();
+    var pageTitleText = Html.GetPageLayoutTitle(ViewBag.Title as string);
+    var pageTitle = string.IsNullOrWhiteSpace(pageTitleText) ? appName : pageTitleText;
+    var logoUrl = Url.ResolveBrandingUrl(branding.LogoUrl);
+    if (string.IsNullOrWhiteSpace(logoUrl))
+    {
+        logoUrl = Url.Content("~/Content/abp/themes/basic/logo.svg");
+    }
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    @Html.AbpLayoutHook(LayoutHooks.Head.First, StandardLayouts.Account)
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <link rel="icon" href="@Url.Content("~/Content/abp/themes/basic/favicon.svg")" type="image/svg+xml" />
+    <title>@pageTitle</title>
+    @Html.AbpStyleBundle("AccountStyles")
+    @RenderSection("styles", false)
+    @Html.AbpLayoutHook(LayoutHooks.Head.Last, StandardLayouts.Account)
+</head>
+<body class="abp-account-layout">
+    @Html.AbpLayoutHook(LayoutHooks.Body.First, StandardLayouts.Account)
+    @Html.Partial("_MainNavbar")
+
+    <div class="container">
+        <div class="row">
+            <div class="col mx-auto mb-5" style="max-width: 440px">
+                <div class="brand-container">
+                    <img class="brand-logo" src="@logoUrl" alt="@appName" />
+                    <h2 class="brand-text">@appName</h2>
+                </div>
+                @Html.Partial("_PageAlerts")
+                @Html.AbpPageBreadcrumb()
+                @Html.AbpLayoutHook(LayoutHooks.PageContent.First, StandardLayouts.Account)
+                @RenderBody()
+                @Html.AbpLayoutHook(LayoutHooks.PageContent.Last, StandardLayouts.Account)
+            </div>
+        </div>
+    </div>
+
+    @Html.AbpScriptBundle(StandardBundles.Scripts.Global)
+
+    <script src="@Url.Content("~/Abp/ApplicationLocalizationScript")"></script>
+    <script src="@Url.Content("~/Abp/ApplicationConfigurationScript")"></script>
+    <script src="@Url.Content("~/Abp/ServiceProxyScript")"></script>
+    @Html.AbpScript("~/Content/abp/theme-shared/authentication-state-listener.js")
+    @RenderSection("scripts", false)
+    @Html.AbpLayoutHook(LayoutHooks.Body.Last, StandardLayouts.Account)
+</body>
+</html>

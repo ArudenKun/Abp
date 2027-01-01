@@ -1,6 +1,7 @@
 @using System.Linq
 @using TemplateApp
 @using Volo.Abp.AspNet.Mvc.UI.Navigation
+@using Volo.Abp.Ui.Branding
 @using Volo.Abp.UI.Navigation
 @{
     var mainMenu = Html.GetMainMenu();
@@ -8,12 +9,18 @@
         .Where(item => !string.IsNullOrWhiteSpace(item.Url) || item.Items.Any(child => !string.IsNullOrWhiteSpace(child.Url)))
         .OrderBy(item => item.Order)
         .ToList();
+    var branding = Html.GetBranding();
+    var logoUrl = Url.ResolveBrandingUrl(branding.LogoUrl);
+    if (string.IsNullOrWhiteSpace(logoUrl))
+    {
+        logoUrl = Url.Content("~/Content/abp/themes/adminlte/logo.svg");
+    }
 }
 <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
     <div class="sidebar-brand">
         <a href="@Url.Content("~/")" class="brand-link">
-            <img src="@Url.Content("~/Content/abp/themes/adminlte/logo.svg")" class="brand-image" alt="@TemplatePrefixLocalizer.L("AppName")" />
-            <span class="brand-text fw-light">@TemplatePrefixLocalizer.L("AppName")</span>
+            <img src="@logoUrl" class="brand-image" alt="@branding.AppName" />
+            <span class="brand-text fw-light">@branding.AppName</span>
         </a>
     </div>
     <div class="sidebar-wrapper">

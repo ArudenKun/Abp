@@ -303,16 +303,23 @@ public static class AbpHtmlHelperComponentExtensions
                 li.MergeAttribute("aria-current", "page");
             }
 
+            var itemContent = string.Empty;
+            if (!string.IsNullOrWhiteSpace(item.Icon))
+            {
+                itemContent += "<i class=\"" + HttpUtility.HtmlAttributeEncode(item.Icon) + "\"></i> ";
+            }
+
+            itemContent += Encode(item.Text);
             if (!string.IsNullOrWhiteSpace(item.Url) && !item.Active)
             {
                 var link = new TagBuilder("a");
                 link.MergeAttribute("href", item.Url);
-                link.InnerHtml = Encode(item.Text);
+                link.InnerHtml = itemContent;
                 li.InnerHtml = link.ToString();
             }
             else
             {
-                li.InnerHtml = Encode(item.Text);
+                li.InnerHtml = itemContent;
             }
 
             content.AppendLine(li.ToString());

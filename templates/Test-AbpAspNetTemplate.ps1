@@ -85,19 +85,34 @@ try {
             Assert-PathMissing (Join-Path $webRoot 'Views\Shared\_Layout.Basic.cshtml')
             Assert-PathMissing (Join-Path $webRoot 'Views\Shared\_Layout.AdminLte.cshtml')
             Assert-PathMissing (Join-Path $webRoot 'Views\Shared\_IconStyles.Both.cshtml')
+            Assert-PathMissing (Join-Path $webRoot 'Views\Shared\_Layout.cshtml')
+            Assert-PathMissing (Join-Path $webRoot 'Views\Shared\_AccountLayout.cshtml')
+            Assert-PathMissing (Join-Path $webRoot 'Views\Shared\_EmptyLayout.cshtml')
 
-            $layout = Get-Content (Join-Path $sharedViews '_Layout.cshtml') -Raw
+            $themeViewsName = if ($theme -eq 'basic') { 'Basic' } else { 'AdminLte' }
+            $themeViews = Join-Path $webRoot "Views\Themes\$themeViewsName"
+            Assert-PathExists $themeViews
+            Assert-PathExists (Join-Path $themeViews 'Application.cshtml')
+            Assert-PathExists (Join-Path $themeViews 'Account.cshtml')
+            Assert-PathExists (Join-Path $themeViews 'Empty.cshtml')
+            Assert-PathExists (Join-Path $themeViews 'Partials\UserMenu.cshtml')
+            $viewStart = Get-Content (Join-Path $webRoot 'Views\_ViewStart.cshtml') -Raw
+            Assert-Condition ($viewStart -match 'Html\.GetThemeLayout\(StandardLayouts\.Application\)') "ViewStart does not resolve the Application layout from the theme: $name"
+
+            $layout = Get-Content (Join-Path $themeViews 'Application.cshtml') -Raw
             Assert-Condition ($layout -notmatch 'IsAdminLte|HasFontAwesome|HasBootstrapIcons|NeedsFontAwesome') "Layout still contains runtime theme/icon conditionals: $name"
             Assert-Condition ($layout -match 'Html\.AbpStyleBundle') "Layout does not use the style bundle helper: $name"
             Assert-Condition ($layout -match 'Html\.AbpScriptBundle\(StandardBundles\.Scripts\.Global\)') "Layout does not use the global script bundle helper: $name"
+            Assert-Condition ($layout -match 'Html\.AbpLayoutHook\(LayoutHooks\.Head\.First') "Layout does not render layout hooks: $name"
+            Assert-Condition ($layout -match 'Html\.GetBranding\(\)') "Layout does not use branding: $name"
             Assert-Condition ($layout -notmatch '<link[^>]*rel="stylesheet"') "Layout still contains raw stylesheet links: $name"
             Assert-Condition ($layout -notmatch '<script[^>]*src="@Url\.Content\("~/Content/') "Layout still contains raw Content script tags: $name"
             Assert-PathExists (Join-Path $sharedViews '_IconStyles.cshtml')
             $iconStyles = Get-Content (Join-Path $sharedViews '_IconStyles.cshtml') -Raw
             Assert-Condition ($iconStyles -match 'Html\.AbpStyle\(') "Icon stylesheet partial does not use the bundling helper: $name"
 
-            $accountLayout = Get-Content (Join-Path $sharedViews '_AccountLayout.cshtml') -Raw
-            $emptyLayout = Get-Content (Join-Path $sharedViews '_EmptyLayout.cshtml') -Raw
+            $accountLayout = Get-Content (Join-Path $themeViews 'Account.cshtml') -Raw
+            $emptyLayout = Get-Content (Join-Path $themeViews 'Empty.cshtml') -Raw
             Assert-Condition ($accountLayout -match 'Html\.AbpStyleBundle\("AccountStyles"\)') "Account layout does not use AccountStyles: $name"
             Assert-Condition ($emptyLayout -match 'Html\.AbpStyleBundle\("EmptyStyles"\)') "Empty layout does not use EmptyStyles: $name"
 
@@ -108,6 +123,29 @@ try {
             Assert-Condition ($webModule -match 'ScriptBundles\.Add\(StandardBundles\.Scripts\.Global') "Global script bundle is not configured: $name"
             Assert-Condition ($webModule -match 'StyleBundles\.Add\(StandardBundles\.Styles\.Global') "Global style bundle is not configured: $name"
             Assert-Condition ($webModule -match 'ExistingFilesBundleContributor') "Template bundle configuration does not skip pruned files: $name"
+            Assert-Condition ($webModule -match 'Configure<AbpThemingOptions>') "Web module does not configure UI themes: $name"
+            Assert-Condition ($webModule -match "DefaultThemeName\s*=\s*`"$theme`"") "Web module does not select the generated UI theme: $name"
+            $unselectedThemeClass = if ($theme -eq 'basic') { 'AdminLteTheme' } else { 'BasicTheme' }
+            $selectedThemeClass = if ($theme -eq 'basic') { 'BasicTheme' } else { 'AdminLteTheme' }
+            Assert-Condition ($webModule -match "AddTheme\(new $selectedThemeClass\(\)\)") "Web module does not register the generated UI theme: $name"
+            Assert-Condition ($webModule -notmatch "AddTheme\(new $unselectedThemeClass\(\)\)") "Web module still registers the unselected UI theme: $name"
+            Assert-Condition ($webModule -match 'IBrandingProvider') "Web module does not register the branding provider: $name"
+            Assert-Condition ($webModule -match 'Configure<AbpToolbarOptions>') "Web module does not configure toolbars: $name"
+            $brandingProviderFile = Get-ChildItem -LiteralPath $webRoot -Filter '*BrandingProvider.cs' -File | Select-Object -First 1
+            Assert-Condition ($null -ne $brandingProviderFile) "Branding provider was not found for $name"
+            $brandingProvider = Get-Content -LiteralPath $brandingProviderFile.FullName -Raw
+            Assert-Condition ($brandingProvider -notmatch 'TemplatePrefix') "Branding provider still contains TemplatePrefix: $name"
+            $toolbarContributorFile = Get-ChildItem -LiteralPath (Join-Path $webRoot 'Menus') -Filter '*ToolbarContributor.cs' -File | Select-Object -First 1
+            Assert-Condition ($null -ne $toolbarContributorFile) "Toolbar contributor was not found for $name"
+            $toolbarContributor = Get-Content -LiteralPath $toolbarContributorFile.FullName -Raw
+            Assert-Condition ($toolbarContributor -notmatch 'TemplatePrefix') "Toolbar contributor still contains TemplatePrefix: $name"
+            Assert-Condition ($toolbarContributor -match "Views/Themes/$theme/Partials/UserMenu\.cshtml") "Toolbar contributor does not render the generated theme user menu: $name"
+            $toolbarHost = if ($theme -eq 'basic') {
+                Get-Content (Join-Path $sharedViews '_MainNavbar.cshtml') -Raw
+            } else {
+                Get-Content (Join-Path $sharedViews '_AdminLteHeader.cshtml') -Raw
+            }
+            Assert-Condition ($toolbarHost -match 'Html\.AbpToolbar\(StandardToolbars\.Main\)') "Navigation does not render the main toolbar: $name"
 
             $webConfigPath = Join-Path $webRoot 'Web.config'
             $webConfig = Get-Content $webConfigPath -Raw
@@ -137,6 +175,7 @@ try {
             if ($theme -eq 'basic') {
                 Assert-PathExists (Join-Path $content 'abp\themes\basic')
                 Assert-PathMissing (Join-Path $content 'abp\themes\adminlte')
+                Assert-PathMissing (Join-Path $webRoot 'Views\Themes\AdminLte')
                 Assert-PathMissing (Join-Path $content 'libs\admin-lte')
                 Assert-PathExists (Join-Path $sharedViews '_MainNavbar.cshtml')
                 Assert-PathMissing (Join-Path $sharedViews '_AdminLteHeader.cshtml')
@@ -150,6 +189,7 @@ try {
                 Assert-PathExists (Join-Path $content 'abp\themes\adminlte')
                 Assert-PathExists (Join-Path $content 'libs\admin-lte')
                 Assert-PathMissing (Join-Path $content 'abp\themes\basic')
+                Assert-PathMissing (Join-Path $webRoot 'Views\Themes\Basic')
                 Assert-PathMissing (Join-Path $sharedViews '_MainNavbar.cshtml')
                 Assert-PathExists (Join-Path $sharedViews '_AdminLteHeader.cshtml')
                 Assert-PathExists (Join-Path $sharedViews '_AdminLteMenuItem.cshtml')

@@ -4,6 +4,7 @@ using System.Web.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp;
 using Volo.Abp.AspNet.Mvc.Extensions;
+using Volo.Abp.AspNet.Mvc.UI.Theme.Shared;
 using Volo.Abp.Threading;
 using Volo.Abp.UI.Navigation;
 
@@ -69,12 +70,28 @@ public static class AbpNavigationHtmlHelperExtensions
             return false;
         }
 
+        var pageLayout = GetPageLayout(htmlHelper);
+        var selectedMenuItem = pageLayout?.Content.MenuItemName;
+        if (!string.IsNullOrWhiteSpace(selectedMenuItem) &&
+            string.Equals(item.Name, selectedMenuItem, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
         if (IsUrlActive(htmlHelper, item.Url))
         {
             return true;
         }
 
         return item.Items != null && item.Items.Any(child => htmlHelper.IsMenuActive(child));
+    }
+
+    private static IPageLayout? GetPageLayout(HtmlHelper htmlHelper)
+    {
+        var services = AbpMvcRequestServicesHelper.GetRequestServices(
+            htmlHelper.ViewContext?.HttpContext
+        );
+        return services?.GetService<IPageLayout>();
     }
 
     private static bool IsUrlActive(HtmlHelper htmlHelper, string? url)

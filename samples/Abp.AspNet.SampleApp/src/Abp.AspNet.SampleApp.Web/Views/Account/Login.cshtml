@@ -1,7 +1,7 @@
 @model Abp.AspNet.SampleApp.Controllers.LoginModel
 @using Abp.AspNet.SampleApp
 @{
-    Layout = "~/Views/Shared/_AccountLayout.cshtml";
+    Layout = Html.GetThemeLayout(StandardLayouts.Account);
     ViewBag.Title = SampleAppLocalizer.L("Login");
 }
 <div class="card shadow-sm rounded mb-3">

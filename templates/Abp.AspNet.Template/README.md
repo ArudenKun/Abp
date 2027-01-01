@@ -102,7 +102,7 @@ Supported template options:
 | `-UiTheme` / `--uiTheme` | `basic`, `adminlte` | `basic` | Basic Theme top navigation or AdminLTE 4 sidebar layout. |
 | `-IconPack` / `--iconPack` | `font-awesome`, `bootstrap-icons`, `both` | `font-awesome` | Icon font included by the layouts and used by generated views/scripts. |
 
-AdminLTE uses the npm `admin-lte` 4.x distribution (`Content/libs/admin-lte`) and AdminLTE layouts under `Views/Shared` with theme integration assets in `Content/abp/themes/adminlte`. Bootstrap Icons uses the npm `bootstrap-icons` distribution under `Content/libs/bootstrap-icons`; when Bootstrap Icons is selected without Font Awesome, a small `Content/css/bootstrap-icons-compat.css` maps the Font Awesome classes used internally by the unmodified upstream ABP Theme.Shared scripts.
+AdminLTE uses the npm `admin-lte` 4.x distribution (`Content/libs/admin-lte`) and AdminLTE layouts under `Views/Themes/AdminLte` with theme integration assets in `Content/abp/themes/adminlte`. Basic layouts live under `Views/Themes/Basic`; layouts are selected through `IThemeManager` (`BasicTheme` / `AdminLteTheme`) and unselected theme views are pruned by the generator. Bootstrap Icons uses the npm `bootstrap-icons` distribution under `Content/libs/bootstrap-icons`; when Bootstrap Icons is selected without Font Awesome, a small `Content/css/bootstrap-icons-compat.css` maps the Font Awesome classes used internally by the unmodified upstream ABP Theme.Shared scripts.
 
 Run `./templates/Test-AbpAspNetTemplate.ps1` to generate and validate all theme/icon-pack combinations (add `-Build` to build every generated app). It verifies unused assets, package mappings, lockfile entries and layout/theme-helper references are pruned.
 
@@ -449,6 +449,14 @@ pnpm libs        # run Gulp copy into Content/libs
 pnpm libs:clean  # remove generated Content/libs files
 ```
 
+## UI composition
+
+- **Theming:** `AbpThemingOptions` registers the generated theme (`BasicTheme` for `-UiTheme basic`, `AdminLteTheme` for `-UiTheme adminlte`) and sets `DefaultThemeName` from `-UiTheme`. Layouts live in `Views/Themes/Basic/{Application,Account,Empty}.cshtml` or `Views/Themes/AdminLte/...`, and `_ViewStart.cshtml` / account / error views resolve layouts through `Html.GetThemeLayout(StandardLayouts.*)`.
+- **Branding:** `TemplatePrefixBrandingProvider` (renamed by generation) replaces official `IBrandingProvider` with `AppName`, logo and reverse-logo values; layouts use `Html.GetBranding()` and `Url.ResolveBrandingUrl(...)`.
+- **Page header:** scoped `IPageLayout` exposes `Title`, `BreadCrumb` and `MenuItemName`; layouts render title/breadcrumbs via `Html.GetPageLayoutTitle(...)` and `Html.AbpPageBreadcrumb()`, and `Html.IsMenuActive(...)` honors the selected menu item.
+- **Toolbars:** `IToolbarContributor` / `IToolbarManager` / `StandardToolbars.Main` render contributed view items through `IViewRenderer`; `TemplatePrefixToolbarContributor` adds the theme user menu partial and layouts render `@Html.AbpToolbar(StandardToolbars.Main)`.
+- **Layout hooks:** `AbpLayoutHookOptions` (`LayoutHooks.Head.First/Last`, `Body.First/Last`, `PageContent.First/Last`) and `ILayoutHookManager` are rendered in all theme layouts with `@Html.AbpLayoutHook(...)` for partial views or `IAbpViewItemRenderer` components.
+
 ## Frontend notes
 
 - Static frontend assets under `Content/` are rendered through the modern ABP bundling helpers instead of plain `Url.Content` links for layouts and pages: layouts use `@Html.AbpStyleBundle(StandardBundles.Styles.Global)` / `@Html.AbpScriptBundle(StandardBundles.Scripts.Global)`, the icon selection partial uses `@Html.AbpStyle(...)`, and view-specific `Views/**/*.cshtml.js` scripts use `@Html.AbpScript(...)` plus `@Url.AbpScriptUrl(...)` for modal script URLs. In `None`/Development mode raw `Content` assets are emitted without cache-busting query strings; view-specific scripts keep a last-write version query. Permission-gated UI uses the `Html.IsGranted` extension (`Volo.Abp.AspNet.Mvc.Authorization`) that resolves `IPermissionChecker` from the current OWIN request.
@@ -481,7 +489,7 @@ pnpm libs:clean  # remove generated Content/libs files
 ## Global exception and not-found pages
 
 - MVC/JSON/AJAX and Web API exceptions continue to use the ABP JSON error pipeline (`AbpMvcExceptionFilter` / `AbpApiExceptionFilter`); modern error JSON is the default and `AbpAspNetOptions.UseLegacyAjaxResponse` enables the legacy envelope.
-- Non-JSON HTML requests render themed pages through `ErrorController` and `Views/Shared/{Error,NotFound}.cshtml` using the selected theme's `_EmptyLayout.cshtml`; no `customErrors` setting is required.
+- Non-JSON HTML requests render themed pages through `ErrorController` and `Views/Shared/{Error,NotFound}.cshtml` using the selected theme's `Empty` layout (`Views/Themes/<Theme>/Empty.cshtml`); no `customErrors` setting is required.
 - Unhandled action/view exceptions return HTTP 500 with a generic localized message. `UserFriendlyException` / business exceptions show their safe message and details; stack traces and internal exception details remain in logs.
 - Unhandled exceptions outside MVC filters (for example missing controllers such as `/TestPage`) are handled by `AbpWebApplication.Application_Error` through `IAbpWebErrorHandler` and `AbpMvcWebErrorHandler`, which internally transfer to `/Error` or `/Error/NotFound` while preserving 404/500 status codes.
 - `HttpNotFound()` results on HTML requests are converted to the not-found page by `AbpMvcErrorPageFilter`. API, AJAX, JSON, SignalR, Hangfire, Swagger, static-asset and child-action responses are left unchanged.

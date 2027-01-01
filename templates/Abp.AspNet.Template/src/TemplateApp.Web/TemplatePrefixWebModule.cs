@@ -1,5 +1,6 @@
 using System;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using TemplateApp.Menus;
 using Volo.Abp;
@@ -7,11 +8,14 @@ using Volo.Abp.AspNet.Bundling;
 using Volo.Abp.AspNet.Hosting;
 using Volo.Abp.AspNet.Mvc;
 using Volo.Abp.AspNet.Mvc.UI.Theme.Shared;
+using Volo.Abp.AspNet.Mvc.UI.Theming;
+using Volo.Abp.AspNet.Mvc.UI.Toolbars;
 using Volo.Abp.AspNet.Owin;
 using Volo.Abp.AspNet.Security;
 using Volo.Abp.Identity.Owin;
 using Volo.Abp.Modularity;
 using Volo.Abp.UI.Navigation;
+using Volo.Abp.Ui.Branding;
 
 namespace TemplateApp;
 
@@ -29,6 +33,10 @@ public class TemplatePrefixWebModule : AbpModule
 {
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
+        context.Services.Replace(
+            ServiceDescriptor.Singleton<IBrandingProvider, TemplatePrefixBrandingProvider>()
+        );
+
         Configure<AbpRateLimitingOptions>(options =>
         {
             options.IsEnabled = true;
@@ -58,6 +66,18 @@ public class TemplatePrefixWebModule : AbpModule
         {
             options.ErrorViewUrls["404"] = "~/Views/Shared/NotFound.cshtml";
             options.ErrorViewUrls["500"] = "~/Views/Shared/Error.cshtml";
+        });
+
+        Configure<AbpThemingOptions>(options =>
+        {
+            options.DefaultThemeName = "TemplateUiTheme";
+            options.AddTheme(new BasicTheme());
+            options.AddTheme(new AdminLteTheme());
+        });
+
+        Configure<AbpToolbarOptions>(options =>
+        {
+            options.Contributors.Add(new TemplatePrefixToolbarContributor());
         });
 
         Configure<AbpBundlingOptions>(options =>

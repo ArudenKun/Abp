@@ -1,23 +1,32 @@
-@using TemplateApp
+@using Abp.AspNet.SampleApp
+@using Volo.Abp.AspNet.Mvc.UI.LayoutHooks
+@using Volo.Abp.AspNet.Mvc.UI.Toolbars
+@using Volo.Abp.AspNet.Mvc.UI.Theme.Shared
+@using Volo.Abp.AspNet.Mvc.UI.Theming
 @{
     Layout = null;
-    var appName = TemplatePrefixLocalizer.L("AppName");
-    var pageTitle = ViewBag.Title == null ? appName : ViewBag.Title + " | " + appName;
+    var branding = Html.GetBranding();
+    var appName = branding.AppName;
+    var pageLayout = Html.GetPageLayout();
+    var pageTitleText = Html.GetPageLayoutTitle(ViewBag.Title as string);
+    var pageTitle = string.IsNullOrWhiteSpace(pageTitleText) ? appName : pageTitleText + " | " + appName;
 }
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    @Html.AbpLayoutHook(LayoutHooks.Head.First, StandardLayouts.Application)
     @Html.Partial("_AdminLteColorMode")
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
     <link rel="icon" href="@Url.Content("~/Content/abp/themes/adminlte/favicon.svg")" type="image/svg+xml" />
     <title>@pageTitle</title>
-    @Html.Partial("_IconStyles")
     @Html.AbpStyleBundle(StandardBundles.Styles.Global)
     @RenderSection("styles", false)
+    @Html.AbpLayoutHook(LayoutHooks.Head.Last, StandardLayouts.Application)
 </head>
 <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+    @Html.AbpLayoutHook(LayoutHooks.Body.First, StandardLayouts.Application)
     @Html.AntiForgeryToken()
     <div class="app-wrapper">
         @Html.Partial("_AdminLteHeader")
@@ -27,7 +36,7 @@
                 <div class="container-fluid">
                     <div class="row align-items-center">
                         <div class="col">
-                            <h3 class="mb-0 app-header-title">@ViewBag.Title</h3>
+                            <h3 class="mb-0 app-header-title">@(pageTitleText ?? string.Empty)</h3>
                         </div>
                         <div class="col-auto text-end">
                             @RenderSection("content_toolbar", false)
@@ -38,7 +47,10 @@
             <div class="app-content">
                 <div class="container-fluid">
                     @Html.Partial("_PageAlerts")
+                    @Html.AbpPageBreadcrumb()
+                    @Html.AbpLayoutHook(LayoutHooks.PageContent.First, StandardLayouts.Application)
                     @RenderBody()
+                    @Html.AbpLayoutHook(LayoutHooks.PageContent.Last, StandardLayouts.Application)
                 </div>
             </div>
         </main>
@@ -47,6 +59,7 @@
             <strong>&copy; @DateTime.Now.Year</strong>
         </footer>
     </div>
+
     @Html.AbpScriptBundle(StandardBundles.Scripts.Global)
 
     <script src="@Url.Content("~/Abp/ApplicationLocalizationScript")"></script>
@@ -55,10 +68,11 @@
     @Html.AbpScript("~/Content/abp/theme-shared/authentication-state-listener.js")
     <script>
         window.appIcons = {
-            edit: '@TemplatePrefixTheme.Icon("edit")',
-            trash: '@TemplatePrefixTheme.Icon("trash")'
+            edit: 'bi bi-pencil-square',
+            trash: 'bi bi-trash'
         };
     </script>
     @RenderSection("scripts", false)
+    @Html.AbpLayoutHook(LayoutHooks.Body.Last, StandardLayouts.Application)
 </body>
 </html>

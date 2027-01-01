@@ -1,7 +1,7 @@
 @model TemplateApp.Controllers.LoginTwoFactorModel
 @using TemplateApp
 @{
-    Layout = "~/Views/Shared/_AccountLayout.cshtml";
+    Layout = Html.GetThemeLayout(StandardLayouts.Account);
     ViewBag.Title = TemplatePrefixLocalizer.L("Account:TwoFactorVerificationTitle");
 }
 <div class="card shadow-sm rounded mb-3">
