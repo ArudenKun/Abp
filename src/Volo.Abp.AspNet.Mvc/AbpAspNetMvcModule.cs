@@ -88,7 +88,9 @@ public class AbpAspNetMvcModule : AbpModule
         services.Replace(
             ServiceDescriptor.Singleton<IAbpWebRootFileProvider>(provider =>
                 new AbpVirtualFileSystemWebRootFileProvider(
-                    provider.GetRequiredService<IVirtualFileProvider>()
+                    provider.GetRequiredService<IVirtualFileProvider>(),
+                    provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<AbpWebRootOptions>>().Value,
+                    provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<AbpMvcVirtualFileSystemOptions>>().Value
                 )
             )
         );

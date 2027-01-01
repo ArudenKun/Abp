@@ -9,8 +9,8 @@ namespace TemplateApp.Widgets;
 [Widget(
     DisplayName = "Menu:Home",
     DisplayNameResource = typeof(TemplatePrefixResource),
-    StyleFiles = new[] { "~/Content/css/template-home-widget.css" },
-    ScriptFiles = new[] { "~/Content/abp/widgets/template-home-widget.js" },
+    StyleFiles = new[] { "~/css/template-home-widget.css" },
+    ScriptFiles = new[] { "~/abp/widgets/template-home-widget.js" },
     AutoInitialize = true
 )]
 public class TemplatePrefixHomeWidget : AbpWidget

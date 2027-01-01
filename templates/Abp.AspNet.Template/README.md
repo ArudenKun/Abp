@@ -15,7 +15,7 @@ The template keeps the ABP-compatible browser base and client package workflow w
 - EF6 Code First migrations plus a `DbMigrator` console application with seed data
 - Selectable UI theme: Basic Theme (default) or AdminLTE 4, with self-hosted Lexend fonts (no external Google Fonts requests)
 - Selectable icon pack: Font Awesome (default), Bootstrap Icons, or both
-- ABP-provided JavaScript/CSS from `@abp/*` 11.0.1 packs in `Content/abp` and MVC 5 compatibility/glue in `Content/abp/mvc5`
+- ABP-provided JavaScript/CSS from `@abp/*` 11.0.1 packs in `wwwroot/abp` and MVC 5 compatibility/glue in `wwwroot/abp/mvc5`
 - Client package management with pnpm, Gulp, `pnpm-lock.yaml`, `abp.resourcemapping.js` and `gulpfile.js`
 - Standard ABP base client libraries including Bootstrap, jQuery, DataTables, jQuery Validation/Unobtrusive, Font Awesome / Bootstrap Icons, SweetAlert2, Luxon, moment, bootstrap-datepicker, Select2, timeago.js and Lodash 4.17.21
 - Modern ABP bundling and minification through `Volo.Abp.AspNet.Bundling` and the official `Volo.Abp.Minify` 11.0.1 package
@@ -102,7 +102,7 @@ Supported template options:
 | `-UiTheme` / `--uiTheme` | `basic`, `adminlte` | `basic` | Basic Theme top navigation or AdminLTE 4 sidebar layout. |
 | `-IconPack` / `--iconPack` | `font-awesome`, `bootstrap-icons`, `both` | `font-awesome` | Icon font included by the layouts and used by generated views/scripts. |
 
-AdminLTE uses the npm `admin-lte` 4.x distribution (`Content/libs/admin-lte`) and AdminLTE layouts under `Views/Themes/AdminLte` with theme integration assets in `Content/abp/themes/adminlte`. Basic layouts live under `Views/Themes/Basic`; layouts are selected through `IThemeManager` (`BasicTheme` / `AdminLteTheme`) and unselected theme views are pruned by the generator. Bootstrap Icons uses the npm `bootstrap-icons` distribution under `Content/libs/bootstrap-icons`; when Bootstrap Icons is selected without Font Awesome, a small `Content/css/bootstrap-icons-compat.css` maps the Font Awesome classes used internally by the unmodified upstream ABP Theme.Shared scripts.
+AdminLTE uses the npm `admin-lte` 4.x distribution (`wwwroot/libs/admin-lte`) and AdminLTE layouts under `Views/Themes/AdminLte` with theme integration assets in `wwwroot/abp/themes/adminlte`. Basic layouts live under `Views/Themes/Basic`; layouts are selected through `IThemeManager` (`BasicTheme` / `AdminLteTheme`) and unselected theme views are pruned by the generator. Bootstrap Icons uses the npm `bootstrap-icons` distribution under `wwwroot/libs/bootstrap-icons`; when Bootstrap Icons is selected without Font Awesome, a small `wwwroot/css/bootstrap-icons-compat.css` maps the Font Awesome classes used internally by the unmodified upstream ABP Theme.Shared scripts.
 
 Run `./templates/Test-AbpAspNetTemplate.ps1` to generate and validate all theme/icon-pack combinations (add `-Build` to build every generated app). It verifies unused assets, package mappings, lockfile entries and layout/theme-helper references are pruned.
 
@@ -283,7 +283,7 @@ Framework integration:
 
 - MVC 5: `AbpExtraPropertiesDictionaryModelBinderProvider` binds `ExtraProperties[...]` form/query values; `AbpMvcValidationFilter` converts nested request values; `AbpExtensionPropertiesHtmlHelper` (`@Html.AbpExtensionProperties(...)`) renders configured fields; modals in `Views/Books`, `Views/Users` and `Views/Roles` call the helper.
 - Web API 2: `AbpApiExtraPropertiesFilter` normalizes JSON tokens and converts extension properties before validation.
-- Client metadata: `CachedObjectExtensionsDtoService` adds `objectExtensions` to `/Abp/ApplicationConfigurationScript`; the upstream `Content/abp/theme-shared/ui-extensions.js` exposes `abp.ui.extensions.tableColumns` / `entityActions` from that metadata (for example `abp.ui.extensions.tableColumns.get(abp.utils.toCamelCase('TemplatePrefix') + '.book').columns.toArray()`). `Content/abp/mvc5/abp.mvc5.js` keeps the MVC 5 configuration/metadata adapter, `abp.objectExtensions.serializeForm(...)` and the `abp.utils.common.LinkedList` shim used by `ui-extensions.js`; `Content/abp/mvc5/abp.validation.js` maps `ExtraProperties[...]` server member names to inputs.
+- Client metadata: `CachedObjectExtensionsDtoService` adds `objectExtensions` to `/Abp/ApplicationConfigurationScript`; the upstream `wwwroot/abp/theme-shared/ui-extensions.js` exposes `abp.ui.extensions.tableColumns` / `entityActions` from that metadata (for example `abp.ui.extensions.tableColumns.get(abp.utils.toCamelCase('TemplatePrefix') + '.book').columns.toArray()`). `wwwroot/abp/mvc5/abp.mvc5.js` keeps the MVC 5 configuration/metadata adapter, `abp.objectExtensions.serializeForm(...)` and the `abp.utils.common.LinkedList` shim used by `ui-extensions.js`; `wwwroot/abp/mvc5/abp.validation.js` maps `ExtraProperties[...]` server member names to inputs.
 - Remote-lookup extension properties render as `.auto-complete-select` markup with `data-autocomplete-*` attributes; upstream `dom-event-handlers.js` initializes Select2 and creates the hidden `_Text` input.
 
 ## Anti-forgery protection
@@ -293,7 +293,7 @@ Automatic anti-forgery validation matches legacy and modern ABP behavior:
 - `AbpMvcAntiForgeryFilter` is registered globally for MVC controllers and `AbpApiAntiForgeryFilter` globally for Web API controllers.
 - Defaults: `AbpAntiForgeryOptions.IsEnabled = true`, `AutoValidate = true`; `GET`, `HEAD`, `OPTIONS`, `TRACE` are ignored.
 - Unsafe methods (`POST`, `PUT`, `PATCH`, `DELETE`) are validated when the request has the auth cookie (`.AspNet.ApplicationCookie`) or the ASP.NET MVC anti-forgery cookie (`__RequestVerificationToken`); non-browser requests with neither cookie are skipped.
-- App layouts render `@Html.AntiForgeryToken()` once so all pages expose the hidden token; `Content/abp/mvc5/abp.ajax.js` sends it as the `RequestVerificationToken` header for Web API/AJAX calls and forms include it as `__RequestVerificationToken`.
+- App layouts render `@Html.AntiForgeryToken()` once so all pages expose the hidden token; `wwwroot/abp/mvc5/abp.ajax.js` sends it as the `RequestVerificationToken` header for Web API/AJAX calls and forms include it as `__RequestVerificationToken`.
 - Use `[DisableAbpAntiForgeryTokenValidation]` to opt an action/controller out and `[ValidateAbpAntiForgeryToken]` to force validation for ignored methods or when automatic validation is disabled. Configure defaults with `Configure<AbpAntiForgeryOptions>(...)`.
 ## Typed lambda-expression helpers
 
@@ -340,15 +340,15 @@ MVC 5 equivalent of modern ABP's `abp-dynamic-form` tag helper, exposed as an HT
 
 Supported annotations include `[DisplayOrder]`, `[DynamicFormIgnore]`, `[Display]`, `[Required]`, `[StringLength]`, `[MinLength]`, `[MaxLength]`, `[Range]`, `[RegularExpression]`, `[DataType]`, `[Placeholder]`, `[TextArea]`, `[InputInfoText]`, `[SelectItems]`, `[AbpRadioButton]`, `[AutoCompleteSelect]`, `[DatePicker]`, `[DateRangePicker]`, `[DisabledInput]`, `[ReadOnlyInput]`, `[FormControlSize]`, `[AutoFocus]`, and `[DisplayFormat]`. Generated controls include unobtrusive `data-val-*` validation attributes, proper `disabled`/`readonly` state, `autofocus`, custom `id`/`name`, and formatted values.
 
-Client libraries are managed with pnpm/Gulp and self-hosted under `Content/libs`:
+Client libraries are managed with pnpm/Gulp and self-hosted under `wwwroot/libs`:
 
 - `select2` + `select2-bootstrap-5-theme` (autocomplete selects initialized by upstream `dom-event-handlers.js`)
 - `bootstrap-datepicker` (plain `input[type=date]` / `input.datepicker` inputs)
 - `bootstrap-daterangepicker` + `moment` (`<abp-date-picker>` / `<abp-date-range-picker>` initialized by upstream `date-range-picker-extensions.js`)
 - `luxon` (date formatting compatibility)
-- `@abp/swiper` + `swiper` (ABP 11 client pack parity; mapped to `Content/libs/swiper`)
+- `@abp/swiper` + `swiper` (ABP 11 client pack parity; mapped to `wwwroot/libs/swiper`)
 
-Widget initialization is entirely upstream: `Content/abp/theme-shared/dom-event-handlers.js` initializes tooltips, popovers, timeago, forms, bootstrap-datepicker inputs and `.auto-complete-select` Select2 lookups on page load and for AJAX-loaded modal content via `abp.dom.onNodeAdded`; `date-range-picker-extensions.js` initializes `<abp-date-picker>` and `<abp-date-range-picker>` elements. Date fields render modern ABP custom-element markup with hidden ISO inputs; the local `abp.dynamic-forms.js` JavaScript fork was removed.
+Widget initialization is entirely upstream: `wwwroot/abp/theme-shared/dom-event-handlers.js` initializes tooltips, popovers, timeago, forms, bootstrap-datepicker inputs and `.auto-complete-select` Select2 lookups on page load and for AJAX-loaded modal content via `abp.dom.onNodeAdded`; `date-range-picker-extensions.js` initializes `<abp-date-picker>` and `<abp-date-range-picker>` elements. Date fields render modern ABP custom-element markup with hidden ISO inputs; the local `abp.dynamic-forms.js` JavaScript fork was removed.
 
 Individual form controls are available as MVC 5 `HtmlHelper` extensions in `Volo.Abp.AspNet.Mvc.UI`: `AbpInputFor`, `AbpTextAreaFor`, `AbpSelectFor`, `AbpCheckboxFor`, `AbpRadioGroupFor`, `AbpDatePickerFor`, `AbpDateRangePickerFor` (single value and start/end expression overloads), and `AbpAutoCompleteSelectFor`, plus raw-name overloads such as `AbpInput("ExtraProperties[Isbn]", value, new AbpFieldOptions { Label = "ISBN" })` and `AbpDateRangePicker(startName, endName, startValue, endValue, options)`. `AbpDatePickerFor` / `AbpDatePicker` emit `<abp-date-picker>` markup with hidden ISO inputs, and `AbpDateRangePickerFor` / `AbpDateRangePicker` emit `<abp-date-range-picker>` markup compatible with upstream `date-range-picker-extensions.js`. `AbpFieldOptions` supports `Format`, `AutoFocus`, `Id`, `Name`, `Size`, `ReadOnly`, `Disabled`, `Required`, `Placeholder`, `InfoText`, `CssClass`, `ColumnSize`, and `HtmlAttributes`. Dynamic Forms, these helpers, and `AbpExtensionProperties` share the same `TagBuilder`-based field renderer. AngleSharp is not used at runtime.
 
@@ -447,20 +447,20 @@ Host `src/TemplateApp.Web` with IIS or IIS Express. The root route and the post-
 
 ## Client-side packages
 
-The frontend base is checked into `Content/libs`, but it can be rebuilt from `package.json` and `pnpm-lock.yaml`:
+The frontend base is checked into `wwwroot/libs`, but it can be rebuilt from `package.json` and `pnpm-lock.yaml`:
 
 ```powershell
 cd src/TemplateApp.Web
 pnpm libs:install
 ```
 
-`pnpm libs:install` runs `pnpm install --frozen-lockfile` and then the Gulp `install-libs` task. The Gulp task copies the configured packages from `node_modules` to `Content/libs` using the mappings in `abp.resourcemapping.js`. The copy is binary-safe, so Font Awesome webfonts are preserved byte-for-byte.
+`pnpm libs:install` runs `pnpm install --frozen-lockfile` and then the Gulp `install-libs` task. The Gulp task copies the configured packages from `node_modules` to `wwwroot/libs` using the mappings in `abp.resourcemapping.js`. The copy is binary-safe, so Font Awesome webfonts are preserved byte-for-byte.
 
 Other scripts:
 
 ```powershell
-pnpm libs        # run Gulp copy into Content/libs
-pnpm libs:clean  # remove generated Content/libs files
+pnpm libs        # run Gulp copy into wwwroot/libs
+pnpm libs:clean  # remove generated wwwroot/libs files
 ```
 
 ## UI composition
@@ -472,31 +472,33 @@ pnpm libs:clean  # remove generated Content/libs files
 - **Layout hooks:** `AbpLayoutHookOptions` (`LayoutHooks.Head.First/Last`, `Body.First/Last`, `PageContent.First/Last`) and `ILayoutHookManager` are rendered in all theme layouts with `@Html.AbpLayoutHook(...)` for partial views or `IAbpViewItemRenderer` components.
 - **Widgets:** `[Widget]` classes derive from `AbpWidget` (or implement `IAbpViewItemRenderer`); `WidgetDefinition` supports `StyleFiles`/`StyleTypes`, `ScriptFiles`/`ScriptTypes`, `RequiredPolicies`, `RequiresAuthentication`, `RefreshUrl` and `AutoInitialize`. The sample `TemplatePrefixHomeWidget` (`Views/Shared/Components/TemplatePrefixHomeWidget/Default.cshtml`) is rendered with `@(Html.RenderWidget<TemplatePrefixHomeWidget>())`; `IPageWidgetManager` tracks widgets used by the page and theme layouts include `@Html.AbpWidgetStyles()` / `@Html.AbpWidgetScripts()`. Widget wrappers use the upstream `.abp-widget-wrapper` markup consumed by `widget-manager.js`.
 - **Resource pipeline:** `IWebRequestResources` deduplicates resources across bundles/widgets per request path; bundle helpers also accept contributor types (`Html.AbpStyle(typeof(...))`, `Html.AbpScript(typeof(...))`).
-- **Embedded/virtual module UI:** `AbpMvcVirtualPathProvider` serves module-embedded Razor views from `IVirtualFileProvider` with physical views taking precedence; `UseAbpVirtualFiles()` and `AbpVirtualFilesHttpHandler` serve embedded static assets; `AbpVirtualFileSystemWebRootFileProvider` lets bundling read embedded CSS/JS. The template embeds `Views/Shared/Components/ModuleInfo/Default.cshtml` and `Content/abp/modules/TemplateModule/module-ui.{css,js}` in `TemplateApp.Domain.Shared` and renders them from the Home view; `Web.config` routes virtual asset folders to the handler.
+- **Embedded/virtual module UI:** `AbpMvcVirtualPathProvider` serves module-embedded Razor views from `IVirtualFileProvider` with physical views taking precedence; `UseAbpVirtualFiles()` and `AbpVirtualFilesHttpHandler` serve physical `wwwroot` and embedded `/wwwroot` static assets from root URLs; `AbpVirtualFileSystemWebRootFileProvider` lets bundling read embedded CSS/JS. The template embeds `Views/Shared/Components/ModuleInfo/Default.cshtml` and `wwwroot/abp/modules/TemplateModule/module-ui.{css,js}` in `TemplateApp.Domain.Shared` and renders them from the Home view at `/abp/modules/...`; root static extension handlers in `Web.config` map `/...` URLs to `wwwroot` and embedded `/wwwroot` files.
 
 ## Frontend notes
 
-- Static frontend assets under `Content/` are rendered through the modern ABP bundling helpers instead of plain `Url.Content` links for layouts and pages: layouts use `@Html.AbpStyleBundle(StandardBundles.Styles.Global)` / `@Html.AbpScriptBundle(StandardBundles.Scripts.Global)`, the icon selection partial uses `@Html.AbpStyle(...)`, and view-specific `Views/**/*.cshtml.js` scripts use `@Html.AbpScript(...)` plus `@Url.AbpScriptUrl(...)` for modal script URLs. In `None`/Development mode raw `Content` assets are emitted without cache-busting query strings; view-specific scripts keep a last-write version query. Permission-gated UI uses the `Html.IsGranted` extension (`Volo.Abp.AspNet.Mvc.Authorization`) that resolves `IPermissionChecker` from the current OWIN request.
-- `Content/abp/themes/{basic,adminlte}/fonts/lexend/` contains the self-hosted Lexend WOFF2 files used by the selected theme's `googlefonts.css`. No external font service is requested at runtime.
-- Page scripts live next to their views as `Views/**/*.cshtml.js`; user custom CSS/JS belongs under `Content/css`/`Content/js` or any application folder.
+- Static frontend assets under `wwwroot/` are served at application-root URLs (for example `wwwroot/css/site.css` -> `/css/site.css`; the `/wwwroot/...` URL is not public) and rendered through the modern ABP bundling helpers instead of plain `Url.Content` links for layouts and pages: layouts use `@Html.AbpStyleBundle(StandardBundles.Styles.Global)` / `@Html.AbpScriptBundle(StandardBundles.Scripts.Global)`, the icon selection partial uses `@Html.AbpStyle(...)`, and view-specific `Views/**/*.cshtml.js` scripts use `@Html.AbpScript(...)` plus `@Url.AbpScriptUrl(...)` for modal script URLs. In `None`/Development mode raw web-root assets are emitted without cache-busting query strings; view-specific scripts keep a last-write version query. Permission-gated UI uses the `Html.IsGranted` extension (`Volo.Abp.AspNet.Mvc.Authorization`) that resolves `IPermissionChecker` from the current OWIN request.
+- `wwwroot/abp/themes/{basic,adminlte}/fonts/lexend/` contains the self-hosted Lexend WOFF2 files used by the selected theme's `googlefonts.css`. No external font service is requested at runtime.
+- Page scripts live next to their views as `Views/**/*.cshtml.js`; user custom CSS/JS belongs under `wwwroot/css`/`wwwroot/js` and is requested at `/css/...` or `/js/...`.
 
 ## Bundling and minification
 
 - The generated Web module configures `AbpBundlingOptions` with `GlobalScripts`, `GlobalStyles`, `AccountStyles` and `EmptyStyles`. Because the template prunes unselected theme/icon assets during generation, bundle file lists are contributed through `ExistingFilesBundleContributor`, which only includes files present in the generated web root.
 - `AbpBundlingOptions.Mode` defaults to `Auto`: development (`ASPNETCORE_ENVIRONMENT`/`DOTNET_ENVIRONMENT`/Web.config `Environment` = `Development`) emits raw files, while other environments emit hashed bundles from `/__bundles/...`. `None`, `Bundle` and `BundleAndMinify` can be set explicitly.
 - `DeferScripts`/`DeferScriptsByDefault` support exact names and prefixes; `PreloadStyles`/`PreloadStylesByDefault` emit preload links with stylesheet fallback. Combined dynamic bundles are available via `Html.AbpScriptBundle(IEnumerable<BundleFile|string|Type>)` / `Html.AbpStyleBundle(...)`, and missing/empty local files emit a console error or are skipped rather than producing broken tags.
-- `AbpBundlingOptions.GlobalAssets` generates `/global.css` and `/global.js` (configurable names) into the dynamic virtual file provider; non-bundled CSS relative URLs and JS semicolons are normalized. `Web.config` registers handlers for the default global asset paths.
+- `AbpBundlingOptions.GlobalAssets` generates `/global.css` and `/global.js` (configurable names) into the dynamic virtual file provider; non-bundled CSS relative URLs and JS semicolons are normalized. Root static extension handlers in `Web.config` serve the default global asset paths through the web-root resolver.
 - `Startup` registers `app.UseAbpBundling()` and `Web.config` registers `AbpBundleHttpHandler` for IIS direct requests. Generated bundles support ETag/conditional `304` caching, CSS relative URL rewriting, source file watchers and minifier-failure fallback.
 - The icon stylesheet partial (`_IconStyles.cshtml`) is selected by the generator from the chosen `-IconPack` and serves the selected Font Awesome and/or Bootstrap Icons stylesheets through `@Html.AbpStyle(...)`.
 
-## Content layout
+## Web root layout
 
-- `Content/abp/` - ABP-provided client files copied from `@abp/*` 11.0.1 packs (`core`, `jquery`, `jquery-validation`, `jquery-validation-unobtrusive`, `timeago`, `luxon`, `bootstrap`, `bootstrap-datepicker`, `bootstrap-daterangepicker`) and theme assets under `Content/abp/themes/basic` and `Content/abp/themes/adminlte`. Managed folders are cleaned/re-copied by `pnpm libs`.
-- When **Bootstrap Icons only** is selected (`-IconPack bootstrap-icons`), `Content/css/bootstrap-icons-compat.css` maps the handful of Font Awesome classes used internally by the unmodified upstream Theme.Shared scripts (toasts, loading spinner, date-range picker and DataTables action icons) to Bootstrap Icons glyphs. It is pruned when Font Awesome or `both` is selected.
-- `Content/abp/theme-shared/` - upstream ABP 11.0.1 Theme.Shared client files (`jquery-extensions.js`, `jquery-form-extensions.js`, `abp-sweetalert2.js`, `abp-toast.js`, `abp-toast.css`, `dom-event-handlers.js`, `datatables-extensions.js`, `datatables-styles.css`, `ui-extensions.js`, `modal-manager.js`, `date-range-picker-extensions.js`, `date-range-picker-styles.css`, `widget-manager.js`, `authentication-state-listener.js`).
-- `Content/abp/mvc5/` - System.Web MVC 5 compatibility/glue only (`abp.mvc5.js`, `abp.ajax.js`, `abp.validation.js`). Never touched by `gulp clean`.
-- `Content/libs/` - pure third-party vendor libraries copied from npm.
-- `Content/css/` and `Content/js/` - application custom code (`Content/css/datatables-extensions.css` is the project-provided custom stylesheet).
+The Web project follows ASP.NET Core's `wwwroot` convention: files under `wwwroot/` are served from application-root URLs (for example `wwwroot/css/site.css` -> `/css/site.css`), and module assets embedded under `wwwroot/` are exposed at the same root URLs. Use `AbpWebRootOptions.WebRootPath` to change the physical folder name; the `/wwwroot/...` URL itself is not served.
+
+- `wwwroot/abp/` - ABP-provided client files copied from `@abp/*` 11.0.1 packs (`core`, `jquery`, `jquery-validation`, `jquery-validation-unobtrusive`, `timeago`, `luxon`, `bootstrap`, `bootstrap-datepicker`, `bootstrap-daterangepicker`) and theme assets under `wwwroot/abp/themes/basic` and `wwwroot/abp/themes/adminlte`. Managed folders are cleaned/re-copied by `pnpm libs`.
+- When **Bootstrap Icons only** is selected (`-IconPack bootstrap-icons`), `wwwroot/css/bootstrap-icons-compat.css` maps the handful of Font Awesome classes used internally by the unmodified upstream Theme.Shared scripts (toasts, loading spinner, date-range picker and DataTables action icons) to Bootstrap Icons glyphs. It is pruned when Font Awesome or `both` is selected.
+- `wwwroot/abp/theme-shared/` - upstream ABP 11.0.1 Theme.Shared client files (`jquery-extensions.js`, `jquery-form-extensions.js`, `abp-sweetalert2.js`, `abp-toast.js`, `abp-toast.css`, `dom-event-handlers.js`, `datatables-extensions.js`, `datatables-styles.css`, `ui-extensions.js`, `modal-manager.js`, `date-range-picker-extensions.js`, `date-range-picker-styles.css`, `widget-manager.js`, `authentication-state-listener.js`).
+- `wwwroot/abp/mvc5/` - System.Web MVC 5 compatibility/glue only (`abp.mvc5.js`, `abp.ajax.js`, `abp.validation.js`). Never touched by `gulp clean`.
+- `wwwroot/libs/` - pure third-party vendor libraries copied from npm.
+- `wwwroot/css/` and `wwwroot/js/` - application custom code (`wwwroot/css/datatables-extensions.css` is the project-provided custom stylesheet).
 - Request-localization UI is disabled in the template (`EnableRequestLocalization = false`) and the UI is English-only. `/Abp/ApplicationLocalizationScript` provides the English `TemplatePrefix` resource values (menus, columns, actions, enum labels, confirmations and notifications from `Localization/TemplatePrefix/en.json`) plus `AbpUi` strings required by the upstream Theme.Shared scripts, with culture fallback (for example `en-US` to `en`).
 
 ## Development configuration and secrets
@@ -535,7 +537,7 @@ pnpm libs:clean  # remove generated Content/libs files
 
 - `AbpIdentityOwinOptions` supports `CookieSecure`, `CookieSameSite` (default `Lax`), `CookieHttpOnly`, sliding expiration and periodic security-stamp validation. Changing a password, email, roles or claims rotates the security stamp and invalidates existing cookies after validation.
 - `AbpAspNetSecurityOptions` adds `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, a framing-only `Content-Security-Policy`, optional HTTPS redirection (HTTP 307) and HSTS. HTTPS redirection and HSTS are opt-in via configuration: `Security:EnableHttpsRedirection` and `Security:EnableHsts` (plus optional `Security:HttpsPort`, `Security:HstsMaxAgeSeconds`, and `Security:TrustForwardedProtoHeader` for trusted TLS-terminating proxies). They are disabled by default so the sample/template runs over plain HTTP IIS Express; enable them for HTTPS deployments.
-- Static `/Content` responses receive the same security headers through `Web.config` custom headers for the `Content` location.
+- Static web-root responses receive the same security headers from `AbpVirtualFilesMiddleware` and `AbpVirtualFilesHttpHandler`.
 - `AbpRateLimitingOptions` enables in-memory per-client fixed-window rate limiting on Account POST endpoints and a global request limit. Exceeded requests return HTTP 429 with `Retry-After` and rate-limit headers. The auth rule only counts unsafe methods, so normal GET navigation to the login page is not penalised.
 
 ## Account security flows

@@ -7,8 +7,8 @@ namespace Abp.AspNet.SampleApp.Widgets;
 
 [Widget(
     DisplayName = "Book count",
-    StyleFiles = new[] { "~/Content/css/sample-book-count-widget.css" },
-    ScriptFiles = new[] { "~/Content/abp/widgets/sample-book-count-widget.js" },
+    StyleFiles = new[] { "~/css/sample-book-count-widget.css" },
+    ScriptFiles = new[] { "~/abp/widgets/sample-book-count-widget.js" },
     AutoInitialize = true
 )]
 public class SampleBookCountWidget : AbpWidget

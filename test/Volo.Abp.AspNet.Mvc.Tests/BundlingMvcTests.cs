@@ -20,25 +20,25 @@ namespace Volo.Abp.AspNet.Mvc.Tests;
 public class BundlingMvcTests
 {
     [Fact]
-    public void Html_Helpers_Should_Not_Bundle_Or_Cache_Bust_Content_Assets_In_None_Mode()
+    public void Html_Helpers_Should_Not_Bundle_Or_Cache_Bust_WebRoot_Assets_In_None_Mode()
     {
         using var environment = new BundlingTestEnvironment(
             configureOptions: options =>
             {
                 options.Mode = BundlingMode.None;
                 options.ScriptBundles.Add("TestScripts", bundle => bundle.AddFiles(
-                    "~/Content/app.js",
-                    "~/Content/second.js"
+                    "~/app.js",
+                    "~/second.js"
                 ));
                 options.StyleBundles.Add("TestStyles", bundle => bundle.AddFiles(
-                    "~/Content/app.css"
+                    "~/app.css"
                 ));
             },
             files: new Dictionary<string, string>
             {
-                ["Content/app.js"] = "var app = true;",
-                ["Content/second.js"] = "var second = true;",
-                ["Content/app.css"] = "body { color: red; }",
+                ["app.js"] = "var app = true;",
+                ["second.js"] = "var second = true;",
+                ["app.css"] = "body { color: red; }",
                 ["Views/Test/Index.cshtml.js"] = "var index = true;"
             }
         );
@@ -49,25 +49,25 @@ public class BundlingMvcTests
         var url = new UrlHelper(requestContext, new RouteCollection());
 
         var scripts = html.AbpScriptBundle("TestScripts").ToHtmlString();
-        Assert.Contains("<script src=\"/Content/app.js\"></script>", scripts);
-        Assert.Contains("<script src=\"/Content/second.js\"></script>", scripts);
+        Assert.Contains("<script src=\"/app.js\"></script>", scripts);
+        Assert.Contains("<script src=\"/second.js\"></script>", scripts);
         Assert.DoesNotContain("?v=", scripts);
         Assert.DoesNotContain("__bundles", scripts);
 
         var styles = html.AbpStyleBundle("TestStyles").ToHtmlString();
-        Assert.Contains("href=\"/Content/app.css\"", styles);
+        Assert.Contains("href=\"/app.css\"", styles);
         Assert.Contains("rel=\"stylesheet\"", styles);
         Assert.DoesNotContain("?v=", styles);
         Assert.DoesNotContain("__bundles", styles);
 
-        var contentScript = html.AbpScript("~/Content/app.js").ToHtmlString();
-        Assert.Contains("src=\"/Content/app.js\"", contentScript);
+        var contentScript = html.AbpScript("~/app.js").ToHtmlString();
+        Assert.Contains("src=\"/app.js\"", contentScript);
         Assert.DoesNotContain("?v=", contentScript);
 
         var viewScript = html.AbpScript("~/Views/Test/Index.cshtml.js").ToHtmlString();
         Assert.Contains("src=\"/Views/Test/Index.cshtml.js?v=0\"", viewScript);
 
-        Assert.Equal("/Content/app.js", url.AbpScriptUrl("~/Content/app.js"));
+        Assert.Equal("/app.js", url.AbpScriptUrl("~/app.js"));
         Assert.Equal(
             "/Views/Test/Index.cshtml.js?v=0",
             url.AbpScriptUrl("~/Views/Test/Index.cshtml.js")
@@ -83,16 +83,16 @@ public class BundlingMvcTests
                 options.Mode = BundlingMode.Bundle;
                 options.DeferScriptsByDefault = true;
                 options.ScriptBundles.Add("TestScripts", bundle => bundle.AddFiles(
-                    "~/Content/app.js"
+                    "~/app.js"
                 ));
                 options.StyleBundles.Add("TestStyles", bundle => bundle.AddFiles(
-                    "~/Content/app.css"
+                    "~/app.css"
                 ));
             },
             files: new Dictionary<string, string>
             {
-                ["Content/app.js"] = "var app = true;",
-                ["Content/app.css"] = "body { color: red; }",
+                ["app.js"] = "var app = true;",
+                ["app.css"] = "body { color: red; }",
                 ["Views/Test/Index.cshtml.js"] = "var index = true;",
                 ["Views/Test/Modal.cshtml.js"] = "var modal = true;"
             }
@@ -146,14 +146,14 @@ public class BundlingMvcTests
         Assert.True(environment.Store.TryGet(singleUrl, out var singleContent));
         Assert.Contains("var index = true;", singleContent);
 
-        var singleStyle = html.AbpStyle("~/Content/app.css").ToHtmlString();
+        var singleStyle = html.AbpStyle("~/app.css").ToHtmlString();
         var singleStyleMatch = System.Text.RegularExpressions.Regex.Match(
             singleStyle,
             "href=\"(?<url>[^\"]+)\""
         );
         Assert.True(singleStyleMatch.Success, singleStyle);
         var singleStyleUrl = singleStyleMatch.Groups["url"].Value;
-        Assert.StartsWith("/__bundles/style-~/Content/app.css.", singleStyleUrl);
+        Assert.StartsWith("/__bundles/style-~/app.css.", singleStyleUrl);
         Assert.True(environment.Store.TryGet(singleStyleUrl, out _));
 
         var modalUrl = url.AbpScriptUrl("~/Views/Test/Modal.cshtml.js");
@@ -172,16 +172,16 @@ public class BundlingMvcTests
                 options.Mode = BundlingMode.None;
                 options.DeferScripts.Add("DeferredScripts");
                 options.ScriptBundles.Add("DeferredScripts", bundle => bundle.AddFiles(
-                    "~/Content/deferred.js"
+                    "~/deferred.js"
                 ));
                 options.ScriptBundles.Add("NormalScripts", bundle => bundle.AddFiles(
-                    "~/Content/normal.js"
+                    "~/normal.js"
                 ));
             },
             files: new Dictionary<string, string>
             {
-                ["Content/deferred.js"] = "var deferred = true;",
-                ["Content/normal.js"] = "var normal = true;"
+                ["deferred.js"] = "var deferred = true;",
+                ["normal.js"] = "var normal = true;"
             }
         );
 
@@ -265,7 +265,7 @@ public class BundlingMvcTests
     }
 
     [Theory]
-    [InlineData("GET", "/Content/app.js")]
+    [InlineData("GET", "/app.js")]
     [InlineData("GET", "/__bundles/Missing.js")]
     [InlineData("POST", "/__bundles/Test.js")]
     public async Task Middleware_Should_Pass_Through_Non_Bundle_Requests(string method, string path)

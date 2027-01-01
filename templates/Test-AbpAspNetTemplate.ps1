@@ -66,9 +66,11 @@ try {
             $safeName = $name.Replace('.', '')
             $webRoot = Join-Path (Join-Path $appRoot 'src') "$name.Web"
             $sharedViews = Join-Path $webRoot 'Views\Shared'
-            $content = Join-Path $webRoot 'Content'
+            $content = Join-Path $webRoot 'wwwroot'
 
             Assert-PathExists $webRoot
+            Assert-PathExists $content
+            Assert-PathMissing (Join-Path $webRoot 'Content')
             Assert-PathExists (Join-Path $appRoot '.gitignore')
             Assert-PathExists (Join-Path $webRoot 'Controllers\ErrorController.cs')
             Assert-PathExists (Join-Path $webRoot "Menus\$($name)MenuContributor.cs")
@@ -109,7 +111,7 @@ try {
             Assert-Condition ($layout -match 'Html\.AbpWidgetScripts\(\)') "Layout does not render widget scripts: $name"
             Assert-Condition ($layout -match 'Html\.GetBranding\(\)') "Layout does not use branding: $name"
             Assert-Condition ($layout -notmatch '<link[^>]*rel="stylesheet"') "Layout still contains raw stylesheet links: $name"
-            Assert-Condition ($layout -notmatch '<script[^>]*src="@Url\.Content\("~/Content/') "Layout still contains raw Content script tags: $name"
+            Assert-Condition ($layout -notmatch '~/Content/') "Layout still references the legacy Content folder: $name"
             Assert-PathExists (Join-Path $sharedViews '_IconStyles.cshtml')
             $iconStyles = Get-Content (Join-Path $sharedViews '_IconStyles.cshtml') -Raw
             Assert-Condition ($iconStyles -match 'Html\.AbpStyle\(') "Icon stylesheet partial does not use the bundling helper: $name"
@@ -156,9 +158,9 @@ try {
             Assert-Condition ($widgetSource -match ':\s*AbpWidget') "Home widget does not derive from AbpWidget: $name"
             Assert-Condition ($widgetSource -match 'RenderPartial\(') "Home widget does not render its partial view: $name"
             Assert-PathExists (Join-Path $webRoot "Views\Shared\Components\$($safeName)HomeWidget\Default.cshtml")
-            Assert-PathExists (Join-Path $webRoot 'Content\css\template-home-widget.css')
-            Assert-PathExists (Join-Path $webRoot 'Content\abp\widgets\template-home-widget.js')
-            $widgetJs = Get-Content (Join-Path $webRoot 'Content\abp\widgets\template-home-widget.js') -Raw
+            Assert-PathExists (Join-Path $webRoot 'wwwroot\css\template-home-widget.css')
+            Assert-PathExists (Join-Path $webRoot 'wwwroot\abp\widgets\template-home-widget.js')
+            $widgetJs = Get-Content (Join-Path $webRoot 'wwwroot\abp\widgets\template-home-widget.js') -Raw
             Assert-Condition ($widgetJs -notmatch 'TemplatePrefix') "Home widget script still contains TemplatePrefix: $name"
             Assert-Condition ($widgetJs -match "abp\.widgets\.$($safeName)Home\s*=") "Home widget script does not register the generated widget: $name"
             $homeView = Get-Content (Join-Path $webRoot 'Views\Home\Index.cshtml') -Raw
@@ -168,24 +170,23 @@ try {
             $webConfig = Get-Content $webConfigPath -Raw
             Assert-Condition ($webConfig -match 'AbpBundleHandler') "Bundle HTTP handler is not registered for IIS: $name"
             Assert-Condition ($webConfig -match 'AbpVirtualThemesHandler') "Virtual themes HTTP handler is not registered for IIS: $name"
-            Assert-Condition ($webConfig -match 'AbpVirtualModuleContentHandler') "Virtual module content HTTP handler is not registered for IIS: $name"
-            Assert-Condition ($webConfig -match 'AbpGlobalCssHandler' -and $webConfig -match 'AbpGlobalJsHandler') "Global asset HTTP handlers are not registered for IIS: $name"
+            Assert-Condition ($webConfig -match 'AbpStaticCssHandler' -and $webConfig -match 'AbpStaticJsHandler') "Root web-root static HTTP handlers are not registered for IIS: $name"
             $viewsConfig = Get-Content (Join-Path $webRoot 'Views\Web.config') -Raw
             Assert-Condition ($viewsConfig -match 'Volo\.Abp\.AspNet\.Mvc\.UI\.Bundling') "Views Web.config is missing the bundling namespace: $name"
             Assert-Condition ($viewsConfig -match 'AbpVirtualFilesHttpHandler') "Views Web.config does not serve virtual view scripts/styles: $name"
             $startup = Get-Content (Join-Path $webRoot 'Startup.cs') -Raw
             Assert-Condition ($startup -match 'UseAbpVirtualFiles\(\)') "Startup does not register the virtual files middleware: $name"
             Assert-Condition ($homeView -match 'Html\.Partial\("~/Views/Shared/Components/ModuleInfo/Default\.cshtml"\)') "Home view does not render the embedded module partial: $name"
-            Assert-Condition ($homeView -match 'TemplateModule/module-ui\.css' -and $homeView -match 'TemplateModule/module-ui\.js') "Home view does not load embedded module assets: $name"
+            Assert-Condition ($homeView -match '~/abp/modules/TemplateModule/module-ui\.css' -and $homeView -match '~/abp/modules/TemplateModule/module-ui\.js') "Home view does not load embedded module assets from the web root: $name"
             $domainSharedRoot = Join-Path (Join-Path $appRoot 'src') "$name.Domain.Shared"
             Assert-PathExists (Join-Path $domainSharedRoot 'Views\Shared\Components\ModuleInfo\Default.cshtml')
-            Assert-PathExists (Join-Path $domainSharedRoot 'Content\abp\modules\TemplateModule\module-ui.css')
-            Assert-PathExists (Join-Path $domainSharedRoot 'Content\abp\modules\TemplateModule\module-ui.js')
+            Assert-PathExists (Join-Path $domainSharedRoot 'wwwroot\abp\modules\TemplateModule\module-ui.css')
+            Assert-PathExists (Join-Path $domainSharedRoot 'wwwroot\abp\modules\TemplateModule\module-ui.js')
             $domainSharedProject = Get-ChildItem -LiteralPath (Join-Path $appRoot 'src') -Recurse -Filter "$name.Domain.Shared.csproj" | Select-Object -First 1
             Assert-Condition ($null -ne $domainSharedProject) "Domain.Shared project was not found for $name"
             $domainSharedProjectText = Get-Content -LiteralPath $domainSharedProject.FullName -Raw
             Assert-Condition ($domainSharedProjectText -match 'EmbeddedResource Include="Views') "Domain.Shared does not embed module views: $name"
-            Assert-Condition ($domainSharedProjectText -match 'EmbeddedResource Include="Content') "Domain.Shared does not embed module content: $name"
+            Assert-Condition ($domainSharedProjectText -match 'EmbeddedResource Include="wwwroot') "Domain.Shared does not embed module web-root content: $name"
 
             $usersIndex = Get-Content (Join-Path $webRoot 'Views\Users\Index.cshtml') -Raw
             Assert-Condition ($usersIndex -match 'Url\.AbpScriptUrl' -and $usersIndex -match 'Html\.AbpScript') "Page/modal scripts do not use the bundling helpers: $name"
@@ -204,6 +205,7 @@ try {
             Assert-PathExists (Join-Path $content 'libs\lodash\lodash.min.js')
             Assert-Condition ($packageJson -match '"lodash"') "lodash missing from package.json: $name"
             Assert-Condition ($mapping -match 'lodash') "lodash missing from abp.resourcemapping.js: $name"
+            Assert-Condition ($mapping -match '@wwwroot') "abp.resourcemapping.js does not target wwwroot: $name"
             Assert-Condition ($lockfile -match 'lodash@') "lodash missing from pnpm-lock.yaml: $name"
 
             if ($theme -eq 'basic') {

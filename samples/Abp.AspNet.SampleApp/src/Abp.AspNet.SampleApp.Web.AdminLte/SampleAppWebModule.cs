@@ -141,94 +141,94 @@ public class SampleAppWebModule : AbpModule
             options.ScriptBundles.Add(StandardBundles.Scripts.Global, bundle =>
             {
                 bundle.AddFiles(
-                    "~/Content/libs/jquery/jquery.min.js",
+                    "~/libs/jquery/jquery.min.js",
 
-                    "~/Content/libs/lodash/lodash.min.js",
-                    "~/Content/libs/bootstrap/bootstrap.bundle.min.js",
-                    "~/Content/libs/admin-lte/js/adminlte.min.js",
-                    "~/Content/libs/moment/moment.min.js",
-                    "~/Content/libs/luxon/luxon.min.js",
-                    "~/Content/libs/select2/js/select2.min.js",
-                    "~/Content/abp/bootstrap-datepicker/bootstrap-datepicker.js",
-                    "~/Content/abp/bootstrap-daterangepicker/daterangepicker.js",
-                    "~/Content/libs/datatables/dataTables.min.js",
-                    "~/Content/libs/datatables/dataTables.bootstrap5.min.js",
-                    "~/Content/libs/datatables/dataTables.responsive.min.js",
-                    "~/Content/libs/datatables/responsive.bootstrap5.min.js",
-                    "~/Content/libs/jquery/jquery.validate.min.js",
-                    "~/Content/abp/jquery-validation/abp.jquery.validate.js",
-                    "~/Content/abp/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js",
-                    "~/Content/libs/sweetalert2/sweetalert2.all.min.js",
-                    "~/Content/abp/core/abp.js",
-                    "~/Content/abp/jquery/abp.jquery.js",
-                    "~/Content/abp/mvc5/abp.mvc5.js",
-                    "~/Content/abp/theme-shared/jquery-extensions.js",
-                    "~/Content/abp/theme-shared/jquery-form-extensions.js",
-                    "~/Content/abp/luxon/abp.luxon.js",
-                    "~/Content/abp/mvc5/abp.ajax.js",
-                    "~/Content/abp/mvc5/abp.validation.js",
-                    "~/Content/libs/timeago/timeago.full.min.js",
-                    "~/Content/abp/timeago/abp.timeago.js",
-                    "~/Content/abp/theme-shared/abp-sweetalert2.js",
-                    "~/Content/abp/theme-shared/abp-toast.js",
-                    "~/Content/abp/theme-shared/dom-event-handlers.js",
-                    "~/Content/abp/theme-shared/datatables-extensions.js",
-                    "~/Content/abp/theme-shared/ui-extensions.js",
-                    "~/Content/abp/theme-shared/modal-manager.js",
-                    "~/Content/abp/theme-shared/date-range-picker-extensions.js",
-                    "~/Content/abp/theme-shared/widget-manager.js",
-                    "~/Content/abp/themes/adminlte/layout.js"
+                    "~/libs/lodash/lodash.min.js",
+                    "~/libs/bootstrap/bootstrap.bundle.min.js",
+                    "~/libs/admin-lte/js/adminlte.min.js",
+                    "~/libs/moment/moment.min.js",
+                    "~/libs/luxon/luxon.min.js",
+                    "~/libs/select2/js/select2.min.js",
+                    "~/abp/bootstrap-datepicker/bootstrap-datepicker.js",
+                    "~/abp/bootstrap-daterangepicker/daterangepicker.js",
+                    "~/libs/datatables/dataTables.min.js",
+                    "~/libs/datatables/dataTables.bootstrap5.min.js",
+                    "~/libs/datatables/dataTables.responsive.min.js",
+                    "~/libs/datatables/responsive.bootstrap5.min.js",
+                    "~/libs/jquery/jquery.validate.min.js",
+                    "~/abp/jquery-validation/abp.jquery.validate.js",
+                    "~/abp/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js",
+                    "~/libs/sweetalert2/sweetalert2.all.min.js",
+                    "~/abp/core/abp.js",
+                    "~/abp/jquery/abp.jquery.js",
+                    "~/abp/mvc5/abp.mvc5.js",
+                    "~/abp/theme-shared/jquery-extensions.js",
+                    "~/abp/theme-shared/jquery-form-extensions.js",
+                    "~/abp/luxon/abp.luxon.js",
+                    "~/abp/mvc5/abp.ajax.js",
+                    "~/abp/mvc5/abp.validation.js",
+                    "~/libs/timeago/timeago.full.min.js",
+                    "~/abp/timeago/abp.timeago.js",
+                    "~/abp/theme-shared/abp-sweetalert2.js",
+                    "~/abp/theme-shared/abp-toast.js",
+                    "~/abp/theme-shared/dom-event-handlers.js",
+                    "~/abp/theme-shared/datatables-extensions.js",
+                    "~/abp/theme-shared/ui-extensions.js",
+                    "~/abp/theme-shared/modal-manager.js",
+                    "~/abp/theme-shared/date-range-picker-extensions.js",
+                    "~/abp/theme-shared/widget-manager.js",
+                    "~/abp/themes/adminlte/layout.js"
                 );
             });
 
             options.StyleBundles.Add(StandardBundles.Styles.Global, bundle =>
             {
                 bundle.AddFiles(
-                    "~/Content/libs/bootstrap/bootstrap.min.css",
-                    "~/Content/libs/bootstrap-icons/font/bootstrap-icons.min.css",
-                    "~/Content/css/bootstrap-icons-compat.css",
-                    "~/Content/libs/admin-lte/css/adminlte.min.css",
-                    "~/Content/libs/datatables/dataTables.bootstrap5.min.css",
-                    "~/Content/libs/datatables/responsive.bootstrap5.min.css",
-                    "~/Content/abp/theme-shared/datatables-styles.css",
-                    "~/Content/abp/theme-shared/date-range-picker-styles.css",
-                    "~/Content/css/datatables-extensions.css",
-                    "~/Content/abp/core/abp.css",
-                    "~/Content/abp/theme-shared/abp-toast.css",
-                    "~/Content/libs/sweetalert2/sweetalert2.min.css",
-                    "~/Content/libs/select2/css/select2.min.css",
-                    "~/Content/libs/select2/css/select2-bootstrap-5-theme.min.css",
-                    "~/Content/libs/bootstrap-datepicker/bootstrap-datepicker3.min.css",
-                    "~/Content/abp/bootstrap-daterangepicker/daterangepicker.css",
-                    "~/Content/abp/themes/adminlte/googlefonts.css",
-                    "~/Content/abp/themes/adminlte/layout.css"
+                    "~/libs/bootstrap/bootstrap.min.css",
+                    "~/libs/bootstrap-icons/font/bootstrap-icons.min.css",
+                    "~/css/bootstrap-icons-compat.css",
+                    "~/libs/admin-lte/css/adminlte.min.css",
+                    "~/libs/datatables/dataTables.bootstrap5.min.css",
+                    "~/libs/datatables/responsive.bootstrap5.min.css",
+                    "~/abp/theme-shared/datatables-styles.css",
+                    "~/abp/theme-shared/date-range-picker-styles.css",
+                    "~/css/datatables-extensions.css",
+                    "~/abp/core/abp.css",
+                    "~/abp/theme-shared/abp-toast.css",
+                    "~/libs/sweetalert2/sweetalert2.min.css",
+                    "~/libs/select2/css/select2.min.css",
+                    "~/libs/select2/css/select2-bootstrap-5-theme.min.css",
+                    "~/libs/bootstrap-datepicker/bootstrap-datepicker3.min.css",
+                    "~/abp/bootstrap-daterangepicker/daterangepicker.css",
+                    "~/abp/themes/adminlte/googlefonts.css",
+                    "~/abp/themes/adminlte/layout.css"
                 );
             });
 
             options.StyleBundles.Add("AccountStyles", bundle =>
             {
                 bundle.AddFiles(
-                    "~/Content/libs/bootstrap/bootstrap.min.css",
-                    "~/Content/libs/bootstrap-icons/font/bootstrap-icons.min.css",
-                    "~/Content/css/bootstrap-icons-compat.css",
-                    "~/Content/libs/admin-lte/css/adminlte.min.css",
-                    "~/Content/abp/core/abp.css",
-                    "~/Content/abp/theme-shared/abp-toast.css",
-                    "~/Content/abp/theme-shared/date-range-picker-styles.css",
-                    "~/Content/libs/sweetalert2/sweetalert2.min.css",
-                    "~/Content/abp/themes/adminlte/googlefonts.css",
-                    "~/Content/abp/themes/adminlte/layout.css"
+                    "~/libs/bootstrap/bootstrap.min.css",
+                    "~/libs/bootstrap-icons/font/bootstrap-icons.min.css",
+                    "~/css/bootstrap-icons-compat.css",
+                    "~/libs/admin-lte/css/adminlte.min.css",
+                    "~/abp/core/abp.css",
+                    "~/abp/theme-shared/abp-toast.css",
+                    "~/abp/theme-shared/date-range-picker-styles.css",
+                    "~/libs/sweetalert2/sweetalert2.min.css",
+                    "~/abp/themes/adminlte/googlefonts.css",
+                    "~/abp/themes/adminlte/layout.css"
                 );
             });
 
             options.StyleBundles.Add("EmptyStyles", bundle =>
             {
                 bundle.AddFiles(
-                    "~/Content/libs/bootstrap/bootstrap.min.css",
-                    "~/Content/libs/bootstrap-icons/font/bootstrap-icons.min.css",
-                    "~/Content/libs/admin-lte/css/adminlte.min.css",
-                    "~/Content/abp/themes/adminlte/googlefonts.css",
-                    "~/Content/abp/themes/adminlte/layout.css"
+                    "~/libs/bootstrap/bootstrap.min.css",
+                    "~/libs/bootstrap-icons/font/bootstrap-icons.min.css",
+                    "~/libs/admin-lte/css/adminlte.min.css",
+                    "~/abp/themes/adminlte/googlefonts.css",
+                    "~/abp/themes/adminlte/layout.css"
                 );
             });
         });

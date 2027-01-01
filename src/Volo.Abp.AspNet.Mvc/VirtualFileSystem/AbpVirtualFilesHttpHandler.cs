@@ -54,6 +54,10 @@ public class AbpVirtualFilesHttpHandler : IHttpHandler
             return;
         }
 
+        context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+        context.Response.Headers["X-Frame-Options"] = "SAMEORIGIN";
+        context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+        context.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
         context.Response.Headers["ETag"] = asset.ETag;
         context.Response.Headers["Cache-Control"] =
             "public,max-age=" + (long)options.StaticFileCacheMaxAge.TotalSeconds;

@@ -40,7 +40,6 @@ public class AbpMvcVirtualFileSystemOptions
             "/Themes",
             "/Pages",
             "/Components",
-            "/Content",
             "/client-scripts"
         };
 

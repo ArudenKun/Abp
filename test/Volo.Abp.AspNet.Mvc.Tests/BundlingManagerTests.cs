@@ -23,13 +23,13 @@ public class BundlingManagerTests
             {
                 options.Mode = BundlingMode.None;
                 options.ScriptBundles.Add("Test", bundle => bundle.AddFiles(
-                    "~/Content/a.js",
+                    "~/a.js",
                     "https://cdn.example.com/lib.js"
                 ));
             },
             files: new Dictionary<string, string>
             {
-                ["Content/a.js"] = "var a = 1;"
+                ["a.js"] = "var a = 1;"
             }
         );
 
@@ -37,7 +37,7 @@ public class BundlingManagerTests
         var files = await manager.GetScriptBundleFilesAsync("Test");
 
         Assert.Equal(2, files.Count);
-        Assert.Equal("~/Content/a.js", files[0].FileName);
+        Assert.Equal("~/a.js", files[0].FileName);
         Assert.False(files[0].IsExternalFile);
         Assert.Equal("https://cdn.example.com/lib.js", files[1].FileName);
         Assert.True(files[1].IsExternalFile);
@@ -57,15 +57,15 @@ public class BundlingManagerTests
             {
                 options.Mode = BundlingMode.Bundle;
                 options.ScriptBundles.Add("Test", bundle => bundle.AddFiles(
-                    "~/Content/a.js",
+                    "~/a.js",
                     "https://cdn.example.com/lib.js",
-                    "~/Content/b.js"
+                    "~/b.js"
                 ));
             },
             files: new Dictionary<string, string>
             {
-                ["Content/a.js"] = sourceA,
-                ["Content/b.js"] = sourceB
+                ["a.js"] = sourceA,
+                ["b.js"] = sourceB
             }
         );
 
@@ -96,10 +96,10 @@ public class BundlingManagerTests
             configureOptions: options =>
             {
                 options.Mode = BundlingMode.None;
-                options.ScriptBundles.Add("Base", bundle => bundle.AddFiles("~/Content/base.js"));
+                options.ScriptBundles.Add("Base", bundle => bundle.AddFiles("~/base.js"));
                 options.ScriptBundles.Add("Main", bundle =>
                 {
-                    bundle.AddBaseBundles("Base").AddFiles("~/Content/main.js");
+                    bundle.AddBaseBundles("Base").AddFiles("~/main.js");
                 });
             }
         );
@@ -107,7 +107,7 @@ public class BundlingManagerTests
         var files = await environment.CreateManager().GetScriptBundleFilesAsync("Main");
 
         Assert.Equal(
-            new[] { "~/Content/base.js", "~/Content/main.js" },
+            new[] { "~/base.js", "~/main.js" },
             files.Select(file => file.FileName).ToArray()
         );
     }
@@ -164,7 +164,7 @@ public class BundlingManagerTests
                 options.Mode = BundlingMode.None;
                 options.ScriptBundles.Add("Extended", bundle => bundle.AddContributors(
                     new BundlingConfigurationTests.DependencyContributor(),
-                    new BundleFileContributor("~/Content/main.js")
+                    new BundleFileContributor("~/main.js")
                 ));
             },
             configureServices: services =>
@@ -172,7 +172,7 @@ public class BundlingManagerTests
                 services.Configure<AbpBundleContributorOptions>(options =>
                 {
                     options.Extensions<BundlingConfigurationTests.DependencyContributor>()
-                        .AddFiles("~/Content/extension.js");
+                        .AddFiles("~/extension.js");
                 });
             }
         );
@@ -180,7 +180,7 @@ public class BundlingManagerTests
         var files = await environment.CreateManager().GetScriptBundleFilesAsync("Extended");
 
         Assert.Equal(
-            new[] { "~/Content/extension.js", "~/Content/main.js" },
+            new[] { "~/extension.js", "~/main.js" },
             files.Select(file => file.FileName).ToArray()
         );
     }
@@ -194,20 +194,20 @@ public class BundlingManagerTests
                 options.Mode = BundlingMode.None;
                 options.ScriptBundles.Add("Existing", bundle => bundle.AddContributors(
                     new ExistingFilesBundleContributor(
-                        "~/Content/exists.js",
-                        "~/Content/missing.js"
+                        "~/exists.js",
+                        "~/missing.js"
                     )
                 ));
             },
             files: new Dictionary<string, string>
             {
-                ["Content/exists.js"] = "var exists = true;"
+                ["exists.js"] = "var exists = true;"
             }
         );
 
         var files = await environment.CreateManager().GetScriptBundleFilesAsync("Existing");
 
-        Assert.Equal("~/Content/exists.js", Assert.Single(files).FileName);
+        Assert.Equal("~/exists.js", Assert.Single(files).FileName);
     }
 
     [Fact]
@@ -218,13 +218,13 @@ public class BundlingManagerTests
             {
                 options.Mode = BundlingMode.Bundle;
                 options.ScriptBundles.Add("Dynamic", bundle => bundle.AddContributors(
-                    new BundleFileContributor("~/Content/main.js"),
-                    new DynamicResourceContributor("~/Content/dynamic.js")
+                    new BundleFileContributor("~/main.js"),
+                    new DynamicResourceContributor("~/dynamic.js")
                 ));
             },
             files: new Dictionary<string, string>
             {
-                ["Content/main.js"] = "var main = true;"
+                ["main.js"] = "var main = true;"
             }
         );
 
@@ -232,7 +232,7 @@ public class BundlingManagerTests
 
         Assert.Equal(2, files.Count);
         Assert.StartsWith("/__bundles/Dynamic.", files[0].FileName);
-        Assert.Equal("~/Content/dynamic.js", files[1].FileName);
+        Assert.Equal("~/dynamic.js", files[1].FileName);
     }
 
     [Fact]
@@ -248,9 +248,9 @@ public class BundlingManagerTests
             configureOptions: options =>
             {
                 options.Mode = BundlingMode.BundleAndMinify;
-                options.ScriptBundles.Add("Min", bundle => bundle.AddFiles("~/Content/site.js"));
+                options.ScriptBundles.Add("Min", bundle => bundle.AddFiles("~/site.js"));
             },
-            files: new Dictionary<string, string> { ["Content/site.js"] = source }
+            files: new Dictionary<string, string> { ["site.js"] = source }
         );
 
         var files = await environment.CreateManager().GetScriptBundleFilesAsync("Min");
@@ -268,12 +268,12 @@ public class BundlingManagerTests
             configureOptions: options =>
             {
                 options.Mode = BundlingMode.BundleAndMinify;
-                options.ScriptBundles.Add("Min", bundle => bundle.AddFiles("~/Content/site.js"));
+                options.ScriptBundles.Add("Min", bundle => bundle.AddFiles("~/site.js"));
             },
             files: new Dictionary<string, string>
             {
-                ["Content/site.js"] = "var originalWithLongName = 1; // comment",
-                ["Content/site.min.js"] = "var a=1;"
+                ["site.js"] = "var originalWithLongName = 1; // comment",
+                ["site.min.js"] = "var a=1;"
             }
         );
 
@@ -292,10 +292,10 @@ public class BundlingManagerTests
             configureOptions: options =>
             {
                 options.Mode = BundlingMode.BundleAndMinify;
-                options.MinificationIgnoredFiles.Add("~/Content/site.js");
-                options.ScriptBundles.Add("Min", bundle => bundle.AddFiles("~/Content/site.js"));
+                options.MinificationIgnoredFiles.Add("~/site.js");
+                options.ScriptBundles.Add("Min", bundle => bundle.AddFiles("~/site.js"));
             },
-            files: new Dictionary<string, string> { ["Content/site.js"] = source }
+            files: new Dictionary<string, string> { ["site.js"] = source }
         );
 
         var files = await environment.CreateManager().GetScriptBundleFilesAsync("Min");
@@ -313,13 +313,13 @@ public class BundlingManagerTests
             configureOptions: options =>
             {
                 options.Mode = BundlingMode.BundleAndMinify;
-                options.ScriptBundles.Add("MinScripts", bundle => bundle.AddFiles("~/Content/site.js"));
-                options.StyleBundles.Add("MinStyles", bundle => bundle.AddFiles("~/Content/site.css"));
+                options.ScriptBundles.Add("MinScripts", bundle => bundle.AddFiles("~/site.js"));
+                options.StyleBundles.Add("MinStyles", bundle => bundle.AddFiles("~/site.css"));
             },
             files: new Dictionary<string, string>
             {
-                ["Content/site.js"] = script,
-                ["Content/site.css"] = style
+                ["site.js"] = script,
+                ["site.css"] = style
             },
             configureServices: services =>
             {
@@ -346,12 +346,12 @@ public class BundlingManagerTests
             {
                 options.Mode = BundlingMode.Bundle;
                 options.StyleBundles.Add("Styles", bundle => bundle.AddFiles(
-                    "~/Content/styles/site.css"
+                    "~/styles/site.css"
                 ));
             },
             files: new Dictionary<string, string>
             {
-                ["Content/styles/site.css"] =
+                ["styles/site.css"] =
                     "body { background: url(\"../images/bg.png?v=1\"); }\n" +
                     ".root { background: url(\"/root.png\"); }\n" +
                     ".data { background: url(data:image/png;base64,abc); }\n"
@@ -361,7 +361,7 @@ public class BundlingManagerTests
         var files = await environment.CreateManager().GetStyleBundleFilesAsync("Styles");
 
         Assert.True(environment.Store.TryGet(Assert.Single(files).FileName, out var content));
-        Assert.Contains("url(\"../Content/images/bg.png?v=1\")", content);
+        Assert.Contains("url(\"../images/bg.png?v=1\")", content);
         Assert.Contains("url(\"/root.png\")", content);
         Assert.Contains("url(data:image/png;base64,abc)", content);
     }
@@ -371,13 +371,13 @@ public class BundlingManagerTests
     {
         var provider = new TestWebRootFileProvider(new Dictionary<string, string>
         {
-            ["Content/site.js"] = "var cached = true;"
+            ["site.js"] = "var cached = true;"
         });
         using var environment = new BundlingTestEnvironment(
             configureOptions: options =>
             {
                 options.Mode = BundlingMode.Bundle;
-                options.ScriptBundles.Add("Cached", bundle => bundle.AddFiles("~/Content/site.js"));
+                options.ScriptBundles.Add("Cached", bundle => bundle.AddFiles("~/site.js"));
             },
             fileProvider: provider
         );
@@ -394,14 +394,14 @@ public class BundlingManagerTests
     {
         var provider = new TestWebRootFileProvider(new Dictionary<string, string>
         {
-            ["Content/site.js"] = "var version = 1;"
+            ["site.js"] = "var version = 1;"
         });
         using var environment = new BundlingTestEnvironment(
             configureOptions: options =>
             {
                 options.Mode = BundlingMode.Bundle;
                 options.WatchSourceFiles = true;
-                options.ScriptBundles.Add("Watched", bundle => bundle.AddFiles("~/Content/site.js"));
+                options.ScriptBundles.Add("Watched", bundle => bundle.AddFiles("~/site.js"));
             },
             fileProvider: provider
         );
@@ -412,7 +412,7 @@ public class BundlingManagerTests
         Assert.True(environment.Store.TryGet(bundlePath, out var firstContent));
         Assert.Contains("var version = 1;", firstContent);
 
-        provider.Change("~/Content/site.js", "var version = 2;");
+        provider.Change("~/site.js", "var version = 2;");
         for (var i = 0; i < 50 && environment.Store.TryGet(bundlePath, out _); i++)
         {
             Thread.Sleep(10);
@@ -431,14 +431,14 @@ public class BundlingManagerTests
     {
         var provider = new TestWebRootFileProvider(new Dictionary<string, string>
         {
-            ["Content/site.js"] = "var version = 1;"
+            ["site.js"] = "var version = 1;"
         });
         using var environment = new BundlingTestEnvironment(
             configureOptions: options =>
             {
                 options.Mode = BundlingMode.Bundle;
                 options.WatchSourceFiles = false;
-                options.ScriptBundles.Add("Unwatched", bundle => bundle.AddFiles("~/Content/site.js"));
+                options.ScriptBundles.Add("Unwatched", bundle => bundle.AddFiles("~/site.js"));
             },
             fileProvider: provider
         );
@@ -447,7 +447,7 @@ public class BundlingManagerTests
         var first = await manager.GetScriptBundleFilesAsync("Unwatched");
         var bundlePath = first[0].FileName;
 
-        provider.Change("~/Content/site.js", "var version = 2;");
+        provider.Change("~/site.js", "var version = 2;");
 
         Assert.True(environment.Store.TryGet(bundlePath, out var content));
         Assert.Contains("var version = 1;", content);
@@ -471,17 +471,17 @@ public class BundlingManagerTests
                 configureOptions: options =>
                 {
                     options.Mode = BundlingMode.Auto;
-                    options.ScriptBundles.Add("Auto", bundle => bundle.AddFiles("~/Content/site.js"));
+                    options.ScriptBundles.Add("Auto", bundle => bundle.AddFiles("~/site.js"));
                 },
                 files: new Dictionary<string, string>
                 {
-                    ["Content/site.js"] = "var auto = true;"
+                    ["site.js"] = "var auto = true;"
                 }
             );
 
             var manager = environment.CreateManager();
             var developmentFiles = await manager.GetScriptBundleFilesAsync("Auto");
-            Assert.Equal("~/Content/site.js", Assert.Single(developmentFiles).FileName);
+            Assert.Equal("~/site.js", Assert.Single(developmentFiles).FileName);
 
             Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Production");
 
@@ -503,11 +503,11 @@ public class BundlingManagerTests
             {
                 options.Mode = BundlingMode.Bundle;
                 options.BundleFolderName = "assets/bundles";
-                options.ScriptBundles.Add("Custom", bundle => bundle.AddFiles("~/Content/site.js"));
+                options.ScriptBundles.Add("Custom", bundle => bundle.AddFiles("~/site.js"));
             },
             files: new Dictionary<string, string>
             {
-                ["Content/site.js"] = "var custom = true;"
+                ["site.js"] = "var custom = true;"
             }
         );
 

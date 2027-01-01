@@ -26,7 +26,7 @@ public sealed class WidgetStyleContributor : BundleContributor
 {
     public override void ConfigureBundle(BundleConfigurationContext context)
     {
-        context.Files.Add(new BundleFile("~/Content/widget-contributor.css"));
+        context.Files.Add(new BundleFile("~/widget-contributor.css"));
     }
 }
 
@@ -34,16 +34,16 @@ public sealed class WidgetScriptContributor : BundleContributor
 {
     public override void ConfigureBundle(BundleConfigurationContext context)
     {
-        context.Files.Add(new BundleFile("~/Content/widget-contributor.js"));
+        context.Files.Add(new BundleFile("~/widget-contributor.js"));
     }
 }
 
 [Widget(
     DisplayName = "Decorated widget",
     StyleTypes = new[] { typeof(WidgetStyleContributor) },
-    StyleFiles = new[] { "~/Content/widget.css" },
+    StyleFiles = new[] { "~/widget.css" },
     ScriptTypes = new[] { typeof(WidgetScriptContributor) },
-    ScriptFiles = new[] { "~/Content/widget.js" },
+    ScriptFiles = new[] { "~/widget.js" },
     RefreshUrl = "~/Widgets/Refresh",
     AutoInitialize = true
 )]
@@ -146,12 +146,12 @@ public class WidgetAndResourcePipelineTests
         Assert.Equal(2, definition.Styles.Count);
         Assert.Equal(typeof(WidgetStyleContributor), definition.Styles[0].Type);
         Assert.Null(definition.Styles[0].Src);
-        Assert.Equal("~/Content/widget.css", definition.Styles[1].Src);
+        Assert.Equal("~/widget.css", definition.Styles[1].Src);
         Assert.Null(definition.Styles[1].Type);
 
         Assert.Equal(2, definition.Scripts.Count);
         Assert.Equal(typeof(WidgetScriptContributor), definition.Scripts[0].Type);
-        Assert.Equal("~/Content/widget.js", definition.Scripts[1].Src);
+        Assert.Equal("~/widget.js", definition.Scripts[1].Src);
 
         Assert.True(WidgetAttribute.IsWidget(typeof(DecoratedWidget)));
         Assert.False(WidgetAttribute.IsWidget(typeof(PlainComponent)));
@@ -277,10 +277,10 @@ public class WidgetAndResourcePipelineTests
             },
             files: new Dictionary<string, string>
             {
-                ["Content/widget.css"] = ".widget {}",
-                ["Content/widget.js"] = "var widget = 1;",
-                ["Content/widget-contributor.css"] = ".contributor {}",
-                ["Content/widget-contributor.js"] = "var contributor = 1;"
+                ["widget.css"] = ".widget {}",
+                ["widget.js"] = "var widget = 1;",
+                ["widget-contributor.css"] = ".contributor {}",
+                ["widget-contributor.js"] = "var contributor = 1;"
             },
             configureServices: services =>
             {
@@ -310,13 +310,13 @@ public class WidgetAndResourcePipelineTests
         Assert.Equal("Decorated", pageWidgets.GetAll()[0].Name);
 
         var styles = html.AbpWidgetStyles().ToHtmlString();
-        Assert.Contains("href=\"/Content/widget-contributor.css\"", styles);
-        Assert.Contains("href=\"/Content/widget.css\"", styles);
+        Assert.Contains("href=\"/widget-contributor.css\"", styles);
+        Assert.Contains("href=\"/widget.css\"", styles);
         Assert.Contains("rel=\"stylesheet\"", styles);
 
         var scripts = html.AbpWidgetScripts().ToHtmlString();
-        Assert.Contains("src=\"/Content/widget-contributor.js\"", scripts);
-        Assert.Contains("src=\"/Content/widget.js\"", scripts);
+        Assert.Contains("src=\"/widget-contributor.js\"", scripts);
+        Assert.Contains("src=\"/widget.js\"", scripts);
 
         Assert.Equal(
             string.Empty,
@@ -369,23 +369,23 @@ public class WidgetAndResourcePipelineTests
 
         var first = resources.TryAdd(new List<BundleFile>
         {
-            new BundleFile("~/Content/a.css"),
-            new BundleFile("~/Content/b.css")
+            new BundleFile("~/a.css"),
+            new BundleFile("~/b.css")
         });
         Assert.Equal(2, first.Count);
 
         var second = resources.TryAdd(new List<BundleFile>
         {
-            new BundleFile("~/Content/b.css"),
-            new BundleFile("~/Content/c.css")
+            new BundleFile("~/b.css"),
+            new BundleFile("~/c.css")
         });
         Assert.Single(second);
-        Assert.Equal("~/Content/c.css", second[0].FileName);
+        Assert.Equal("~/c.css", second[0].FileName);
 
         var third = resources.TryAdd(new List<BundleFile>
         {
-            new BundleFile("~/Content/a.css"),
-            new BundleFile("~/Content/c.css")
+            new BundleFile("~/a.css"),
+            new BundleFile("~/c.css")
         });
         Assert.Empty(third);
     }
@@ -394,7 +394,7 @@ public class WidgetAndResourcePipelineTests
     public void WebRequestResources_Should_Not_Deduplicate_Outside_An_Http_Request()
     {
         var resources = new WebRequestResources(new OwinContextAccessor());
-        var input = new List<BundleFile> { new BundleFile("~/Content/a.css") };
+        var input = new List<BundleFile> { new BundleFile("~/a.css") };
 
         Assert.Single(resources.TryAdd(input));
         Assert.Single(resources.TryAdd(input));
@@ -408,12 +408,12 @@ public class WidgetAndResourcePipelineTests
             {
                 options.Mode = BundlingMode.None;
                 options.ScriptBundles.Add("First", bundle => bundle.AddFiles(
-                    "~/Content/a.js",
-                    "~/Content/shared.js"
+                    "~/a.js",
+                    "~/shared.js"
                 ));
                 options.ScriptBundles.Add("Second", bundle => bundle.AddFiles(
-                    "~/Content/shared.js",
-                    "~/Content/b.js"
+                    "~/shared.js",
+                    "~/b.js"
                 ));
             }
         );
@@ -426,11 +426,11 @@ public class WidgetAndResourcePipelineTests
         var second = await manager.GetScriptBundleFilesAsync("Second");
 
         Assert.Equal(
-            new[] { "~/Content/a.js", "~/Content/shared.js" },
+            new[] { "~/a.js", "~/shared.js" },
             first.Select(file => file.FileName).ToArray()
         );
         Assert.Equal(
-            new[] { "~/Content/b.js" },
+            new[] { "~/b.js" },
             second.Select(file => file.FileName).ToArray()
         );
     }

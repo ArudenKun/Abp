@@ -40,13 +40,14 @@ public class AbpVirtualFilesMiddleware
         }
 
         var requestPath = GetRequestPath(context);
-        if (!AssetResolver.TryGetAsset(requestPath, includePhysicalFiles: false, out var asset) ||
+        if (!AssetResolver.TryGetAsset(requestPath, includePhysicalFiles: true, out var asset) ||
             asset == null)
         {
             await next();
             return;
         }
 
+        SetSecurityHeaders(context.Response);
         context.Response.Headers.Set("ETag", asset.ETag);
         context.Response.Headers.Set(
             "Cache-Control",
@@ -101,6 +102,14 @@ public class AbpVirtualFilesMiddleware
             : string.Empty;
         var path = context.Request.Path.HasValue ? context.Request.Path.Value : "/";
         return pathBase + path;
+    }
+
+    protected virtual void SetSecurityHeaders(IOwinResponse response)
+    {
+        response.Headers.Set("X-Content-Type-Options", "nosniff");
+        response.Headers.Set("X-Frame-Options", "SAMEORIGIN");
+        response.Headers.Set("Referrer-Policy", "strict-origin-when-cross-origin");
+        response.Headers.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
     }
 }
 

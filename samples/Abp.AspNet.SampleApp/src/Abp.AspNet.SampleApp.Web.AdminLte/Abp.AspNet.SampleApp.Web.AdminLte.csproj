@@ -53,7 +53,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="Content\**\*" />
+    <Content Include="wwwroot\**\*" />
     <Content Include="Views\**\*.js" />
     <Content Include="appsettings.json" />
     <Content Include="appsettings.Development.json" Condition="Exists('appsettings.Development.json')" />

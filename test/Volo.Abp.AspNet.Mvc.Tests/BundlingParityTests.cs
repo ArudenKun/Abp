@@ -25,7 +25,7 @@ public class BundlingParityTests
     {
         public override void ConfigureBundle(BundleConfigurationContext context)
         {
-            context.Files.Add(new BundleFile("~/Content/dynamic.js"));
+            context.Files.Add(new BundleFile("~/dynamic.js"));
         }
     }
 
@@ -38,12 +38,12 @@ public class BundlingParityTests
                 options.Mode = BundlingMode.None;
                 options.PreloadStylesByDefault = true;
                 options.StyleBundles.Add("AllStyles", bundle => bundle.AddFiles(
-                    "~/Content/app.css"
+                    "~/app.css"
                 ));
             },
             files: new Dictionary<string, string>
             {
-                ["Content/app.css"] = "body { color: red; }"
+                ["app.css"] = "body { color: red; }"
             }
         );
         using var allScope = preloadAllEnvironment.CreateScope();
@@ -52,31 +52,31 @@ public class BundlingParityTests
         Assert.Contains("rel=\"preload\"", allStyles);
         Assert.Contains("as=\"style\"", allStyles);
         Assert.Contains("onload=\"this.rel='stylesheet'\"", allStyles);
-        Assert.Contains("href=\"/Content/app.css\"", allStyles);
+        Assert.Contains("href=\"/app.css\"", allStyles);
 
         using var selectiveEnvironment = new BundlingTestEnvironment(
             configureOptions: options =>
             {
                 options.Mode = BundlingMode.None;
-                options.PreloadStyles.Add("~/Content/preloaded");
+                options.PreloadStyles.Add("~/preloaded");
                 options.StyleBundles.Add("MixedStyles", bundle => bundle.AddFiles(
-                    "~/Content/preloaded.css",
-                    "~/Content/normal.css"
+                    "~/preloaded.css",
+                    "~/normal.css"
                 ));
             },
             files: new Dictionary<string, string>
             {
-                ["Content/preloaded.css"] = ".preload {}",
-                ["Content/normal.css"] = ".normal {}"
+                ["preloaded.css"] = ".preload {}",
+                ["normal.css"] = ".normal {}"
             }
         );
         using var selectiveScope = selectiveEnvironment.CreateScope();
         var selectiveHtml = CreateHtmlHelper(CreateRequestContext(selectiveScope.ServiceProvider));
         var mixedStyles = selectiveHtml.AbpStyleBundle("MixedStyles").ToHtmlString();
         Assert.Contains("rel=\"preload\"", mixedStyles);
-        Assert.Contains("href=\"/Content/preloaded.css\"", mixedStyles);
+        Assert.Contains("href=\"/preloaded.css\"", mixedStyles);
         Assert.Contains("rel=\"stylesheet\"", mixedStyles);
-        Assert.Contains("href=\"/Content/normal.css\"", mixedStyles);
+        Assert.Contains("href=\"/normal.css\"", mixedStyles);
     }
 
     [Fact]
@@ -86,18 +86,18 @@ public class BundlingParityTests
             configureOptions: options =>
             {
                 options.Mode = BundlingMode.None;
-                options.DeferScripts.Add("~/Content/deferred");
+                options.DeferScripts.Add("~/deferred");
                 options.ScriptBundles.Add("Deferred", bundle => bundle.AddFiles(
-                    "~/Content/deferred.js"
+                    "~/deferred.js"
                 ));
                 options.ScriptBundles.Add("Normal", bundle => bundle.AddFiles(
-                    "~/Content/normal.js"
+                    "~/normal.js"
                 ));
             },
             files: new Dictionary<string, string>
             {
-                ["Content/deferred.js"] = "var deferred = true;",
-                ["Content/normal.js"] = "var normal = true;"
+                ["deferred.js"] = "var deferred = true;",
+                ["normal.js"] = "var normal = true;"
             }
         );
         using var scope = environment.CreateScope();
@@ -118,20 +118,20 @@ public class BundlingParityTests
             {
                 options.Mode = BundlingMode.None;
                 options.ScriptBundles.Add("Scripts", bundle => bundle.AddFiles(
-                    "~/Content/missing.js",
-                    "~/Content/existing.js",
-                    "~/Content/empty.js"
+                    "~/missing.js",
+                    "~/existing.js",
+                    "~/empty.js"
                 ));
                 options.StyleBundles.Add("Styles", bundle => bundle.AddFiles(
-                    "~/Content/missing.css",
-                    "~/Content/existing.css"
+                    "~/missing.css",
+                    "~/existing.css"
                 ));
             },
             files: new Dictionary<string, string>
             {
-                ["Content/existing.js"] = "var existing = true;",
-                ["Content/empty.js"] = string.Empty,
-                ["Content/existing.css"] = ".existing {}"
+                ["existing.js"] = "var existing = true;",
+                ["empty.js"] = string.Empty,
+                ["existing.css"] = ".existing {}"
             }
         );
         using var scope = environment.CreateScope();
@@ -140,15 +140,15 @@ public class BundlingParityTests
         var scripts = html.AbpScriptBundle("Scripts").ToHtmlString();
         Assert.Contains("Could not find the bundle file", scripts);
         Assert.Contains("missing.js", scripts);
-        Assert.DoesNotContain("src=\"/Content/missing.js\"", scripts);
+        Assert.DoesNotContain("src=\"/missing.js\"", scripts);
         Assert.DoesNotContain("empty.js", scripts);
-        Assert.Contains("src=\"/Content/existing.js\"", scripts);
+        Assert.Contains("src=\"/existing.js\"", scripts);
 
         var styles = html.AbpStyleBundle("Styles").ToHtmlString();
         Assert.Contains("Could not find the bundle file", styles);
         Assert.Contains("missing.css", styles);
-        Assert.DoesNotContain("href=\"/Content/missing.css\"", styles);
-        Assert.Contains("href=\"/Content/existing.css\"", styles);
+        Assert.DoesNotContain("href=\"/missing.css\"", styles);
+        Assert.Contains("href=\"/existing.css\"", styles);
     }
 
     [Fact]
@@ -165,9 +165,9 @@ public class BundlingParityTests
             },
             files: new Dictionary<string, string>
             {
-                ["Content/a.css"] = ".a {}",
-                ["Content/b.css"] = ".b {}",
-                ["Content/dynamic.js"] = "var dynamicValue = 1;"
+                ["a.css"] = ".a {}",
+                ["b.css"] = ".b {}",
+                ["dynamic.js"] = "var dynamicValue = 1;"
             }
         );
         using var scope = environment.CreateScope();
@@ -175,8 +175,8 @@ public class BundlingParityTests
 
         var styles = html.AbpStyleBundle(new[]
         {
-            new BundleFile("~/Content/a.css"),
-            new BundleFile("~/Content/b.css")
+            new BundleFile("~/a.css"),
+            new BundleFile("~/b.css")
         }).ToHtmlString();
         var firstHref = ExtractAttribute(styles, "href");
         Assert.StartsWith("/__bundles/style-dynamic-", firstHref);
@@ -187,8 +187,8 @@ public class BundlingParityTests
 
         var stylesAgain = html.AbpStyleBundle(new[]
         {
-            "~/Content/a.css",
-            "~/Content/b.css"
+            "~/a.css",
+            "~/b.css"
         }).ToHtmlString();
         Assert.Equal(firstHref, ExtractAttribute(stylesAgain, "href"));
 
@@ -209,8 +209,8 @@ public class BundlingParityTests
         var rootPath = CreateTempDirectory();
         try
         {
-            WriteFile(rootPath, "Content/style.css", "body { color: green; }");
-            WriteFile(rootPath, "Content/script.js", "var globalValue = 1");
+            WriteFile(rootPath, "style.css", "body { color: green; }");
+            WriteFile(rootPath, "script.js", "var globalValue = 1");
 
             using var host = MvcTestOwinHost.Create(
                 configureServices: services =>
@@ -227,10 +227,10 @@ public class BundlingParityTests
                     {
                         options.Mode = BundlingMode.Bundle;
                         options.StyleBundles.Add("GlobalAssetStyles", bundle => bundle.AddFiles(
-                            "~/Content/style.css"
+                            "~/style.css"
                         ));
                         options.ScriptBundles.Add("GlobalAssetScripts", bundle => bundle.AddFiles(
-                            "~/Content/script.js"
+                            "~/script.js"
                         ));
                         options.GlobalAssets.Enabled = true;
                         options.GlobalAssets.GlobalStyleBundleName = "GlobalAssetStyles";
@@ -291,10 +291,10 @@ public class BundlingParityTests
         {
             WriteFile(
                 rootPath,
-                "Content/css/style.css",
+                "css/style.css",
                 "body { background: url(../images/bg.png); }"
             );
-            WriteFile(rootPath, "Content/js/script.js", "var unbundled = true");
+            WriteFile(rootPath, "js/script.js", "var unbundled = true");
 
             using var host = MvcTestOwinHost.Create(configureServices: services =>
             {
@@ -310,10 +310,10 @@ public class BundlingParityTests
                 {
                     options.Mode = BundlingMode.None;
                     options.StyleBundles.Add("GlobalStyles", bundle => bundle.AddFiles(
-                        "~/Content/css/style.css"
+                        "~/css/style.css"
                     ));
                     options.ScriptBundles.Add("GlobalScripts", bundle => bundle.AddFiles(
-                        "~/Content/js/script.js"
+                        "~/js/script.js"
                     ));
                     options.GlobalAssets.Enabled = true;
                     options.GlobalAssets.GlobalStyleBundleName = "GlobalStyles";
@@ -325,8 +325,8 @@ public class BundlingParityTests
                 .GetRequiredService<IDynamicFileProvider>();
 
             var css = ReadFileInfo(dynamicFileProvider.GetFileInfo("/wwwroot/global.css"));
-            Assert.Contains("/*~/Content/css/style.css*/", css);
-            Assert.Contains("Content/images/bg.png", css);
+            Assert.Contains("/*~/css/style.css*/", css);
+            Assert.Contains("images/bg.png", css);
 
             var js = ReadFileInfo(dynamicFileProvider.GetFileInfo("/wwwroot/global.js"));
             Assert.Contains("var unbundled = true;", js);

@@ -276,37 +276,39 @@ public class VirtualFileSystemTests
     }
 
     [Fact]
-    public void WebRootFileProvider_Should_Compose_Physical_And_Virtual_Files()
+    public void WebRootFileProvider_Should_Compose_Physical_WebRoot_And_Virtual_WwwRoot_Files()
     {
         var rootPath = CreateTempDirectory();
         try
         {
-            WriteFile(rootPath, "Content/physical.css", "physical css");
-            WriteFile(rootPath, "Content/override.css", "physical override");
+            WriteFile(rootPath, "css/physical.css", "physical css");
+            WriteFile(rootPath, "css/override.css", "physical override");
             var virtualProvider = new TestVirtualFileProvider()
-                .AddFile("/Content/virtual.css", "virtual css")
-                .AddFile("/Content/override.css", "virtual override")
-                .AddFile("/wwwroot/Themes/Module/module.css", "theme css");
+                .AddFile("/wwwroot/css/virtual.css", "virtual css")
+                .AddFile("/wwwroot/css/override.css", "virtual override")
+                .AddFile("/wwwroot/Themes/Module/module.css", "theme css")
+                .AddFile("/Other/not-webroot.css", "not webroot");
             var provider = new AbpVirtualFileSystemWebRootFileProvider(virtualProvider, rootPath);
 
             Assert.Equal(rootPath, provider.RootPath);
             Assert.Equal(
                 "physical css",
-                ReadFileInfo(provider.GetFileInfo("~/Content/physical.css"))
+                ReadFileInfo(provider.GetFileInfo("~/css/physical.css"))
             );
             Assert.Equal(
                 "physical override",
-                ReadFileInfo(provider.GetFileInfo("Content/override.css"))
+                ReadFileInfo(provider.GetFileInfo("css/override.css"))
             );
             Assert.Equal(
                 "virtual css",
-                ReadFileInfo(provider.GetFileInfo("~/Content/virtual.css"))
+                ReadFileInfo(provider.GetFileInfo("~/css/virtual.css"))
             );
             Assert.Equal(
                 "theme css",
                 ReadFileInfo(provider.GetFileInfo("Themes/Module/module.css"))
             );
-            Assert.False(provider.GetFileInfo("Content/missing.css").Exists);
+            Assert.False(provider.GetFileInfo("css/missing.css").Exists);
+            Assert.False(provider.GetFileInfo("Other/not-webroot.css").Exists);
         }
         finally
         {
@@ -315,16 +317,82 @@ public class VirtualFileSystemTests
     }
 
     [Fact]
-    public void VirtualFileAssetResolver_Should_Serve_Allowed_Virtual_And_Physical_Assets()
+    public void WebRootFileProvider_Should_Resolve_Configured_WwwRoot_From_Application_Root()
+    {
+        var applicationRootPath = CreateTempDirectory();
+        try
+        {
+            WriteFile(applicationRootPath, "wwwroot/css/app.css", "default web root");
+
+            var defaultProvider = new AbpWebRootFileProvider(
+                applicationRootPath,
+                new AbpWebRootOptions()
+            );
+            Assert.Equal(
+                Path.Combine(applicationRootPath, "wwwroot"),
+                defaultProvider.RootPath
+            );
+            Assert.Equal(
+                "default web root",
+                ReadFileInfo(defaultProvider.GetFileInfo("~/css/app.css"))
+            );
+
+            WriteFile(applicationRootPath, "public/site.css", "custom web root");
+            var customProvider = new AbpWebRootFileProvider(
+                applicationRootPath,
+                new AbpWebRootOptions { WebRootPath = "public" }
+            );
+            Assert.Equal(Path.Combine(applicationRootPath, "public"), customProvider.RootPath);
+            Assert.Equal(
+                "custom web root",
+                ReadFileInfo(customProvider.GetFileInfo("site.css"))
+            );
+        }
+        finally
+        {
+            DeleteDirectory(applicationRootPath);
+        }
+    }
+
+    [Fact]
+    public void WebRootFileProvider_Should_Resolve_View_Scripts_From_Application_Root()
+    {
+        var applicationRootPath = CreateTempDirectory();
+        var webRootPath = Path.Combine(applicationRootPath, "wwwroot");
+        try
+        {
+            Directory.CreateDirectory(webRootPath);
+            WriteFile(applicationRootPath, "Views/Test/Index.cshtml.js", "view script");
+            var provider = new AbpVirtualFileSystemWebRootFileProvider(
+                new TestVirtualFileProvider(),
+                new AbpWebRootFileProvider(webRootPath, applicationRootPath),
+                new AbpMvcVirtualFileSystemOptions()
+            );
+
+            Assert.Equal(webRootPath, provider.RootPath);
+            Assert.Equal(
+                "view script",
+                ReadFileInfo(provider.GetFileInfo("~/Views/Test/Index.cshtml.js"))
+            );
+        }
+        finally
+        {
+            DeleteDirectory(applicationRootPath);
+        }
+    }
+
+    [Fact]
+    public void VirtualFileAssetResolver_Should_Serve_Allowed_Virtual_And_Physical_WebRoot_Assets()
     {
         var rootPath = CreateTempDirectory();
         try
         {
-            WriteFile(rootPath, "Content/physical.css", "physical css");
+            WriteFile(rootPath, "css/physical.css", "physical css");
             var virtualProvider = new TestVirtualFileProvider()
-                .AddFile("/Content/abp/modules/Sample/module-ui.css", "virtual css")
+                .AddFile("/wwwroot/abp/modules/Sample/module-ui.css", "virtual css")
                 .AddFile("/wwwroot/Themes/Custom/app.css", "theme css")
-                .AddFile("/Content/abp/modules/Sample/blocked.exe", "blocked")
+                .AddFile("/wwwroot/Other/secret.css", "secret")
+                .AddFile("/wwwroot/abp/modules/Sample/blocked.exe", "blocked")
                 .AddFile("/Localization/en.json", "localization")
                 .AddFile("/Views/Shared/View.cshtml", "view");
             var resolver = new AbpVirtualFileAssetResolver(
@@ -334,7 +402,7 @@ public class VirtualFileSystemTests
             );
 
             Assert.True(resolver.TryGetAsset(
-                "/Content/abp/modules/Sample/module-ui.css",
+                "/abp/modules/Sample/module-ui.css",
                 includePhysicalFiles: false,
                 out var asset
             ));
@@ -344,7 +412,7 @@ public class VirtualFileSystemTests
             Assert.False(string.IsNullOrWhiteSpace(asset.ETag));
 
             Assert.True(resolver.TryGetAsset(
-                "/Content/abp/modules/Sample/module-ui.css?v=1",
+                "/abp/modules/Sample/module-ui.css?v=1",
                 includePhysicalFiles: false,
                 out _));
             Assert.True(resolver.TryGetAsset(
@@ -353,21 +421,27 @@ public class VirtualFileSystemTests
                 out var themeAsset
             ));
             Assert.Equal("theme css", Encoding.UTF8.GetString(themeAsset!.Content));
+            Assert.True(resolver.TryGetAsset(
+                "/Other/secret.css",
+                includePhysicalFiles: false,
+                out var otherAsset
+            ));
+            Assert.Equal("secret", Encoding.UTF8.GetString(otherAsset!.Content));
 
             Assert.False(resolver.TryGetAsset(
-                "/Content/physical.css",
+                "/css/physical.css",
                 includePhysicalFiles: false,
                 out _
             ));
             Assert.True(resolver.TryGetAsset(
-                "/Content/physical.css",
+                "/css/physical.css",
                 includePhysicalFiles: true,
                 out var physicalAsset
             ));
             Assert.Equal("physical css", Encoding.UTF8.GetString(physicalAsset!.Content));
 
             Assert.False(resolver.TryGetAsset(
-                "/Content/abp/modules/Sample/blocked.exe",
+                "/abp/modules/Sample/blocked.exe",
                 includePhysicalFiles: false,
                 out _
             ));
@@ -382,12 +456,17 @@ public class VirtualFileSystemTests
                 out _
             ));
             Assert.False(resolver.TryGetAsset(
-                "/Content/../Localization/en.json",
+                "/abp/../Localization/en.json",
                 includePhysicalFiles: false,
                 out _
             ));
             Assert.False(resolver.TryGetAsset(
-                "/Content/abp/modules/Sample/missing.css",
+                "/abp/modules/Sample/missing.css",
+                includePhysicalFiles: false,
+                out _
+            ));
+            Assert.False(resolver.TryGetAsset(
+                "/wwwroot/abp/modules/Sample/module-ui.css",
                 includePhysicalFiles: false,
                 out _
             ));
@@ -405,7 +484,7 @@ public class VirtualFileSystemTests
         try
         {
             var resolver = new AbpVirtualFileAssetResolver(
-                new TestVirtualFileProvider().AddFile("/Content/module.css", "css"),
+                new TestVirtualFileProvider().AddFile("/wwwroot/module.css", "css"),
                 new AbpWebRootFileProvider(rootPath),
                 Microsoft.Extensions.Options.Options.Create(new AbpMvcVirtualFileSystemOptions
                 {
@@ -414,7 +493,7 @@ public class VirtualFileSystemTests
             );
 
             Assert.False(resolver.TryGetAsset(
-                "/Content/module.css",
+                "/module.css",
                 includePhysicalFiles: false,
                 out _
             ));
@@ -428,62 +507,84 @@ public class VirtualFileSystemTests
     [Fact]
     public async Task VirtualFilesMiddleware_Should_Serve_Assets_And_Support_Conditional_Requests()
     {
-        var virtualProvider = new TestVirtualFileProvider()
-            .AddFile("/Content/abp/modules/Sample/module-ui.css", "virtual css");
-        using var host = MvcTestOwinHost.Create(
-            configureServices: services =>
-            {
-                services.Replace(
-                    ServiceDescriptor.Singleton<IVirtualFileProvider>(virtualProvider)
-                );
-            },
-            configurePipeline: app =>
-            {
-                app.UseAbpVirtualFiles();
-                app.Run(context =>
+        var rootPath = CreateTempDirectory();
+        try
+        {
+            WriteFile(rootPath, "css/physical.css", "physical css");
+            var virtualProvider = new TestVirtualFileProvider()
+                .AddFile("/wwwroot/abp/modules/Sample/module-ui.css", "virtual css");
+            using var host = MvcTestOwinHost.Create(
+                configureServices: services =>
                 {
-                    context.Response.StatusCode = 418;
-                    return Task.CompletedTask;
-                });
-            }
-        );
+                    services.Replace(
+                        ServiceDescriptor.Singleton<IVirtualFileProvider>(virtualProvider)
+                    );
+                    services.Replace(
+                        ServiceDescriptor.Singleton<IAbpWebRootFileProvider>(
+                            new AbpVirtualFileSystemWebRootFileProvider(virtualProvider, rootPath)
+                        )
+                    );
+                },
+                configurePipeline: app =>
+                {
+                    app.UseAbpVirtualFiles();
+                    app.Run(context =>
+                    {
+                        context.Response.StatusCode = 418;
+                        return Task.CompletedTask;
+                    });
+                }
+            );
 
-        var response = await InvokeRequest(host, "/Content/abp/modules/Sample/module-ui.css");
-        Assert.Equal(200, response.StatusCode);
-        Assert.Equal("text/css; charset=utf-8", response.Headers["Content-Type"]);
-        Assert.Equal("virtual css", response.Body);
-        Assert.False(string.IsNullOrWhiteSpace(response.Headers["ETag"]));
-        Assert.Contains("public,max-age=", response.Headers["Cache-Control"]);
+            var response = await InvokeRequest(host, "/abp/modules/Sample/module-ui.css");
+            Assert.Equal(200, response.StatusCode);
+            Assert.Equal("text/css; charset=utf-8", response.Headers["Content-Type"]);
+            Assert.Equal("virtual css", response.Body);
+            Assert.False(string.IsNullOrWhiteSpace(response.Headers["ETag"]));
+            Assert.Contains("public,max-age=", response.Headers["Cache-Control"]);
+            Assert.Equal("nosniff", response.Headers["X-Content-Type-Options"]);
 
-        var conditional = await InvokeRequest(
-            host,
-            "/Content/abp/modules/Sample/module-ui.css",
-            ifNoneMatch: response.Headers["ETag"]
-        );
-        Assert.Equal(304, conditional.StatusCode);
-        Assert.Equal(string.Empty, conditional.Body);
+            var physical = await InvokeRequest(host, "/css/physical.css");
+            Assert.Equal(200, physical.StatusCode);
+            Assert.Equal("physical css", physical.Body);
 
-        var head = await InvokeRequest(
-            host,
-            "/Content/abp/modules/Sample/module-ui.css",
-            method: "HEAD"
-        );
-        Assert.Equal(200, head.StatusCode);
-        Assert.Equal(string.Empty, head.Body);
-        Assert.Equal("11", head.Headers["Content-Length"]);
+            var conditional = await InvokeRequest(
+                host,
+                "/abp/modules/Sample/module-ui.css",
+                ifNoneMatch: response.Headers["ETag"]
+            );
+            Assert.Equal(304, conditional.StatusCode);
+            Assert.Equal(string.Empty, conditional.Body);
 
-        var missing = await InvokeRequest(host, "/Content/abp/modules/Sample/missing.css");
-        Assert.Equal(418, missing.StatusCode);
+            var head = await InvokeRequest(
+                host,
+                "/abp/modules/Sample/module-ui.css",
+                method: "HEAD"
+            );
+            Assert.Equal(200, head.StatusCode);
+            Assert.Equal(string.Empty, head.Body);
+            Assert.Equal("11", head.Headers["Content-Length"]);
 
-        var disallowed = await InvokeRequest(host, "/Content/abp/modules/Sample/file.exe");
-        Assert.Equal(418, disallowed.StatusCode);
+            var missing = await InvokeRequest(host, "/abp/modules/Sample/missing.css");
+            Assert.Equal(418, missing.StatusCode);
 
-        var post = await InvokeRequest(
-            host,
-            "/Content/abp/modules/Sample/module-ui.css",
-            method: "POST"
-        );
-        Assert.Equal(418, post.StatusCode);
+            var disallowed = await InvokeRequest(host, "/abp/modules/Sample/file.exe");
+            Assert.Equal(418, disallowed.StatusCode);
+
+            var directWebRoot = await InvokeRequest(host, "/wwwroot/abp/modules/Sample/module-ui.css");
+            Assert.Equal(418, directWebRoot.StatusCode);
+
+            var post = await InvokeRequest(
+                host,
+                "/abp/modules/Sample/module-ui.css",
+                method: "POST"
+            );
+            Assert.Equal(418, post.StatusCode);
+        }
+        finally
+        {
+            DeleteDirectory(rootPath);
+        }
     }
 
     [Fact]
@@ -493,7 +594,7 @@ public class VirtualFileSystemTests
         try
         {
             var virtualProvider = new TestVirtualFileProvider()
-                .AddFile("/Content/abp/modules/Sample/module.css", "body { color: red; }")
+                .AddFile("/wwwroot/abp/modules/Sample/module.css", "body { color: red; }")
                 .AddFile("/wwwroot/Themes/Sample/theme.css", "body { background: blue; }");
             using var host = MvcTestOwinHost.Create(configureServices: services =>
             {
@@ -509,7 +610,7 @@ public class VirtualFileSystemTests
                 {
                     options.Mode = BundlingMode.Bundle;
                     options.StyleBundles.Add("ModuleStyles", bundle => bundle.AddFiles(
-                        "~/Content/abp/modules/Sample/module.css",
+                        "~/abp/modules/Sample/module.css",
                         "~/Themes/Sample/theme.css"
                     ));
                 });

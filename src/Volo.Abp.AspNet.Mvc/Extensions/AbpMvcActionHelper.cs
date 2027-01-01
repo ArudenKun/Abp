@@ -178,7 +178,7 @@ public static class AbpMvcActionHelper
         "/Abp",
         "/hangfire",
         "/swagger",
-        "/Content",
+        "/wwwroot",
         "/Error"
     };
 
@@ -186,17 +186,26 @@ public static class AbpMvcActionHelper
     {
         ".css",
         ".js",
+        ".mjs",
         ".map",
+        ".json",
         ".png",
         ".jpg",
         ".jpeg",
         ".gif",
+        ".webp",
         ".svg",
         ".ico",
         ".woff",
         ".woff2",
         ".ttf",
-        ".eot"
+        ".eot",
+        ".otf",
+        ".txt",
+        ".xml",
+        ".html",
+        ".htm",
+        ".wasm"
     };
 
     /// <summary>

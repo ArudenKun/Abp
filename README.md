@@ -48,12 +48,22 @@ The MVC UI work is delivered in phases:
 - Localization management UI and tenant management UI.
 - Distributed EventBus/outbox/Redis infrastructure.
 
+## Static web root
+
+The MVC 5 integration follows ASP.NET Core's `wwwroot` web-root convention:
+
+- Physical static assets live under `Web/wwwroot/...` and are served from application-root URLs. For example, `wwwroot/css/site.css` is requested as `/css/site.css`; `/wwwroot/css/site.css` is not a public URL.
+- Module static assets are embedded under `wwwroot/...` in the module assembly (for example `Domain.Shared/wwwroot/abp/modules/...`) and are served from the same root URLs (`/abp/modules/...`).
+- IIS static extension handlers and the OWIN `UseAbpVirtualFiles` middleware map root URLs to physical `wwwroot` files and embedded `/wwwroot` assets. View-only scripts remain supported under `/Views/**/*.js`.
+- The web-root folder is configurable through `AbpWebRootOptions.WebRootPath` (default `wwwroot`).
+- Raw web-root assets are emitted without cache-busting query strings; view-specific scripts keep their last-write version query.
+
 ## Requirements
 
 - .NET SDK compatible with `net48` builds and the repository `Abp.slnx`
 - .NET Framework 4.8 Developer Pack / targeting pack
 - IIS Express (or IIS) for hosting the sample/template
-- Node.js + pnpm + Gulp only when regenerating `Content/libs`
+- Node.js + pnpm + Gulp only when regenerating `wwwroot/libs`
 - SQL Server (LocalDB for defaults, or an external SQL Server for real integration tests)
 - Optional SMTP server (for example Mailpit) for email-flow tests
 

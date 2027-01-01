@@ -27,8 +27,8 @@ public class Startup
         app.UseAbpBundling();
 
         // Keep static files completely outside the ABP OWIN pipeline. IIS/System.Web
-        // serves /Content assets directly; this branch is a safety net for hosts that
-        // route static requests through OWIN anyway.
+        // serves root web-root (wwwroot) assets through the static file handler; this
+        // branch is a safety net for hosts that route static requests through OWIN anyway.
         app.MapWhen(
             context => !IsStaticFileRequest(context.Request),
             abpApp =>
@@ -87,11 +87,6 @@ public class Startup
             return false;
         }
 
-        if (path.StartsWith("/Content/", StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
         var extension = Path.GetExtension(path);
         if (string.IsNullOrEmpty(extension))
         {
@@ -100,16 +95,25 @@ public class Startup
 
         return extension.Equals(".css", StringComparison.OrdinalIgnoreCase) ||
                extension.Equals(".js", StringComparison.OrdinalIgnoreCase) ||
+               extension.Equals(".mjs", StringComparison.OrdinalIgnoreCase) ||
+               extension.Equals(".map", StringComparison.OrdinalIgnoreCase) ||
+               extension.Equals(".json", StringComparison.OrdinalIgnoreCase) ||
                extension.Equals(".svg", StringComparison.OrdinalIgnoreCase) ||
                extension.Equals(".ico", StringComparison.OrdinalIgnoreCase) ||
                extension.Equals(".png", StringComparison.OrdinalIgnoreCase) ||
                extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase) ||
                extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase) ||
                extension.Equals(".gif", StringComparison.OrdinalIgnoreCase) ||
+               extension.Equals(".webp", StringComparison.OrdinalIgnoreCase) ||
                extension.Equals(".woff", StringComparison.OrdinalIgnoreCase) ||
                extension.Equals(".woff2", StringComparison.OrdinalIgnoreCase) ||
                extension.Equals(".ttf", StringComparison.OrdinalIgnoreCase) ||
                extension.Equals(".eot", StringComparison.OrdinalIgnoreCase) ||
-               extension.Equals(".map", StringComparison.OrdinalIgnoreCase);
+               extension.Equals(".otf", StringComparison.OrdinalIgnoreCase) ||
+               extension.Equals(".txt", StringComparison.OrdinalIgnoreCase) ||
+               extension.Equals(".xml", StringComparison.OrdinalIgnoreCase) ||
+               extension.Equals(".html", StringComparison.OrdinalIgnoreCase) ||
+               extension.Equals(".htm", StringComparison.OrdinalIgnoreCase) ||
+               extension.Equals(".wasm", StringComparison.OrdinalIgnoreCase);
     }
 }

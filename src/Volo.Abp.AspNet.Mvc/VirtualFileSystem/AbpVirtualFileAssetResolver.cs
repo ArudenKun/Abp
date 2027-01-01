@@ -37,8 +37,8 @@ public class AbpVirtualFileAsset
 }
 
 /// <summary>
-/// Resolves physical or module-embedded static UI assets for a request path.
-/// Embedded assets are read through ABP's <see cref="IVirtualFileProvider"/>.
+/// Resolves physical web-root (<c>wwwroot</c>) or module-embedded (<c>/wwwroot/...</c>)
+/// static UI assets for a root-relative request path, mirroring ASP.NET Core web-root behavior.
 /// </summary>
 public class AbpVirtualFileAssetResolver
 {
@@ -71,36 +71,45 @@ public class AbpVirtualFileAssetResolver
         }
 
         var isAllowedFolder = Options.IsAllowedStaticFilePath(normalizedPath);
-        if (!isAllowedFolder && !Options.IsAllowedStaticFileExtension(normalizedPath))
+        var isAllowedExtension = Options.IsAllowedStaticFileExtension(normalizedPath);
+        if (!isAllowedFolder && !isAllowedExtension)
         {
             return false;
         }
 
-        var physicalPath = Path.Combine(
-            WebRootFileProvider.RootPath,
-            normalizedPath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar)
-        );
-
-        if (isAllowedFolder && File.Exists(physicalPath))
+        if (includePhysicalFiles)
         {
-            if (!includePhysicalFiles)
+            if (isAllowedExtension)
             {
-                return false;
+                var webRootPhysicalPath = Path.Combine(
+                    WebRootFileProvider.RootPath,
+                    normalizedPath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar)
+                );
+
+                if (File.Exists(webRootPhysicalPath))
+                {
+                    asset = CreatePhysicalAsset(normalizedPath, webRootPhysicalPath);
+                    return true;
+                }
             }
 
-            var physicalInfo = new FileInfo(physicalPath);
-            var physicalBytes = File.ReadAllBytes(physicalPath);
-            asset = CreateAsset(
-                normalizedPath,
-                physicalBytes,
-                new DateTimeOffset(physicalInfo.LastWriteTimeUtc, TimeSpan.Zero)
-            );
-            return true;
+            if (isAllowedFolder)
+            {
+                var applicationRootPath = ResolveApplicationRootPath();
+                var applicationPhysicalPath = Path.Combine(
+                    applicationRootPath,
+                    normalizedPath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar)
+                );
+
+                if (File.Exists(applicationPhysicalPath))
+                {
+                    asset = CreatePhysicalAsset(normalizedPath, applicationPhysicalPath);
+                    return true;
+                }
+            }
         }
 
-        var fileInfo = isAllowedFolder
-            ? GetVirtualFileInfo(normalizedPath.TrimStart('/'))
-            : GetWwwRootVirtualFileInfo(normalizedPath.TrimStart('/'));
+        var fileInfo = GetVirtualFileInfo(normalizedPath, isAllowedFolder);
         if (fileInfo == null)
         {
             return false;
@@ -118,15 +127,28 @@ public class AbpVirtualFileAssetResolver
         return true;
     }
 
-    protected virtual IFileInfo? GetVirtualFileInfo(string normalizedPath)
+    protected virtual IFileInfo? GetVirtualFileInfo(
+        string normalizedPath,
+        bool isAllowedFolder)
     {
-        var direct = VirtualFileProvider.GetFileInfo("/" + normalizedPath);
+        var wwwroot = GetWwwRootVirtualFileInfo(normalizedPath.TrimStart('/'));
+        if (wwwroot != null)
+        {
+            return wwwroot;
+        }
+
+        if (!isAllowedFolder)
+        {
+            return null;
+        }
+
+        var direct = VirtualFileProvider.GetFileInfo(normalizedPath);
         if (direct.Exists && !direct.IsDirectory)
         {
             return direct;
         }
 
-        return GetWwwRootVirtualFileInfo(normalizedPath);
+        return null;
     }
 
     protected virtual IFileInfo? GetWwwRootVirtualFileInfo(string normalizedPath)
@@ -138,6 +160,29 @@ public class AbpVirtualFileAssetResolver
         }
 
         return null;
+    }
+
+    protected virtual AbpVirtualFileAsset CreatePhysicalAsset(
+        string normalizedPath,
+        string physicalPath)
+    {
+        var physicalInfo = new FileInfo(physicalPath);
+        var physicalBytes = File.ReadAllBytes(physicalPath);
+        return CreateAsset(
+            normalizedPath,
+            physicalBytes,
+            new DateTimeOffset(physicalInfo.LastWriteTimeUtc, TimeSpan.Zero)
+        );
+    }
+
+    protected virtual string ResolveApplicationRootPath()
+    {
+        if (WebRootFileProvider is AbpVirtualFileSystemWebRootFileProvider virtualFileSystemProvider)
+        {
+            return virtualFileSystemProvider.ApplicationRootPath;
+        }
+
+        return AbpWebRootFileProvider.ResolveApplicationRootPath();
     }
 
     protected virtual AbpVirtualFileAsset CreateAsset(

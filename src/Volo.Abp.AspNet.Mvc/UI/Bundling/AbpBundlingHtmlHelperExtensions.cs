@@ -690,7 +690,7 @@ public static class AbpBundlingHtmlHelperExtensions
             : fileName;
         var contentUrl = urlHelper.Content(contentPath);
 
-        if (isBundled || IsContentAsset(fileName))
+        if (isBundled || IsRawWebRootAsset(fileName))
         {
             return contentUrl;
         }
@@ -698,10 +698,17 @@ public static class AbpBundlingHtmlHelperExtensions
         return AppendVersion(urlHelper, fileName, contentUrl);
     }
 
-    private static bool IsContentAsset(string fileName)
+    private static bool IsRawWebRootAsset(string fileName)
     {
         var normalized = fileName.Replace('\\', '/').TrimStart('~', '/');
-        return normalized.StartsWith("Content/", StringComparison.OrdinalIgnoreCase);
+        if (normalized.Length == 0)
+        {
+            return false;
+        }
+
+        // Co-located view scripts keep their last-write version query; all other local
+        // assets are served from the ASP.NET Core-style wwwroot web root without cache busting.
+        return !normalized.StartsWith("Views/", StringComparison.OrdinalIgnoreCase);
     }
 
     private static string AppendVersion(UrlHelper urlHelper, string fileName, string contentUrl)

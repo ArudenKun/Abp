@@ -5,11 +5,11 @@
     var isAuthenticated = User != null && User.Identity != null && User.Identity.IsAuthenticated;
 }
 @section styles {
-    @Html.AbpStyle("~/Content/css/getting-started.css")
-    @Html.AbpStyle("~/Content/abp/modules/TemplateModule/module-ui.css")
+    @Html.AbpStyle("~/css/getting-started.css")
+    @Html.AbpStyle("~/abp/modules/TemplateModule/module-ui.css")
 }
 @section scripts {
-    @Html.AbpScript("~/Content/abp/modules/TemplateModule/module-ui.js")
+    @Html.AbpScript("~/abp/modules/TemplateModule/module-ui.js")
 }
 
 <div class="getting-started-page">
@@ -43,7 +43,7 @@
                         <p class="text-muted mb-2">Learn how to build an ABP based web application named Acme.BookStore.</p>
                         <a href="https://abp.io/docs/latest/tutorials/book-store" class="btn btn-primary soft mb-4" target="_blank">Explore Tutorial</a>
                     </div>
-                    <img class="card-bg-image" src="@Url.Content("~/Content/images/getting-started/bg-01.png")">
+                    <img class="card-bg-image" src="@Url.Content("~/images/getting-started/bg-01.png")">
                 </div>
             </div>
         </div>
@@ -55,7 +55,7 @@
                             <div class="abp-support abp-logo mb-2"></div>
                             <p class="text-muted mb-2">You can check for similar problems and solutions, or open a new topic to discuss your specific issue.</p>
                             <a href="https://abp.io/support/questions" class="btn btn-primary soft" target="_blank">Visit Support</a>
-                            <img src="@Url.Content("~/Content/images/getting-started/img-support.png")">
+                            <img src="@Url.Content("~/images/getting-started/img-support.png")">
                         </div>
                     </div>
                 </div>
@@ -65,7 +65,7 @@
                             <div class="abp-blog abp-logo mb-2"></div>
                             <p class="text-muted mb-2">You can find content on .NET development, cross-platform, ASP.NET application templates, ABP-related news, and more.</p>
                             <a href="https://abp.io/blog" class="btn btn-primary soft" target="_blank">Visit Blog</a>
-                            <img style="margin-bottom: -24px" src="@Url.Content("~/Content/images/getting-started/img-blog.png")">
+                            <img style="margin-bottom: -24px" src="@Url.Content("~/images/getting-started/img-blog.png")">
                         </div>
                     </div>
                 </div>
@@ -79,7 +79,7 @@
                     <p class="text-muted mb-2">Explore all ABP users' experiences with the ABP Framework, discover articles and videos on how to use ABP, and join raffles for a chance to win surprise gifts!</p>
                     <a class="btn btn-primary soft mb-3" href="https://abp.io/community/" target="_blank">Join ABP Community</a>
                 </div>
-                <img class="mt-3 img-fluid" src="@Url.Content("~/Content/images/getting-started/img-community.png")">
+                <img class="mt-3 img-fluid" src="@Url.Content("~/images/getting-started/img-community.png")">
             </div>
         </div>
     </div>
@@ -134,7 +134,7 @@
                             </div>
                         </div>
                         <div class="col">
-                            <img src="@Url.Content("~/Content/images/getting-started/book.png")">
+                            <img src="@Url.Content("~/images/getting-started/book.png")">
                         </div>
                     </div>
                 </div>
@@ -150,10 +150,10 @@
                         <table class="table mb-0">
                             <tbody>
                                 <tr><td class="ps-0"><div class="d-flex align-items-center"><div class="logo-x me-2"></div><div>X.com</div></div></td><td class="text-end pe-0 opacity-50 align-middle"><a href="https://twitter.com/abpframework" target="_blank"><i class="@(TemplatePrefixTheme.Icon("externalLink")) text-dark fs-7"></i></a></td></tr>
-                                <tr><td class="ps-0"><div class="d-flex align-items-center"><img src="@Url.Content("~/Content/images/getting-started/discord.svg")" class="me-2"><div>Discord</div></div></td><td class="text-end pe-0 opacity-50 align-middle"><a href="https://abp.io/community/discord" target="_blank"><i class="@(TemplatePrefixTheme.Icon("externalLink")) text-dark fs-7"></i></a></td></tr>
-                                <tr><td class="ps-0"><div class="d-flex align-items-center"><img src="@Url.Content("~/Content/images/getting-started/stack-overflow.svg")" class="me-2"><div>Stack Overflow</div></div></td><td class="text-end pe-0 opacity-50 align-middle"><a href="https://stackoverflow.com/questions/tagged/abp" target="_blank"><i class="@(TemplatePrefixTheme.Icon("externalLink")) text-dark fs-7"></i></a></td></tr>
-                                <tr><td class="ps-0"><div class="d-flex align-items-center"><img src="@Url.Content("~/Content/images/getting-started/youtube.svg")" class="me-2"><div>YouTube</div></div></td><td class="text-end pe-0 opacity-50 align-middle"><a href="@("https://www.youtube.com/@Volosoft")" target="_blank"><i class="@(TemplatePrefixTheme.Icon("externalLink")) text-dark fs-7"></i></a></td></tr>
-                                <tr><td class="ps-0 border-bottom-0"><div class="d-flex align-items-center"><img src="@Url.Content("~/Content/images/getting-started/instagram.svg")" class="me-2"><div>Instagram</div></div></td><td class="text-end pe-0 opacity-50 border-bottom-0 align-middle"><a href="https://www.instagram.com/abpframework/" target="_blank"><i class="@(TemplatePrefixTheme.Icon("externalLink")) text-dark fs-7"></i></a></td></tr>
+                                <tr><td class="ps-0"><div class="d-flex align-items-center"><img src="@Url.Content("~/images/getting-started/discord.svg")" class="me-2"><div>Discord</div></div></td><td class="text-end pe-0 opacity-50 align-middle"><a href="https://abp.io/community/discord" target="_blank"><i class="@(TemplatePrefixTheme.Icon("externalLink")) text-dark fs-7"></i></a></td></tr>
+                                <tr><td class="ps-0"><div class="d-flex align-items-center"><img src="@Url.Content("~/images/getting-started/stack-overflow.svg")" class="me-2"><div>Stack Overflow</div></div></td><td class="text-end pe-0 opacity-50 align-middle"><a href="https://stackoverflow.com/questions/tagged/abp" target="_blank"><i class="@(TemplatePrefixTheme.Icon("externalLink")) text-dark fs-7"></i></a></td></tr>
+                                <tr><td class="ps-0"><div class="d-flex align-items-center"><img src="@Url.Content("~/images/getting-started/youtube.svg")" class="me-2"><div>YouTube</div></div></td><td class="text-end pe-0 opacity-50 align-middle"><a href="@("https://www.youtube.com/@Volosoft")" target="_blank"><i class="@(TemplatePrefixTheme.Icon("externalLink")) text-dark fs-7"></i></a></td></tr>
+                                <tr><td class="ps-0 border-bottom-0"><div class="d-flex align-items-center"><img src="@Url.Content("~/images/getting-started/instagram.svg")" class="me-2"><div>Instagram</div></div></td><td class="text-end pe-0 opacity-50 border-bottom-0 align-middle"><a href="https://www.instagram.com/abpframework/" target="_blank"><i class="@(TemplatePrefixTheme.Icon("externalLink")) text-dark fs-7"></i></a></td></tr>
                             </tbody>
                         </table>
                     </div>

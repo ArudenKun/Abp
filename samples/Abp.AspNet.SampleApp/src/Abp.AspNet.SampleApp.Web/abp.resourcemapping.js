@@ -1,8 +1,8 @@
 module.exports = {
     aliases: {
         "@node_modules": "./node_modules",
-        "@libs": "./Content/libs",
-        "@content": "./Content"
+        "@libs": "./wwwroot/libs",
+        "@wwwroot": "./wwwroot"
     },
     clean: [
         "@libs/bootstrap",
@@ -19,15 +19,15 @@ module.exports = {
         "@libs/lodash",
         "@libs/swiper",
         "@libs/datatables",
-        "@content/abp/core",
-        "@content/abp/jquery",
-        "@content/abp/jquery-validation",
-        "@content/abp/jquery-validation-unobtrusive",
-        "@content/abp/timeago",
-        "@content/abp/luxon",
-        "@content/abp/bootstrap",
-        "@content/abp/bootstrap-datepicker",
-        "@content/abp/bootstrap-daterangepicker",
+        "@wwwroot/abp/core",
+        "@wwwroot/abp/jquery",
+        "@wwwroot/abp/jquery-validation",
+        "@wwwroot/abp/jquery-validation-unobtrusive",
+        "@wwwroot/abp/timeago",
+        "@wwwroot/abp/luxon",
+        "@wwwroot/abp/bootstrap",
+        "@wwwroot/abp/bootstrap-datepicker",
+        "@wwwroot/abp/bootstrap-daterangepicker",
     ],
     mappings: {
         "@node_modules/bootstrap/dist/css/bootstrap.min.css": "@libs/bootstrap/",
@@ -66,17 +66,17 @@ module.exports = {
         "@node_modules/luxon/build/global/luxon.min.js": "@libs/luxon/",
         "@node_modules/lodash/lodash.min.js": "@libs/lodash/",
 
-        // ABP-provided client files. MVC 5 compatibility/glue lives in Content/abp/mvc5 and is not managed by Gulp.
-        "@node_modules/@abp/core/src/*": "@content/abp/core/",
-        "@node_modules/@abp/jquery/src/*.*": "@content/abp/jquery/",
-        "@node_modules/@abp/jquery-validation/src/*.*": "@content/abp/jquery-validation/",
-        "@node_modules/@abp/jquery-validation-unobtrusive/src/jquery.validate.unobtrusive.js": "@content/abp/jquery-validation-unobtrusive/",
-        "@node_modules/@abp/timeago/src/*.*": "@content/abp/timeago/",
-        "@node_modules/@abp/luxon/src/*.*": "@content/abp/luxon/",
-        "@node_modules/@abp/bootstrap/src/*.*": "@content/abp/bootstrap/",
-        "@node_modules/@abp/bootstrap-datepicker/src/bootstrap-datepicker.js": "@content/abp/bootstrap-datepicker/",
-        "@node_modules/@abp/bootstrap-daterangepicker/src/daterangepicker.js": "@content/abp/bootstrap-daterangepicker/",
-        "@node_modules/@abp/bootstrap-daterangepicker/src/daterangepicker.css": "@content/abp/bootstrap-daterangepicker/",
+        // ABP-provided client files. MVC 5 compatibility/glue lives in wwwroot/abp/mvc5 and is not managed by Gulp.
+        "@node_modules/@abp/core/src/*": "@wwwroot/abp/core/",
+        "@node_modules/@abp/jquery/src/*.*": "@wwwroot/abp/jquery/",
+        "@node_modules/@abp/jquery-validation/src/*.*": "@wwwroot/abp/jquery-validation/",
+        "@node_modules/@abp/jquery-validation-unobtrusive/src/jquery.validate.unobtrusive.js": "@wwwroot/abp/jquery-validation-unobtrusive/",
+        "@node_modules/@abp/timeago/src/*.*": "@wwwroot/abp/timeago/",
+        "@node_modules/@abp/luxon/src/*.*": "@wwwroot/abp/luxon/",
+        "@node_modules/@abp/bootstrap/src/*.*": "@wwwroot/abp/bootstrap/",
+        "@node_modules/@abp/bootstrap-datepicker/src/bootstrap-datepicker.js": "@wwwroot/abp/bootstrap-datepicker/",
+        "@node_modules/@abp/bootstrap-daterangepicker/src/daterangepicker.js": "@wwwroot/abp/bootstrap-daterangepicker/",
+        "@node_modules/@abp/bootstrap-daterangepicker/src/daterangepicker.css": "@wwwroot/abp/bootstrap-daterangepicker/",
         "@node_modules/swiper/swiper-bundle.min.js*": "@libs/swiper/",
         "@node_modules/swiper/swiper-bundle.min.css": "@libs/swiper/"
     }

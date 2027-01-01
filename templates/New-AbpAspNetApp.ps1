@@ -360,10 +360,10 @@ function Update-GeneratedTemplateSelections {
         throw "Generated web project directory was not found at '$webProjectDirectory'."
     }
 
-    $contentDirectory = Join-Path $webProjectDirectory 'Content'
-    $themeDirectory = Join-Path $contentDirectory 'abp\themes'
-    $libsDirectory = Join-Path $contentDirectory 'libs'
-    $cssDirectory = Join-Path $contentDirectory 'css'
+    $webRootDirectory = Join-Path $webProjectDirectory 'wwwroot'
+    $themeDirectory = Join-Path $webRootDirectory 'abp\themes'
+    $libsDirectory = Join-Path $webRootDirectory 'libs'
+    $cssDirectory = Join-Path $webRootDirectory 'css'
     $sharedViewsDirectory = Join-Path $webProjectDirectory 'Views\Shared'
     $themesViewsDirectory = Join-Path $webProjectDirectory 'Views\Themes'
 

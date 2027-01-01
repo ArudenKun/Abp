@@ -21,8 +21,8 @@
     <Content Remove="VirtualFiles\**\*.*" />
     <EmbeddedResource Include="Views\**\*.cshtml" />
     <Content Remove="Views\**\*.cshtml" />
-    <EmbeddedResource Include="Content\**\*.*" />
-    <Content Remove="Content\**\*.*" />
+    <EmbeddedResource Include="wwwroot\**\*.*" />
+    <Content Remove="wwwroot\**\*.*" />
     <EmbeddedResource Include="Localization\**\*.json" />
     <Content Remove="Localization\**\*.json" />
   </ItemGroup>

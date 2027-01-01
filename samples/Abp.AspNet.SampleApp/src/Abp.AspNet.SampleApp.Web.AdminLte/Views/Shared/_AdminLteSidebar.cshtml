@@ -13,7 +13,7 @@
 <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
     <div class="sidebar-brand">
         <a href="@Url.Content("~/")" class="brand-link">
-            <img src="@(Url.ResolveBrandingUrl(Html.GetBranding().LogoUrl) is var logo && !string.IsNullOrWhiteSpace(logo) ? logo : Url.Content("~/Content/abp/themes/adminlte/logo.svg"))" class="brand-image" alt="@Html.GetBranding().AppName" />
+            <img src="@(Url.ResolveBrandingUrl(Html.GetBranding().LogoUrl) is var logo && !string.IsNullOrWhiteSpace(logo) ? logo : Url.Content("~/abp/themes/adminlte/logo.svg"))" class="brand-image" alt="@Html.GetBranding().AppName" />
             <span class="brand-text fw-light">@Html.GetBranding().AppName</span>
         </a>
     </div>

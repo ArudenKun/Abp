@@ -180,8 +180,9 @@ function Test-SampleSite {
         Assert-Condition ($homeResponse.StatusCode -eq 200) "$Name home returned $($homeResponse.StatusCode)."
         Assert-Condition ($homeHtml -match 'SampleApp') "$Name home does not contain application branding."
         Assert-Condition ($homeHtml -match 'Embedded Module UI') "$Name home does not render the embedded module partial view."
-        Assert-Condition ($homeHtml -match 'Content/abp/modules/SampleModule/module-ui\.css') "$Name home does not reference the embedded module CSS."
-        Assert-Condition ($homeHtml -match 'Content/abp/modules/SampleModule/module-ui\.js') "$Name home does not reference the embedded module JS."
+        Assert-Condition ($homeHtml -match 'abp/modules/SampleModule/module-ui\.css') "$Name home does not reference the embedded module CSS at the web root."
+        Assert-Condition ($homeHtml -match 'abp/modules/SampleModule/module-ui\.js') "$Name home does not reference the embedded module JS at the web root."
+        Assert-Condition ($homeHtml -notmatch 'Content/') "$Name home still references the legacy Content folder."
         Assert-Condition ($homeHtml -match 'data-widget-name="SampleBookCount"') "$Name home does not render the sample widget wrapper."
         Assert-Condition ($homeHtml -notmatch 'Could not find the bundle file') "$Name home contains a missing bundle-file error."
         if ($Theme -eq 'basic') {
@@ -190,27 +191,35 @@ function Test-SampleSite {
             Assert-Condition ($homeHtml -match 'layout-fixed') "$Name home does not use the AdminLTE application layout."
         }
 
-        $moduleCss = Invoke-SmokeRequest -Uri "$baseUrl/Content/abp/modules/SampleModule/module-ui.css"
+        $moduleCss = Invoke-SmokeRequest -Uri "$baseUrl/abp/modules/SampleModule/module-ui.css"
         $moduleCssText = Get-ResponseText $moduleCss
         Assert-Condition ($moduleCss.StatusCode -eq 200) "$Name embedded module CSS returned $($moduleCss.StatusCode)."
         Assert-Condition ($moduleCssText -match 'module-info-card') "$Name embedded module CSS did not return the expected content."
         Assert-Condition ([string]$moduleCss.Headers['Content-Type'] -match 'text/css') "$Name embedded module CSS has an unexpected content type."
+        Assert-Condition ([string]$moduleCss.Headers['X-Content-Type-Options'] -eq 'nosniff') "$Name embedded module CSS is missing static security headers."
 
-        $moduleJs = Invoke-SmokeRequest -Uri "$baseUrl/Content/abp/modules/SampleModule/module-ui.js"
+        $moduleJs = Invoke-SmokeRequest -Uri "$baseUrl/abp/modules/SampleModule/module-ui.js"
         $moduleJsText = Get-ResponseText $moduleJs
         Assert-Condition ($moduleJs.StatusCode -eq 200) "$Name embedded module JS returned $($moduleJs.StatusCode)."
         Assert-Condition ($moduleJsText -match 'module-info-card') "$Name embedded module JS did not return the expected content."
         Assert-Condition ([string]$moduleJs.Headers['Content-Type'] -match 'javascript') "$Name embedded module JS has an unexpected content type."
 
-        $missingVirtual = Invoke-SmokeRequest -Uri "$baseUrl/Content/abp/modules/SampleModule/missing.css"
+        $missingVirtual = Invoke-SmokeRequest -Uri "$baseUrl/abp/modules/SampleModule/missing.css"
         Assert-Condition ($missingVirtual.StatusCode -eq 404) "$Name missing virtual asset returned $($missingVirtual.StatusCode) instead of 404."
 
         $viewScript = Invoke-SmokeRequest -Uri "$baseUrl/Views/Home/Index.cshtml.js"
         Assert-Condition ($viewScript.StatusCode -eq 200) "$Name view script returned $($viewScript.StatusCode)."
         Assert-Condition ((Get-ResponseText $viewScript).Length -gt 0) "$Name view script is empty."
 
-        $physicalCss = Invoke-SmokeRequest -Uri "$baseUrl/Content/css/sample-book-count-widget.css"
+        $physicalCss = Invoke-SmokeRequest -Uri "$baseUrl/css/sample-book-count-widget.css"
         Assert-Condition ($physicalCss.StatusCode -eq 200) "$Name physical widget CSS returned $($physicalCss.StatusCode)."
+        Assert-Condition ([string]$physicalCss.Headers['X-Content-Type-Options'] -eq 'nosniff') "$Name physical widget CSS is missing static security headers."
+
+        $directWebRoot = Invoke-SmokeRequest -Uri "$baseUrl/wwwroot/css/sample-book-count-widget.css"
+        Assert-Condition ($directWebRoot.StatusCode -eq 404) "$Name /wwwroot direct URL returned $($directWebRoot.StatusCode) instead of 404."
+
+        $legacyContent = Invoke-SmokeRequest -Uri "$baseUrl/Content/css/sample-book-count-widget.css"
+        Assert-Condition ($legacyContent.StatusCode -eq 404) "$Name legacy /Content URL returned $($legacyContent.StatusCode) instead of 404."
 
         $books = Invoke-SmokeRequest -Uri "$baseUrl/Books" -Session $session
         $booksHtml = Get-ResponseText $books
