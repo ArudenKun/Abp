@@ -34,7 +34,7 @@ public class SampleAppWebApplication : AbpWebApplication<SampleAppWebModule>
             var logBasePath = HostingEnvironment.MapPath("~/") ?? baseDirectory;
             logBasePath = logBasePath.TrimEnd('\\', '/');
 
-            Directory.CreateDirectory(Path.Combine(logBasePath, "AppData", "Logs"));
+            Directory.CreateDirectory(Path.Combine(logBasePath, "App_Data", "Logs"));
             Environment.SetEnvironmentVariable("LOG_BASE_PATH", logBasePath);
 
             options.Configuration.BasePath = baseDirectory;

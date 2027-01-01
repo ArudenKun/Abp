@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Specialized;
 using System.Globalization;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Mvc;
@@ -45,8 +46,42 @@ internal sealed class NullTempDataProvider : ITempDataProvider
     }
 }
 
+internal sealed class NoOpViewEngine : IViewEngine
+{
+    public static NoOpViewEngine Instance { get; } = new NoOpViewEngine();
+
+    public ViewEngineResult FindPartialView(
+        ControllerContext controllerContext,
+        string partialViewName,
+        bool useCache)
+    {
+        return new ViewEngineResult(NoOpView.Instance, this);
+    }
+
+    public ViewEngineResult FindView(
+        ControllerContext controllerContext,
+        string viewName,
+        string masterName,
+        bool useCache)
+    {
+        return new ViewEngineResult(NoOpView.Instance, this);
+    }
+
+    public void ReleaseView(ControllerContext controllerContext, IView view)
+    {
+    }
+}
+
 internal static class MvcTestRunner
 {
+    static MvcTestRunner()
+    {
+        if (!ViewEngines.Engines.OfType<NoOpViewEngine>().Any())
+        {
+            ViewEngines.Engines.Insert(0, NoOpViewEngine.Instance);
+        }
+    }
+
     public static async Task<MvcExecutionResult> ExecuteAsync(
         IOwinContext owinContext,
         string controllerName,

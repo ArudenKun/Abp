@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Threading.Tasks;
 using System.Web.Mvc;
+using Volo.Abp;
 using Volo.Abp.AspNet.Mvc.Authorization;
 using Volo.Abp.AspNet.Mvc.Controllers;
 using Volo.Abp.AspNet.Security.AntiForgery;
@@ -20,6 +21,15 @@ public class ValidationInput
 {
     [Required]
     public string? Name { get; set; }
+}
+
+internal sealed class NoOpView : IView
+{
+    public static NoOpView Instance { get; } = new NoOpView();
+
+    public void Render(ViewContext viewContext, System.IO.TextWriter writer)
+    {
+    }
 }
 
 public class ExtensibleTestInput : Volo.Abp.ObjectExtending.ExtensibleObject
@@ -73,6 +83,14 @@ public class MvcTestController : AbpController
         return Content("simple");
     }
 
+    public ContentResult AlertsProbe()
+    {
+        _state.ActionExecuted = true;
+        Alerts.Success("Saved", "Title");
+        Alerts.Warning("Careful", dismissible: false);
+        return Content(Alerts.Count.ToString(CultureInfo.InvariantCulture));
+    }
+
     public JsonResult JsonData()
     {
         _state.ActionExecuted = true;
@@ -98,6 +116,24 @@ public class MvcTestController : AbpController
     {
         _state.ActionExecuted = true;
         throw new InvalidOperationException("boom");
+    }
+
+    public ActionResult ThrowUserFriendly()
+    {
+        _state.ActionExecuted = true;
+        throw new UserFriendlyException("Friendly page error", "42", "Friendly details");
+    }
+
+    public ActionResult ThrowEntityNotFoundView()
+    {
+        _state.ActionExecuted = true;
+        throw new EntityNotFoundException(typeof(object), 42);
+    }
+
+    public ActionResult NotFoundPage()
+    {
+        _state.ActionExecuted = true;
+        return HttpNotFound();
     }
 
     public JsonResult ThrowJson()
@@ -145,6 +181,13 @@ public class MvcTestController : AbpController
         _state.ActionExecuted = true;
         _state.ModelName = input?.Name;
         return Json(new { input = input?.Name });
+    }
+
+    public ViewResult RequiredView(ValidationInput input)
+    {
+        _state.ActionExecuted = true;
+        _state.ModelName = input?.Name;
+        return new ViewResult { View = NoOpView.Instance };
     }
 
     public JsonResult Extensible(ExtensibleTestInput input)

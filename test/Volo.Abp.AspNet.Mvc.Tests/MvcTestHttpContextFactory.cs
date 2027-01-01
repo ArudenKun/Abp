@@ -113,6 +113,9 @@ internal static class MvcTestHttpContextFactory
         responseMock
             .Setup(r => r.Write(It.IsAny<string>()))
             .Callback<string>(value => state.Body.Append(value));
+        responseMock
+            .SetupGet(r => r.Output)
+            .Returns(new StringWriter(state.Body));
         responseMock.Setup(r => r.Clear()).Callback(() =>
         {
             state.Body.Clear();

@@ -291,6 +291,7 @@ public class MvcPipelineTests
             Assert.Contains(filterInstances, filter => filter is AbpMvcValidationFilter);
             Assert.Contains(filterInstances, filter => filter is AbpMvcUowFilter);
             Assert.Contains(filterInstances, filter => filter is AbpMvcExceptionFilter);
+            Assert.Contains(filterInstances, filter => filter is AbpMvcErrorPageFilter);
         }
         finally
         {
@@ -305,5 +306,6 @@ public class MvcPipelineTests
         Assert.DoesNotContain(remainingInstances, filter => filter is AbpMvcValidationFilter);
         Assert.DoesNotContain(remainingInstances, filter => filter is AbpMvcUowFilter);
         Assert.DoesNotContain(remainingInstances, filter => filter is AbpMvcExceptionFilter);
+        Assert.DoesNotContain(remainingInstances, filter => filter is AbpMvcErrorPageFilter);
     }
 }

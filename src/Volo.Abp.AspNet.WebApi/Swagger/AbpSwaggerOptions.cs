@@ -16,4 +16,10 @@ public class AbpSwaggerOptions
     public string UiRedirectPath { get; set; } = "/swagger";
 
     public string UiIndexPath { get; set; } = "/swagger/ui/index";
+
+    /// <summary>
+    /// Injects a script that sends the anti-forgery RequestVerificationToken header for
+    /// unsafe Swagger UI requests. Default: true.
+    /// </summary>
+    public bool EnableAntiForgerySupport { get; set; } = true;
 }

@@ -1,4 +1,4 @@
-<Project Sdk="MSBuild.SDK.SystemWeb/4.0.104">
+﻿<Project Sdk="MSBuild.SDK.SystemWeb/4.0.107">
 
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>

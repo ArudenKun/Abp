@@ -90,11 +90,14 @@ public static class AbpMvcActionHelper
     /// </summary>
     public static bool ShouldReturnJson(HttpContextBase? httpContext, MethodInfo? methodInfo)
     {
-        if (IsJsonResult(methodInfo))
-        {
-            return true;
-        }
+        return IsJsonResult(methodInfo) || IsJsonRequest(httpContext);
+    }
 
+    /// <summary>
+    /// Returns true if the current request is an AJAX request or explicitly accepts JSON.
+    /// </summary>
+    public static bool IsJsonRequest(HttpContextBase? httpContext)
+    {
         if (httpContext == null)
         {
             return false;
@@ -109,6 +112,92 @@ public static class AbpMvcActionHelper
         return !string.IsNullOrEmpty(accept) &&
                accept.IndexOf("application/json", StringComparison.OrdinalIgnoreCase) >= 0;
     }
+
+    /// <summary>
+    /// Returns true when an unhandled exception for this request should render the HTML error page
+    /// instead of being left to the API/static-file pipeline.
+    /// </summary>
+    public static bool IsHtmlErrorPageRequest(HttpContextBase? httpContext)
+    {
+        if (httpContext?.Request == null || IsJsonRequest(httpContext))
+        {
+            return false;
+        }
+
+        var path = httpContext.Request.Path;
+        if (string.IsNullOrEmpty(path))
+        {
+            return true;
+        }
+
+        if (IsNonHtmlPath(path!))
+        {
+            return false;
+        }
+
+        var extension = System.IO.Path.GetExtension(path!);
+        return !IsStaticAssetExtension(extension);
+    }
+
+    private static bool IsNonHtmlPath(string path)
+    {
+        foreach (var prefix in NonHtmlPathPrefixes)
+        {
+            if (path.Equals(prefix, StringComparison.OrdinalIgnoreCase) ||
+                path.StartsWith(prefix + "/", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsStaticAssetExtension(string? extension)
+    {
+        if (string.IsNullOrEmpty(extension))
+        {
+            return false;
+        }
+
+        foreach (var staticExtension in StaticAssetExtensions)
+        {
+            if (extension!.Equals(staticExtension, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static readonly string[] NonHtmlPathPrefixes =
+    {
+        "/api",
+        "/signalr",
+        "/Abp",
+        "/hangfire",
+        "/swagger",
+        "/Content",
+        "/Error"
+    };
+
+    private static readonly string[] StaticAssetExtensions =
+    {
+        ".css",
+        ".js",
+        ".map",
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".gif",
+        ".svg",
+        ".ico",
+        ".woff",
+        ".woff2",
+        ".ttf",
+        ".eot"
+    };
 
     /// <summary>
     /// Returns true if MVC's <see cref="AllowAnonymousAttribute"/> or modern

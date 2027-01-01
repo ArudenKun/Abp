@@ -1,6 +1,7 @@
 @model TemplateApp.Controllers.AuditLogsPageModel
+@using TemplateApp
 @{
-    ViewBag.Title = "Audit logs";
+    ViewBag.Title = TemplatePrefixLocalizer.L("AuditLogs:Title");
     var maxResultCount = Model.Input.MaxResultCount;
     var hasPrev = Model.Input.SkipCount > 0;
     var hasNext = Model.Input.SkipCount + Model.Items.Count < Model.TotalCount;
@@ -17,62 +18,62 @@
 }
 <div class="card shadow-sm">
     <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="card-title mb-0">Audit logs <span class="text-muted small">(@Model.TotalCount)</span></h5>
+        <h5 class="card-title mb-0">@TemplatePrefixLocalizer.L("AuditLogs:Title") <span class="text-muted small">(@Model.TotalCount)</span></h5>
     </div>
     <div class="card-body">
         <form method="get" class="row g-2 mb-3">
             <input type="hidden" name="MaxResultCount" value="@maxResultCount" />
             <div class="col-md-3">
-                <input class="form-control" name="UserName" value="@Model.Input.UserName" placeholder="User name" />
+                <input class="form-control" name="UserName" value="@Model.Input.UserName" placeholder="@(TemplatePrefixLocalizer.L("AuditLogs:UserName"))" />
             </div>
             <div class="col-md-2">
-                <input class="form-control" name="HttpMethod" value="@Model.Input.HttpMethod" placeholder="Method" />
+                <input class="form-control" name="HttpMethod" value="@Model.Input.HttpMethod" placeholder="@(TemplatePrefixLocalizer.L("AuditLogs:Method"))" />
             </div>
             <div class="col-md-3">
-                <input class="form-control" name="Url" value="@Model.Input.Url" placeholder="URL contains" />
+                <input class="form-control" name="Url" value="@Model.Input.Url" placeholder="@(TemplatePrefixLocalizer.L("AuditLogs:UrlContains"))" />
             </div>
             <div class="col-md-2">
                 <select class="form-select" name="HasException">
-                    <option value="">Any exception</option>
-                    <option value="true" selected="@(Model.Input.HasException == true ? "selected" : null)">With exception</option>
-                    <option value="false" selected="@(Model.Input.HasException == false ? "selected" : null)">Without exception</option>
+                    <option value="">@TemplatePrefixLocalizer.L("AuditLogs:AnyException")</option>
+                    <option value="true" selected="@(Model.Input.HasException == true ? "selected" : null)">@TemplatePrefixLocalizer.L("AuditLogs:WithException")</option>
+                    <option value="false" selected="@(Model.Input.HasException == false ? "selected" : null)">@TemplatePrefixLocalizer.L("AuditLogs:WithoutException")</option>
                 </select>
             </div>
             <div class="col-md-2">
-                <button type="submit" class="btn btn-primary">Filter</button>
+                <button type="submit" class="btn btn-primary">@TemplatePrefixLocalizer.L("AuditLogs:Filter")</button>
             </div>
         </form>
         <div class="table-responsive">
             <table class="table table-striped align-middle">
                 <thead>
                     <tr>
-                        <th>Actions</th>
-                        <th>Time (UTC)</th>
-                        <th>User</th>
-                        <th>Method</th>
-                        <th>URL</th>
-                        <th>Status</th>
-                        <th>Duration (ms)</th>
-                        <th>Exception</th>
+                        <th>@TemplatePrefixLocalizer.L("AuditLogs:Actions")</th>
+                        <th>@TemplatePrefixLocalizer.L("AuditLogs:Time")</th>
+                        <th>@TemplatePrefixLocalizer.L("AuditLogs:User")</th>
+                        <th>@TemplatePrefixLocalizer.L("AuditLogs:Method")</th>
+                        <th>@TemplatePrefixLocalizer.L("AuditLogs:Url")</th>
+                        <th>@TemplatePrefixLocalizer.L("AuditLogs:Status")</th>
+                        <th>@TemplatePrefixLocalizer.L("AuditLogs:Duration")</th>
+                        <th>@TemplatePrefixLocalizer.L("AuditLogs:Exception")</th>
                     </tr>
                 </thead>
                 <tbody>
                 @foreach (var item in Model.Items)
                 {
                     <tr>
-                        <td><a class="btn btn-sm btn-outline-primary" href="@Url.Action("Details", "AuditLogs", new { id = item.Id })">Details</a></td>
+                        <td><a class="btn btn-sm btn-outline-primary" href="@Url.Action("Details", "AuditLogs", new { id = item.Id })">@TemplatePrefixLocalizer.L("AuditLogs:DetailsButton")</a></td>
                         <td>@item.ExecutionTime.ToString("yyyy-MM-dd HH:mm:ss")</td>
                         <td>@item.UserName</td>
                         <td>@item.HttpMethod</td>
                         <td class="text-break" style="max-width: 320px;">@item.Url</td>
                         <td>@item.HttpStatusCode</td>
                         <td>@item.ExecutionDuration</td>
-                        <td>@(item.HasException ? "Yes" : "No")</td>
+                        <td>@(item.HasException ? TemplatePrefixLocalizer.L("AuditLogs:Yes") : TemplatePrefixLocalizer.L("AuditLogs:No"))</td>
                     </tr>
                 }
                 @if (Model.Items.Count == 0)
                 {
-                    <tr><td colspan="8" class="text-center text-muted">No audit logs found.</td></tr>
+                    <tr><td colspan="8" class="text-center text-muted">@TemplatePrefixLocalizer.L("AuditLogs:NoRecords")</td></tr>
                 }
                 </tbody>
             </table>
@@ -80,7 +81,7 @@
         <div class="d-flex justify-content-between">
             @if (hasPrev)
             {
-                <a class="btn btn-outline-secondary" href="@Url.Action("Index", "AuditLogs", routeForPage(Math.Max(0, Model.Input.SkipCount - maxResultCount)))">Previous</a>
+                <a class="btn btn-outline-secondary" href="@Url.Action("Index", "AuditLogs", routeForPage(Math.Max(0, Model.Input.SkipCount - maxResultCount)))">@TemplatePrefixLocalizer.L("AuditLogs:Previous")</a>
             }
             else
             {
@@ -88,7 +89,7 @@
             }
             @if (hasNext)
             {
-                <a class="btn btn-outline-secondary" href="@Url.Action("Index", "AuditLogs", routeForPage(Model.Input.SkipCount + maxResultCount))">Next</a>
+                <a class="btn btn-outline-secondary" href="@Url.Action("Index", "AuditLogs", routeForPage(Model.Input.SkipCount + maxResultCount))">@TemplatePrefixLocalizer.L("AuditLogs:Next")</a>
             }
         </div>
     </div>

@@ -863,6 +863,30 @@ ASP.NET Boilerplate's real-time feature is ported in `src/Volo.Abp.AspNet.RealTi
 - The environment is selected by `ASPNETCORE_ENVIRONMENT`, `DOTNET_ENVIRONMENT`, the Web.config `Environment` app setting, or defaults to `Production`. Set it to `Development` locally (for example via `Properties/launchSettings.json` or an environment variable) so `appsettings.Development.json` is loaded.
 - The committed sample/template connection strings contain no passwords; rotate any credentials that were previously committed to Git history.
 
+## Global exception and not-found pages
+
+- MVC/JSON/AJAX and Web API exceptions continue to use the ABP JSON error pipeline (`AbpMvcExceptionFilter` / `AbpApiExceptionFilter`); modern error JSON is the default and `AbpAspNetOptions.UseLegacyAjaxResponse` enables the legacy envelope.
+- Non-JSON HTML requests render themed pages through `ErrorController` and `Views/Shared/{Error,NotFound}.cshtml` using `_EmptyLayout.cshtml`; no `customErrors` setting is required.
+- Unhandled action/view exceptions return HTTP 500 with a generic localized message. `UserFriendlyException` / business exceptions show their safe message and details; stack traces and internal exception details remain in logs.
+- Unhandled exceptions outside MVC filters (for example missing controllers such as `/TestPage`) are handled by `AbpWebApplication.Application_Error` through `IAbpWebErrorHandler` and `AbpMvcWebErrorHandler`, which internally transfer to `/Error` or `/Error/NotFound` while preserving 404/500 status codes.
+- `HttpNotFound()` results on HTML requests are converted to the not-found page by `AbpMvcErrorPageFilter`. API, AJAX, JSON, SignalR, Hangfire, Swagger, static-asset and child-action responses are left unchanged.
+- Paths and view names are configurable through `AbpAspNetMvcOptions` (`EnableHtmlErrorPages`, `ErrorViewPath`, `NotFoundViewPath`, `ErrorPagePath`, `NotFoundPagePath`).
+
+## Page alerts
+
+- `Volo.Abp.AspNet.Mvc.UI.Alerts` ports modern ABP Page Alerts: `IAlertManager`, `AlertList`, `AlertMessage`, `AlertType` and `AlertTypeExtensions`.
+- `AbpController` exposes `Alerts`; controllers can add `Alerts.Success(...)`, `Alerts.Info(...)`, `Alerts.Warning(...)`, `Alerts.Danger(...)` or `Alerts.Add(AlertType..., text, title, dismissible)`.
+- `IAlertManager.Alerts` is request-scoped and can be injected into services as well.
+- `_PageAlerts.cshtml` renders alerts from `IAlertManager` and remains compatible with existing `TempData` keys (`SuccessMessage`, `ErrorMessage`, `InfoMessage`, `WarningMessage`). Alerts support title, dismissible/sticky behavior and all Bootstrap alert types.
+- Page Alerts are intended for full-page requests/redirects; AJAX/partial requests should continue to use `abp.notify` / `abp.message` or exceptions.
+
+## Navigation menu
+
+- The official `Volo.Abp.UI.Navigation` package provides modern ABP navigation (`IMenuContributor`, `IMenuManager`, `AbpNavigationOptions`, `ApplicationMenuItem`, `StandardMenus`, `RequirePermissions`).
+- `Menus/SampleAppMenuContributor.cs` contributes the `Main` and `User` menus with localization, icons, ordering, nesting and permission requirements; it is registered through `Configure<AbpNavigationOptions>`.
+- `_MainNavbar.cshtml` (Basic) and `_AdminLteSidebar.cshtml` / `_AdminLteHeader.cshtml` (AdminLTE) render menus from `Html.GetMainMenu()` / `Html.GetUserMenu()` and `Html.IsMenuActive(...)` instead of hard-coded link lists.
+- Authorized items are filtered by ABP permissions (`RequirePermissions`); parent items disappear automatically when no child is visible. Modules can add items without editing theme views.
+
 ## Security hardening and rate limiting
 
 - `AbpIdentityOwinOptions` supports `CookieSecure`, `CookieSameSite` (default `Lax`), `CookieHttpOnly`, sliding expiration and periodic security-stamp validation. Changing a password, email, roles or claims rotates the security stamp and invalidates existing cookies after validation.
@@ -875,17 +899,20 @@ ASP.NET Boilerplate's real-time feature is ported in `src/Volo.Abp.AspNet.RealTi
 - Registration, email confirmation/resend, forgot/reset password, profile editing, change password, and email-based two-factor authentication are available under `/Account`.
 - Identity token providers use OWIN data protection. In Production, ensure the application pool/machine key (or shared data-protection keys) is stable across restarts and web-farm nodes.
 - In Development, emails are written as `.eml` files to `App_Data/Emails` instead of being sent through SMTP. Configure SMTP settings (`Settings:Abp.Mailing.*`) and run in a non-Development environment to send real email.
+- Template localization: Account, Settings, Audit Logs, navigation, validation and status messages use the `TemplatePrefix`/`SampleApp` localization resource (`en.json`).
 - Account/rate-limit flows require anti-forgery validation: the layouts include the hidden token and the account forms post it automatically.
 
 ## Swagger / OpenAPI
 
 - Swagger is enabled in Development via `UseAbpSwagger(httpConfig, ...)`. The Swagger UI is at `/swagger/ui/index` and `/swagger` redirects there; the OpenAPI 2.0 document is at `/swagger/docs/v1`.
 - The document includes explicit Web API controllers plus ABP conventional `/api/app/...` application services. Disable or protect Swagger outside Development as appropriate.
+- Swagger UI attaches the anti-forgery `RequestVerificationToken` header for unsafe requests by fetching the hidden token from an application page, so authenticated "Try it out" calls work with the global anti-forgery filter.
 
 ## Persistent audit logs
 
 - `Volo.Abp.AspNet.AuditLogging` implements ABP's `IAuditingStore` using the official `Volo.Abp.AuditLogging.Domain` entities mapped through EF6 (`AbpAuditLogs`, `AbpAuditLogActions`, `AbpEntityChanges`, `AbpEntityPropertyChanges`).
-- Audit logs are saved in a dedicated unit of work. Sensitive action parameters (password/secret/token/code values) are redacted before persisting.
+- Audit logs are saved in a dedicated unit of work. Sensitive action parameters and entity properties (password/secret/token/hash/stamp values) are redacted before persisting.
+- EF6 DbContext saves also record entity created/updated/deleted changes and property diffs; they are available in the audit log details page.
 - Administrators with the `AbpAuditLogging` permission can browse `/AuditLogs`, filter by user/method/URL/exception, and inspect action parameters, entity changes and exception details.
 
 ## Setting management

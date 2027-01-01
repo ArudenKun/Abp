@@ -8,9 +8,12 @@ using Volo.Abp.AspNet.Mvc.Controllers;
 using Volo.Abp.AspNet.Mvc.DependencyInjection;
 using Volo.Abp.AspNet.Mvc.ExceptionHandling;
 using Volo.Abp.AspNet.Mvc.Security.AntiForgery;
+using Volo.Abp.AspNet.Mvc.UI.Alerts;
 using Volo.Abp.AspNet.Mvc.Uow;
 using Volo.Abp.AspNet.Mvc.Validation;
 using Volo.Abp.AspNet.Owin;
+using Volo.Abp.AspNet.Owin.Web;
+using Volo.Abp.UI.Navigation;
 using Volo.Abp.Features;
 using Volo.Abp.Modularity;
 using Volo.Abp.Settings;
@@ -25,7 +28,8 @@ namespace Volo.Abp.AspNet.Mvc;
 [DependsOn(
     typeof(AbpAspNetOwinModule),
     typeof(AbpSettingsModule),
-    typeof(AbpFeaturesModule)
+    typeof(AbpFeaturesModule),
+    typeof(AbpUiNavigationModule)
 )]
 public class AbpAspNetMvcModule : AbpModule
 {
@@ -48,9 +52,13 @@ public class AbpAspNetMvcModule : AbpModule
         services.TryAddSingleton<AbpMvcValidationFilter>();
         services.TryAddSingleton<AbpMvcUowFilter>();
         services.TryAddSingleton<AbpMvcExceptionFilter>();
+        services.TryAddSingleton<AbpMvcErrorPageFilter>();
         services.TryAddSingleton<AbpMvcAntiForgeryFilter>();
+        services.TryAddSingleton<IAbpWebErrorHandler, AbpMvcWebErrorHandler>();
 
         services.TryAddTransient<AbpMvcErrorResultFactory>();
+        services.TryAddSingleton<AbpMvcErrorPageResultFactory>();
+        services.TryAddScoped<IAlertManager, AlertManager>();
         services.TryAddTransient<IAbpMvcModelStateValidator, AbpMvcModelStateValidator>();
         services.TryAddTransient<AbpApplicationConfigurationScriptBuilder>();
         services.TryAddTransient<AbpApplicationLocalizationScriptBuilder>();

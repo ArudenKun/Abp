@@ -1,0 +1,55 @@
+@using System
+@using System.Linq
+@using Abp.AspNet.SampleApp
+@using Volo.Abp.AspNet.Mvc.UI.Navigation
+@using Volo.Abp.UI.Navigation
+@model ApplicationMenuItem
+@{
+    var children = Model.Items
+        .Where(child => !string.IsNullOrWhiteSpace(child.Url))
+        .OrderBy(child => child.Order)
+        .ToList();
+    var hasChildren = children.Count > 0;
+    var isActive = Html.IsMenuActive(Model);
+    var url = Model.IsDisabled ? "#" : Html.ResolveMenuUrl(Model.Url);
+    var linkClass = ("nav-link" +
+                     (isActive ? " active" : string.Empty) +
+                     (Model.IsDisabled ? " disabled" : string.Empty) +
+                     " " + Model.CssClass).Trim();
+    var menuKey = !string.IsNullOrWhiteSpace(Model.ElementId) ? Model.ElementId : Model.Name;
+}
+@if (hasChildren)
+{
+    <li class="@(("nav-item" + (isActive ? " menu-open" : string.Empty) + " " + Model.CssClass).Trim())" data-menu-key="@menuKey">
+        <a class="@linkClass" href="#" aria-expanded="@(isActive ? "true" : "false")" aria-disabled="@(Model.IsDisabled ? "true" : null)">
+            @if (!string.IsNullOrWhiteSpace(Model.Icon))
+            {
+                <i class="nav-icon @Model.Icon"></i>
+            }
+            <p>@Model.DisplayName <i class="nav-arrow @SampleAppUi.Icon("chevronRight")"></i></p>
+        </a>
+        <ul class="nav nav-treeview">
+            @foreach (var child in children)
+            {
+                @Html.Partial("_AdminLteMenuItem", child)
+            }
+        </ul>
+    </li>
+}
+else if (!string.IsNullOrWhiteSpace(Model.Url))
+{
+    <li class="@(("nav-item " + Model.CssClass).Trim())" data-menu-key="@menuKey">
+        <a class="@linkClass"
+           id="@Model.ElementId"
+           href="@url"
+           target="@Model.Target"
+           aria-disabled="@(Model.IsDisabled ? "true" : null)"
+           tabindex="@(Model.IsDisabled ? "-1" : null)">
+            @if (!string.IsNullOrWhiteSpace(Model.Icon))
+            {
+                <i class="nav-icon @Model.Icon"></i>
+            }
+            <p>@Model.DisplayName</p>
+        </a>
+    </li>
+}

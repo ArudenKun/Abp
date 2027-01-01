@@ -1,17 +1,24 @@
 @using System
+@using System.Linq
 @using TemplateApp
-@using TemplateApp.Books
+@using Volo.Abp.AspNet.Mvc.UI.Navigation
+@using Volo.Abp.UI.Navigation
 @{
     var returnUrl = Request.Url != null ? Request.Url.PathAndQuery : "/";
     var isAuthenticated = User != null && User.Identity != null && User.Identity.IsAuthenticated;
     var userName = isAuthenticated ? User.Identity.Name : null;
+    var userMenu = Html.GetUserMenu();
+    var userItems = userMenu.Items
+        .Where(item => !string.IsNullOrWhiteSpace(item.Url))
+        .OrderBy(item => item.Order)
+        .ToList();
 }
 <nav class="app-header navbar navbar-expand bg-body">
     <div class="container-fluid">
         <ul class="navbar-nav">
             <li class="nav-item">
                 <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button" aria-label="Toggle sidebar">
-                    <i class="@TemplatePrefixTheme.Icon("menu")" aria-hidden="true"></i>
+                    <i class="@(TemplatePrefixTheme.Icon("menu"))" aria-hidden="true"></i>
                 </a>
             </li>
         </ul>
@@ -25,16 +32,24 @@
                     </a>
                     <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
                         <li class="user-header text-bg-primary">
-                            <i class="@TemplatePrefixTheme.Icon("user") user-avatar-icon d-block mx-auto" aria-hidden="true"></i>
+                            <i class="@(TemplatePrefixTheme.Icon("user")) user-avatar-icon d-block mx-auto" aria-hidden="true"></i>
                             <p>@userName</p>
                         </li>
                         <li class="user-footer">
-                            <a href="@Url.Action("ManageProfile", "Account")" class="btn btn-outline-primary float-start">
-                                <i class="@TemplatePrefixTheme.Icon("user") me-1"></i>Profile
-                            </a>
-                            <a href="@Url.Action("Logout", "Account")" class="btn btn-outline-danger float-end">
-                                <i class="@TemplatePrefixTheme.Icon("signOut") me-1"></i>@TemplatePrefixLocalizer.L("Logout")
-                            </a>
+                            @foreach (var item in userItems)
+                            {
+                                var isLogout = item.Name.IndexOf("Logout", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                               (!string.IsNullOrWhiteSpace(item.Url) &&
+                                                item.Url.IndexOf("Logout", StringComparison.OrdinalIgnoreCase) >= 0);
+                                var buttonClass = isLogout ? "btn btn-outline-danger float-end" : "btn btn-outline-primary float-start";
+                                <a href="@Html.ResolveMenuUrl(item.Url)" class="@buttonClass">
+                                    @if (!string.IsNullOrWhiteSpace(item.Icon))
+                                    {
+                                        <i class="@item.Icon me-1"></i>
+                                    }
+                                    @item.DisplayName
+                                </a>
+                            }
                         </li>
                     </ul>
                 </li>
@@ -43,7 +58,7 @@
             {
                 <li class="nav-item">
                     <a class="nav-link" href="@Url.Action("Login", "Account", new { returnUrl })">
-                        <i class="@TemplatePrefixTheme.Icon("signIn") me-1"></i>@TemplatePrefixLocalizer.L("Login")
+                        <i class="@(TemplatePrefixTheme.Icon("signIn")) me-1"></i>@TemplatePrefixLocalizer.L("Login")
                     </a>
                 </li>
             }

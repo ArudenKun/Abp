@@ -122,7 +122,7 @@ public class SettingsController : AbpController
             }
         }
 
-        TempData["SuccessMessage"] = "Settings updated.";
+        TempData["SuccessMessage"] = TemplatePrefixLocalizer.L("Settings:Updated");
         return RedirectToAction(nameof(Index));
     }
 

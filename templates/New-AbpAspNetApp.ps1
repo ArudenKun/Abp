@@ -89,6 +89,337 @@ function Copy-ProjectDirectory {
     }
 }
 
+function Remove-GeneratedPath {
+    param([Parameter(Mandatory = $true)][string]$Path)
+
+    if (Test-Path -LiteralPath $Path) {
+        Remove-Item -LiteralPath $Path -Recurse -Force
+    }
+}
+
+function Remove-GeneratedLinesMatching {
+    param(
+        [Parameter(Mandatory = $true)][string]$Path,
+        [string[]]$Patterns = @()
+    )
+
+    if ($Patterns.Count -eq 0 -or -not (Test-Path -LiteralPath $Path)) {
+        return
+    }
+
+    $kept = New-Object 'System.Collections.Generic.List[string]'
+    foreach ($line in [System.IO.File]::ReadAllLines($Path)) {
+        $drop = $false
+        foreach ($pattern in $Patterns) {
+            if ($line -match $pattern) {
+                $drop = $true
+                break
+            }
+        }
+
+        if (-not $drop) {
+            $kept.Add($line)
+        }
+    }
+
+    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    [System.IO.File]::WriteAllText($Path, (($kept -join "`n") + "`n"), $utf8NoBom)
+}
+
+function Remove-JsonDependencies {
+    param(
+        [Parameter(Mandatory = $true)][string]$Path,
+        [string[]]$Dependencies = @()
+    )
+
+    if ($Dependencies.Count -eq 0 -or -not (Test-Path -LiteralPath $Path)) {
+        return
+    }
+
+    $json = [System.IO.File]::ReadAllText($Path) | ConvertFrom-Json
+    if ($null -eq $json.dependencies) {
+        return
+    }
+
+    foreach ($dependency in $Dependencies) {
+        $property = $json.dependencies.PSObject.Properties[$dependency]
+        if ($null -ne $property) {
+            $json.dependencies.PSObject.Properties.Remove($dependency)
+        }
+    }
+
+    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    [System.IO.File]::WriteAllText(
+        $Path,
+        (($json | ConvertTo-Json -Depth 20) + "`n"),
+        $utf8NoBom
+    )
+}
+
+function Remove-LockfileImporterDependency {
+    param(
+        [Parameter(Mandatory = $true)][string]$Path,
+        [Parameter(Mandatory = $true)][string]$DependencyName
+    )
+
+    if (-not (Test-Path -LiteralPath $Path)) {
+        return
+    }
+
+    $escapedName = [regex]::Escape($DependencyName)
+    $kept = New-Object 'System.Collections.Generic.List[string]'
+    $lines = [System.IO.File]::ReadAllLines($Path)
+
+    for ($i = 0; $i -lt $lines.Length; $i++) {
+        $line = $lines[$i]
+        if ($line -match "^      '?$escapedName'?:\s*$") {
+            $i++
+            while ($i -lt $lines.Length -and $lines[$i] -match '^        ') {
+                $i++
+            }
+            $i--
+            continue
+        }
+
+        $kept.Add($line)
+    }
+
+    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    [System.IO.File]::WriteAllText($Path, (($kept -join "`n") + "`n"), $utf8NoBom)
+}
+
+function Remove-LockfilePackageEntries {
+    param(
+        [Parameter(Mandatory = $true)][string]$Path,
+        [Parameter(Mandatory = $true)][string]$PackageName
+    )
+
+    if (-not (Test-Path -LiteralPath $Path)) {
+        return
+    }
+
+    $escapedName = [regex]::Escape($PackageName)
+    $kept = New-Object 'System.Collections.Generic.List[string]'
+    $lines = [System.IO.File]::ReadAllLines($Path)
+
+    for ($i = 0; $i -lt $lines.Length; $i++) {
+        $line = $lines[$i]
+        if ($line -match "^  '?$escapedName@") {
+            $i++
+            while ($i -lt $lines.Length -and ($lines[$i] -match '^    ' -or $lines[$i] -eq '')) {
+                $i++
+            }
+            $i--
+            continue
+        }
+
+        $kept.Add($line)
+    }
+
+    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    [System.IO.File]::WriteAllText($Path, (($kept -join "`n") + "`n"), $utf8NoBom)
+}
+
+function Write-GeneratedThemeHelper {
+    param(
+        [Parameter(Mandatory = $true)][string]$Path,
+        [Parameter(Mandatory = $true)][string]$IconPack
+    )
+
+    $existing = [System.IO.File]::ReadAllText($Path)
+    $namespaceMatch = [regex]::Match($existing, 'namespace\s+([^\s\{]+)')
+    $classMatch = [regex]::Match($existing, 'public\s+static\s+class\s+(\w+)')
+    if (-not $namespaceMatch.Success -or -not $classMatch.Success) {
+        throw "Could not detect the theme helper namespace/class in '$Path'."
+    }
+
+    $fontAwesomeIcons = [ordered]@{
+        plus = 'fa fa-plus'
+        edit = 'fa fa-edit'
+        trash = 'fa fa-trash'
+        users = 'fa fa-users'
+        userTag = 'fa fa-user-tag'
+        key = 'fa fa-key'
+        book = 'fa fa-book'
+        signIn = 'fa fa-sign-in-alt'
+        signOut = 'fa fa-sign-out-alt'
+        home = 'fa fa-home'
+        save = 'fa fa-save'
+        gauge = 'fa fa-gauge'
+        upload = 'fa fa-upload'
+        download = 'fa fa-download'
+        bell = 'fa fa-bell'
+        paperPlane = 'fa fa-paper-plane'
+        check = 'fa fa-check'
+        externalLink = 'fa fa-arrow-up-right-from-square'
+        chevronRight = 'fa fa-chevron-right'
+        menu = 'fa fa-bars'
+        user = 'fa fa-user-circle'
+        cloud = 'fa fa-cloud-arrow-up'
+        folder = 'fa fa-folder-open'
+        broadcast = 'fa fa-broadcast-tower'
+        bolt = 'fa fa-bolt'
+    }
+    $bootstrapIcons = [ordered]@{
+        plus = 'bi bi-plus-lg'
+        edit = 'bi bi-pencil-square'
+        trash = 'bi bi-trash'
+        users = 'bi bi-people-fill'
+        userTag = 'bi bi-person-badge'
+        key = 'bi bi-key-fill'
+        book = 'bi bi-book'
+        signIn = 'bi bi-box-arrow-in-right'
+        signOut = 'bi bi-box-arrow-right'
+        home = 'bi bi-house-door-fill'
+        save = 'bi bi-save'
+        gauge = 'bi bi-speedometer2'
+        upload = 'bi bi-upload'
+        download = 'bi bi-download'
+        bell = 'bi bi-bell-fill'
+        paperPlane = 'bi bi-send'
+        check = 'bi bi-check'
+        externalLink = 'bi bi-box-arrow-up-right'
+        chevronRight = 'bi bi-chevron-right'
+        menu = 'bi bi-list'
+        user = 'bi bi-person-circle'
+        cloud = 'bi bi-cloud-arrow-up'
+        folder = 'bi bi-folder2-open'
+        broadcast = 'bi bi-broadcast'
+        bolt = 'bi bi-lightning-charge-fill'
+    }
+
+    # For "both", Font Awesome remains the primary class used by views (matching previous behavior).
+    $selectedIcons = if ($IconPack -eq 'bootstrap-icons') { $bootstrapIcons } else { $fontAwesomeIcons }
+    $namespace = $namespaceMatch.Groups[1].Value
+    $className = $classMatch.Groups[1].Value
+
+    $builder = New-Object System.Text.StringBuilder
+    [void]$builder.AppendLine('using System;')
+    [void]$builder.AppendLine('using System.Collections.Generic;')
+    [void]$builder.AppendLine()
+    [void]$builder.AppendLine("namespace $namespace")
+    [void]$builder.AppendLine('{')
+    [void]$builder.AppendLine("    public static class $className")
+    [void]$builder.AppendLine('    {')
+    [void]$builder.AppendLine('        private static readonly Dictionary<string, string> Icons = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)')
+    [void]$builder.AppendLine('        {')
+    foreach ($entry in $selectedIcons.GetEnumerator()) {
+        [void]$builder.AppendLine("            [`"$($entry.Key)`"] = `"$($entry.Value)`",")
+    }
+    [void]$builder.AppendLine('        };')
+    [void]$builder.AppendLine()
+    [void]$builder.AppendLine('        public static string Icon(string name)')
+    [void]$builder.AppendLine('        {')
+    [void]$builder.AppendLine('            return Icons.TryGetValue(name, out var iconClass) ? iconClass : string.Empty;')
+    [void]$builder.AppendLine('        }')
+    [void]$builder.AppendLine('    }')
+    [void]$builder.AppendLine('}')
+    [void]$builder.AppendLine()
+
+    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    [System.IO.File]::WriteAllText($Path, $builder.ToString(), $utf8NoBom)
+}
+
+function Update-GeneratedTemplateSelections {
+    param(
+        [Parameter(Mandatory = $true)][string]$OutputPath,
+        [Parameter(Mandatory = $true)][string]$Name,
+        [Parameter(Mandatory = $true)][string]$SafeName,
+        [Parameter(Mandatory = $true)][string]$UiTheme,
+        [Parameter(Mandatory = $true)][string]$IconPack
+    )
+
+    $webProjectDirectory = Join-Path (Join-Path $OutputPath 'src') "$Name.Web"
+    if (-not (Test-Path -LiteralPath $webProjectDirectory)) {
+        throw "Generated web project directory was not found at '$webProjectDirectory'."
+    }
+
+    $contentDirectory = Join-Path $webProjectDirectory 'Content'
+    $themeDirectory = Join-Path $contentDirectory 'abp\themes'
+    $libsDirectory = Join-Path $contentDirectory 'libs'
+    $cssDirectory = Join-Path $contentDirectory 'css'
+    $sharedViewsDirectory = Join-Path $webProjectDirectory 'Views\Shared'
+
+    $layoutSuffix = if ($UiTheme -eq 'basic') { 'Basic' } else { 'AdminLte' }
+    foreach ($layoutBase in @('_Layout', '_AccountLayout', '_EmptyLayout')) {
+        $variantPath = Join-Path $sharedViewsDirectory "$layoutBase.$layoutSuffix.cshtml"
+        if (-not (Test-Path -LiteralPath $variantPath)) {
+            throw "Generated layout variant was not found at '$variantPath'."
+        }
+
+        Copy-Item -LiteralPath $variantPath -Destination (Join-Path $sharedViewsDirectory "$layoutBase.cshtml") -Force
+    }
+
+    Get-ChildItem -LiteralPath $sharedViewsDirectory -Filter '_Layout.*.cshtml' -File | Remove-Item -Force
+    Get-ChildItem -LiteralPath $sharedViewsDirectory -Filter '_AccountLayout.*.cshtml' -File | Remove-Item -Force
+    Get-ChildItem -LiteralPath $sharedViewsDirectory -Filter '_EmptyLayout.*.cshtml' -File | Remove-Item -Force
+
+    $iconStyleVariant = switch ($IconPack) {
+        'font-awesome' { '_IconStyles.FontAwesome.cshtml' }
+        'bootstrap-icons' { '_IconStyles.BootstrapIcons.cshtml' }
+        'both' { '_IconStyles.Both.cshtml' }
+        default { throw "Unsupported icon pack '$IconPack'." }
+    }
+    $iconVariantPath = Join-Path $sharedViewsDirectory $iconStyleVariant
+    if (-not (Test-Path -LiteralPath $iconVariantPath)) {
+        throw "Generated icon style variant was not found at '$iconVariantPath'."
+    }
+    Copy-Item -LiteralPath $iconVariantPath -Destination (Join-Path $sharedViewsDirectory '_IconStyles.cshtml') -Force
+    Get-ChildItem -LiteralPath $sharedViewsDirectory -Filter '_IconStyles.*.cshtml' -File | Remove-Item -Force
+
+    $removeNpmDependencies = @()
+    $mappingPatterns = @()
+
+    if ($UiTheme -eq 'basic') {
+        Remove-GeneratedPath (Join-Path $themeDirectory 'adminlte')
+        Remove-GeneratedPath (Join-Path $libsDirectory 'admin-lte')
+        Remove-GeneratedPath (Join-Path $sharedViewsDirectory '_AdminLteColorMode.cshtml')
+        Remove-GeneratedPath (Join-Path $sharedViewsDirectory '_AdminLteHeader.cshtml')
+        Remove-GeneratedPath (Join-Path $sharedViewsDirectory '_AdminLteMenuItem.cshtml')
+        Remove-GeneratedPath (Join-Path $sharedViewsDirectory '_AdminLteSidebar.cshtml')
+        $removeNpmDependencies += 'admin-lte'
+        $mappingPatterns += '^\s*"@libs/admin-lte",?\s*$'
+        $mappingPatterns += '^\s*"@node_modules/admin-lte/'
+    } else {
+        Remove-GeneratedPath (Join-Path $themeDirectory 'basic')
+        Remove-GeneratedPath (Join-Path $sharedViewsDirectory '_MainNavbar.cshtml')
+    }
+
+    if ($IconPack -eq 'font-awesome') {
+        Remove-GeneratedPath (Join-Path $libsDirectory 'bootstrap-icons')
+        Remove-GeneratedPath (Join-Path $cssDirectory 'bootstrap-icons-compat.css')
+        $removeNpmDependencies += 'bootstrap-icons'
+        $mappingPatterns += '^\s*"@libs/bootstrap-icons",?\s*$'
+        $mappingPatterns += '^\s*"@node_modules/bootstrap-icons/'
+    } elseif ($IconPack -eq 'bootstrap-icons') {
+        Remove-GeneratedPath (Join-Path $libsDirectory 'font-awesome')
+        $removeNpmDependencies += '@fortawesome/fontawesome-free'
+        $removeNpmDependencies += '@abp/font-awesome'
+        $mappingPatterns += '^\s*"@libs/font-awesome",?\s*$'
+        $mappingPatterns += '^\s*"@node_modules/@fortawesome/fontawesome-free/'
+    } else {
+        Remove-GeneratedPath (Join-Path $cssDirectory 'bootstrap-icons-compat.css')
+    }
+
+    $packageJsonPath = Join-Path $webProjectDirectory 'package.json'
+    Remove-JsonDependencies -Path $packageJsonPath -Dependencies $removeNpmDependencies
+
+    $lockfilePath = Join-Path $webProjectDirectory 'pnpm-lock.yaml'
+    foreach ($dependency in $removeNpmDependencies) {
+        Remove-LockfileImporterDependency -Path $lockfilePath -DependencyName $dependency
+        Remove-LockfilePackageEntries -Path $lockfilePath -PackageName $dependency
+    }
+
+    Remove-GeneratedLinesMatching -Path (Join-Path $webProjectDirectory 'abp.resourcemapping.js') -Patterns $mappingPatterns
+
+    $themeHelperPath = Join-Path $webProjectDirectory (($SafeName) + 'Theme.cs')
+    if (Test-Path -LiteralPath $themeHelperPath) {
+        Write-GeneratedThemeHelper -Path $themeHelperPath -IconPack $IconPack
+    } else {
+        throw "Generated theme helper was not found at '$themeHelperPath'."
+    }
+}
+
 if ($Name -notmatch '^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$') {
     throw "Name '$Name' must be a valid namespace-style name such as 'Acme.BookStore'."
 }
@@ -168,6 +499,13 @@ foreach ($item in $items) {
         Rename-Item -LiteralPath $item.FullName -NewName $newName
     }
 }
+
+Update-GeneratedTemplateSelections `
+    -OutputPath $OutputPath `
+    -Name $Name `
+    -SafeName $safeName `
+    -UiTheme $UiTheme `
+    -IconPack $IconPack
 
 $appProjectFiles = Get-ChildItem (Join-Path $OutputPath 'src') -Recurse -Filter '*.csproj' | Sort-Object FullName
 $slnxPath = Join-Path $repoRoot 'Abp.slnx'

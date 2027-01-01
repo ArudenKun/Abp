@@ -1,31 +1,32 @@
 @model Volo.Abp.AuditLogging.AuditLogDetailDto
+@using TemplateApp
 @{
-    ViewBag.Title = "Audit log details";
+    ViewBag.Title = TemplatePrefixLocalizer.L("AuditLogs:DetailsTitle");
 }
 <div class="card shadow-sm mb-3">
     <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="card-title mb-0">Audit log details</h5>
-        <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Index", "AuditLogs")">Back</a>
+        <h5 class="card-title mb-0">@TemplatePrefixLocalizer.L("AuditLogs:DetailsTitle")</h5>
+        <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Index", "AuditLogs")">@TemplatePrefixLocalizer.L("AuditLogs:Back")</a>
     </div>
     <div class="card-body">
         <dl class="row mb-0">
-            <dt class="col-md-3">Time (UTC)</dt><dd class="col-md-9">@Model.ExecutionTime.ToString("yyyy-MM-dd HH:mm:ss")</dd>
-            <dt class="col-md-3">Application</dt><dd class="col-md-9">@Model.ApplicationName</dd>
-            <dt class="col-md-3">User</dt><dd class="col-md-9">@Model.UserName @(Model.UserId.HasValue ? "(" + Model.UserId + ")" : "")</dd>
-            <dt class="col-md-3">Method</dt><dd class="col-md-9">@Model.HttpMethod</dd>
-            <dt class="col-md-3">URL</dt><dd class="col-md-9 text-break">@Model.Url</dd>
-            <dt class="col-md-3">Status / duration</dt><dd class="col-md-9">@Model.HttpStatusCode / @Model.ExecutionDuration ms</dd>
-            <dt class="col-md-3">Client</dt><dd class="col-md-9">@Model.ClientIpAddress @Model.ClientName</dd>
-            <dt class="col-md-3">Browser</dt><dd class="col-md-9 text-break">@Model.BrowserInfo</dd>
+            <dt class="col-md-3">@TemplatePrefixLocalizer.L("AuditLogs:Time")</dt><dd class="col-md-9">@Model.ExecutionTime.ToString("yyyy-MM-dd HH:mm:ss")</dd>
+            <dt class="col-md-3">@TemplatePrefixLocalizer.L("AuditLogs:Application")</dt><dd class="col-md-9">@Model.ApplicationName</dd>
+            <dt class="col-md-3">@TemplatePrefixLocalizer.L("AuditLogs:User")</dt><dd class="col-md-9">@Model.UserName @(Model.UserId.HasValue ? "(" + Model.UserId + ")" : "")</dd>
+            <dt class="col-md-3">@TemplatePrefixLocalizer.L("AuditLogs:Method")</dt><dd class="col-md-9">@Model.HttpMethod</dd>
+            <dt class="col-md-3">@TemplatePrefixLocalizer.L("AuditLogs:Url")</dt><dd class="col-md-9 text-break">@Model.Url</dd>
+            <dt class="col-md-3">@TemplatePrefixLocalizer.L("AuditLogs:StatusDuration")</dt><dd class="col-md-9">@Model.HttpStatusCode / @Model.ExecutionDuration ms</dd>
+            <dt class="col-md-3">@TemplatePrefixLocalizer.L("AuditLogs:Client")</dt><dd class="col-md-9">@Model.ClientIpAddress @Model.ClientName</dd>
+            <dt class="col-md-3">@TemplatePrefixLocalizer.L("AuditLogs:Browser")</dt><dd class="col-md-9 text-break">@Model.BrowserInfo</dd>
         </dl>
     </div>
 </div>
 
 <div class="card shadow-sm mb-3">
-    <div class="card-header"><h5 class="card-title mb-0">Actions</h5></div>
+    <div class="card-header"><h5 class="card-title mb-0">@TemplatePrefixLocalizer.L("AuditLogs:Actions")</h5></div>
     <div class="card-body table-responsive">
         <table class="table table-sm align-middle">
-            <thead><tr><th>Actions</th><th>Service</th><th>Method</th><th>Duration (ms)</th><th>Parameters</th></tr></thead>
+            <thead><tr><th>@TemplatePrefixLocalizer.L("AuditLogs:Actions")</th><th>@TemplatePrefixLocalizer.L("AuditLogs:Service")</th><th>@TemplatePrefixLocalizer.L("AuditLogs:Method")</th><th>@TemplatePrefixLocalizer.L("AuditLogs:Duration")</th><th>@TemplatePrefixLocalizer.L("AuditLogs:Parameters")</th></tr></thead>
             <tbody>
             @foreach (var action in Model.Actions)
             {
@@ -43,13 +44,13 @@
 </div>
 
 <div class="card shadow-sm mb-3">
-    <div class="card-header"><h5 class="card-title mb-0">Entity changes</h5></div>
+    <div class="card-header"><h5 class="card-title mb-0">@TemplatePrefixLocalizer.L("AuditLogs:EntityChanges")</h5></div>
     <div class="card-body table-responsive">
         @foreach (var change in Model.EntityChanges)
         {
             <h6>@change.ChangeType — @change.EntityTypeFullName (@change.EntityId)</h6>
             <table class="table table-sm">
-                <thead><tr><th>Property</th><th>Original</th><th>New</th></tr></thead>
+                <thead><tr><th>@TemplatePrefixLocalizer.L("AuditLogs:Property")</th><th>@TemplatePrefixLocalizer.L("AuditLogs:Original")</th><th>@TemplatePrefixLocalizer.L("AuditLogs:New")</th></tr></thead>
                 <tbody>
                 @foreach (var property in change.PropertyChanges)
                 {
@@ -64,7 +65,7 @@
 @if (!string.IsNullOrWhiteSpace(Model.Exceptions) || !string.IsNullOrWhiteSpace(Model.Comments))
 {
     <div class="card shadow-sm mb-3">
-        <div class="card-header"><h5 class="card-title mb-0">Exceptions / comments</h5></div>
+        <div class="card-header"><h5 class="card-title mb-0">@TemplatePrefixLocalizer.L("AuditLogs:ExceptionsComments")</h5></div>
         <div class="card-body">
             @if (!string.IsNullOrWhiteSpace(Model.Comments))
             {

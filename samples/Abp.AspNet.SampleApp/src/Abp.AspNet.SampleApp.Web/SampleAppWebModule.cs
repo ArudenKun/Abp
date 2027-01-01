@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using Abp.AspNet.SampleApp.Jobs;
+using Abp.AspNet.SampleApp.Menus;
 using Hangfire;
 using Hangfire.SqlServer;
 using MailKit.Security;
@@ -25,6 +26,7 @@ using Volo.Abp.MailKit;
 using Volo.Abp.Modularity;
 using Volo.Abp.Settings;
 using Volo.Abp.Threading;
+using Volo.Abp.UI.Navigation;
 
 namespace Abp.AspNet.SampleApp;
 
@@ -105,6 +107,11 @@ public class SampleAppWebModule : AbpModule
         Configure<AbpAspNetMvcOptions>(options =>
         {
             options.ApplicationName = "SampleApp";
+        });
+
+        Configure<AbpNavigationOptions>(options =>
+        {
+            options.MenuContributors.Add(new SampleAppMenuContributor());
         });
 
         Configure<AbpHangfireOptions>(options =>

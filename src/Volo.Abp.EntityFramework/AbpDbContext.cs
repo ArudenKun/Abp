@@ -55,6 +55,9 @@ public abstract class AbpDbContext<TDbContext> : DbContext, ITransientDependency
     protected IEntityChangeEventHelper? EntityChangeEventHelper =>
         LazyServiceProvider?.LazyGetService<IEntityChangeEventHelper>();
 
+    protected IAuditingManager? AuditingManager =>
+        LazyServiceProvider?.LazyGetService<IAuditingManager>();
+
     public virtual bool IsDataFilterEnabled<TFilter>()
         where TFilter : class
     {
@@ -140,7 +143,121 @@ public abstract class AbpDbContext<TDbContext> : DbContext, ITransientDependency
             }
 
             PublishAbpEntityChangeEvent(entry, originalState);
+            AddEntityChangeToAuditLog(entry, originalState);
         }
+    }
+
+    protected virtual void AddEntityChangeToAuditLog(DbEntityEntry entry, EntityState originalState)
+    {
+        if (!(entry.Entity is IEntity))
+        {
+            return;
+        }
+
+        var auditLog = AuditingManager?.Current?.Log;
+        if (auditLog == null)
+        {
+            return;
+        }
+
+        var entityType = entry.Entity.GetType();
+        if (Attribute.IsDefined(entityType, typeof(DisableAuditingAttribute), true))
+        {
+            return;
+        }
+
+        EntityChangeType changeType;
+        DbPropertyValues values;
+        DbPropertyValues? originalValues = null;
+
+        switch (originalState)
+        {
+            case EntityState.Added:
+                changeType = EntityChangeType.Created;
+                values = entry.CurrentValues;
+                break;
+            case EntityState.Deleted:
+                changeType = EntityChangeType.Deleted;
+                values = entry.OriginalValues;
+                break;
+            case EntityState.Modified:
+                if (entry.Entity is ISoftDelete softDelete && softDelete.IsDeleted)
+                {
+                    changeType = EntityChangeType.Deleted;
+                    values = entry.OriginalValues;
+                }
+                else
+                {
+                    changeType = EntityChangeType.Updated;
+                    values = entry.CurrentValues;
+                    originalValues = entry.OriginalValues;
+                }
+                break;
+            default:
+                return;
+        }
+
+        var change = new EntityChangeInfo
+        {
+            ChangeTime = Clock?.Now ?? DateTime.Now,
+            ChangeType = changeType,
+            EntityId = GetEntityId(entry.Entity),
+            EntityTypeFullName = entityType.FullName,
+            EntityTenantId = (entry.Entity as IMultiTenant)?.TenantId,
+            PropertyChanges = new System.Collections.Generic.List<EntityPropertyChangeInfo>()
+        };
+
+        foreach (var propertyName in values.PropertyNames)
+        {
+            if (IsIgnoredAuditProperty(entityType, propertyName))
+            {
+                continue;
+            }
+
+            var originalValue = originalValues != null ? originalValues[propertyName] : null;
+            var currentValue = originalState == EntityState.Deleted ? null : values[propertyName];
+
+            if (originalState == EntityState.Modified &&
+                Equals(originalValue, currentValue))
+            {
+                continue;
+            }
+
+            var property = entityType.GetProperty(propertyName);
+            change.PropertyChanges.Add(
+                new EntityPropertyChangeInfo
+                {
+                    PropertyName = propertyName,
+                    PropertyTypeFullName = property?.PropertyType.FullName ?? string.Empty,
+                    OriginalValue = originalValue?.ToString(),
+                    NewValue = currentValue?.ToString()
+                }
+            );
+        }
+
+        auditLog.EntityChanges.Add(change);
+    }
+
+    protected virtual string GetEntityId(object entity)
+    {
+        var idProperty = entity.GetType().GetProperty("Id");
+        return idProperty?.GetValue(entity)?.ToString() ?? string.Empty;
+    }
+
+    protected virtual bool IsIgnoredAuditProperty(Type entityType, string propertyName)
+    {
+        var property = entityType.GetProperty(propertyName);
+        if (property != null &&
+            Attribute.IsDefined(property, typeof(DisableAuditingAttribute), true))
+        {
+            return true;
+        }
+
+        return propertyName.IndexOf("password", StringComparison.OrdinalIgnoreCase) >= 0 ||
+               propertyName.IndexOf("securitystamp", StringComparison.OrdinalIgnoreCase) >= 0 ||
+               propertyName.IndexOf("concurrencystamp", StringComparison.OrdinalIgnoreCase) >= 0 ||
+               propertyName.IndexOf("secret", StringComparison.OrdinalIgnoreCase) >= 0 ||
+               propertyName.IndexOf("token", StringComparison.OrdinalIgnoreCase) >= 0;
     }
 
     protected virtual void SyncExtraProperties()

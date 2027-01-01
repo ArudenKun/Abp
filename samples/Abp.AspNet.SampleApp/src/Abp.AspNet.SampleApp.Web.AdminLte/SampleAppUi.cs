@@ -23,6 +23,10 @@ public static class SampleAppUi
             case "gauge": return "bi bi-speedometer2";
             case "menu": return "bi bi-list";
             case "user": return "bi bi-person-circle";
+            case "cloud": return "bi bi-cloud-arrow-up";
+            case "folder": return "bi bi-folder2-open";
+            case "broadcast": return "bi bi-broadcast";
+            case "bolt": return "bi bi-lightning-charge-fill";
             default: return string.Empty;
         }
     }

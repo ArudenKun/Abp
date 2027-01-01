@@ -1,24 +1,24 @@
 @{
     Layout = "~/Views/Shared/_AccountLayout.cshtml";
-    ViewBag.Title = "Confirm email";
+    ViewBag.Title = SampleAppLocalizer.L("Account:ConfirmEmailTitle");
 }
 <div class="card shadow-sm rounded mb-3">
     <div class="card-body px-5">
-        <h5 class="card-title mb-3">Confirm email</h5>
+        <h5 class="card-title mb-3">@SampleAppLocalizer.L("Account:ConfirmEmailTitle")</h5>
         @if (ViewBag.Error != null)
         {
             <div class="alert alert-danger">@ViewBag.Error</div>
         }
         else
         {
-            <p>Click the button below to confirm your email address.</p>
+            <p>@SampleAppLocalizer.L("Account:ConfirmEmailDescription")</p>
         }
         @using (Html.BeginForm("ConfirmEmail", "Account", FormMethod.Post))
         {
             @Html.AntiForgeryToken()
             <input type="hidden" name="userId" value="@ViewBag.UserId" />
             <input type="hidden" name="token" value="@ViewBag.Token" />
-            <button type="submit" class="btn btn-primary">Confirm email</button>
+            <button type="submit" class="btn btn-primary">@SampleAppLocalizer.L("Account:ConfirmEmail")</button>
         }
     </div>
 </div>

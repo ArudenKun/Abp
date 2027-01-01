@@ -21,4 +21,16 @@ public static class AbpAspNetConsts
     public const string DefaultCultureNameKey = "Abp.Localization.CultureName";
 
     public const string DefaultFallbackCulture = "en";
+
+    /// <summary>
+    /// <see cref="System.Web.HttpContext.Items"/> key set when an exception has already been logged
+    /// by an MVC/Web API exception filter, so later global handlers do not log it twice.
+    /// </summary>
+    public const string ExceptionLoggedItemsKey = "__AbpExceptionLogged";
+
+    /// <summary>
+    /// <see cref="System.Web.HttpContext.Items"/> key set when an unhandled exception has been
+    /// transferred to the configured HTML error page, preventing recursive transfers.
+    /// </summary>
+    public const string ErrorPageTransferItemsKey = "__AbpErrorPageTransfer";
 }

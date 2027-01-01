@@ -12,12 +12,13 @@ using Volo.Abp.ExceptionHandling;
 using Volo.Abp.Http;
 using Volo.Abp.Json;
 using Volo.Abp.Threading;
+using Volo.Abp.Validation;
 
 namespace Volo.Abp.AspNet.Mvc.ExceptionHandling;
 
 /// <summary>
-/// Handles exceptions thrown by MVC actions that return JSON or are invoked as AJAX / JSON requests.
-/// Non-JSON exceptions are left to the standard ASP.NET/MVC error pipeline.
+/// Handles exceptions thrown by MVC actions. JSON/AJAX requests receive a structured JSON error
+/// response. Other (HTML) requests render the configured error or not-found page when enabled.
 /// </summary>
 public class AbpMvcExceptionFilter : IExceptionFilter
 {
@@ -53,20 +54,50 @@ public class AbpMvcExceptionFilter : IExceptionFilter
         var remoteServiceErrorInfo = errorResultFactory.ConvertException(filterContext.Exception);
 
         LogException(filterContext.Exception, remoteServiceErrorInfo, exceptionHandlingOptions, services);
+        filterContext.HttpContext.Items[AbpAspNetConsts.ExceptionLoggedItemsKey] = true;
 
         if (!shouldHandle)
         {
-            // Non-JSON exceptions are left to the standard ASP.NET/MVC error pipeline.
+            if (!options.EnableHtmlErrorPages ||
+                !AbpMvcActionHelper.IsHtmlErrorPageRequest(filterContext.HttpContext))
+            {
+                // Non-JSON exceptions are left to the standard ASP.NET/MVC error pipeline
+                // when HTML error pages are disabled or this is an API/static request.
+                return;
+            }
+
+            var htmlStatusCodeFinder = services.GetRequiredService<IHttpExceptionStatusCodeFinder>();
+            var htmlOwinContext = _serviceProviderAccessor.GetOwinContext(filterContext.HttpContext);
+            var htmlStatusCode = htmlStatusCodeFinder.GetStatusCode(
+                htmlOwinContext,
+                filterContext.Exception
+            );
+
+            if (htmlStatusCode == System.Net.HttpStatusCode.Unauthorized &&
+                filterContext.HttpContext.User?.Identity?.IsAuthenticated == true)
+            {
+                htmlStatusCode = System.Net.HttpStatusCode.Forbidden;
+            }
+
+            NotifyException(filterContext.Exception, services);
+
+            var htmlResponse = filterContext.HttpContext.Response;
+            htmlResponse.StatusCode = (int)htmlStatusCode;
+            htmlResponse.TrySkipIisCustomErrors = true;
+            htmlResponse.SuppressFormsAuthenticationRedirect = true;
+            htmlResponse.ContentType = "text/html; charset=utf-8";
+
+            var errorPageResultFactory = services.GetRequiredService<AbpMvcErrorPageResultFactory>();
+            filterContext.Result = errorPageResultFactory.CreateErrorViewResult(
+                (int)htmlStatusCode,
+                remoteServiceErrorInfo,
+                IsUserFriendlyException(filterContext.Exception)
+            );
+            filterContext.ExceptionHandled = true;
             return;
         }
 
-        var exceptionNotifier = services.GetService<IExceptionNotifier>();
-        if (exceptionNotifier != null)
-        {
-            AsyncHelper.RunSync(() => exceptionNotifier.NotifyAsync(
-                new ExceptionNotificationContext(filterContext.Exception, handled: true)
-            ));
-        }
+        NotifyException(filterContext.Exception, services);
 
         var statusCodeFinder = services.GetRequiredService<IHttpExceptionStatusCodeFinder>();
         var owinContext = _serviceProviderAccessor.GetOwinContext(filterContext.HttpContext);
@@ -89,6 +120,24 @@ public class AbpMvcExceptionFilter : IExceptionFilter
             filterContext.Exception is Volo.Abp.Authorization.AbpAuthorizationException
         );
         filterContext.ExceptionHandled = true;
+    }
+
+    protected virtual void NotifyException(Exception exception, IServiceProvider services)
+    {
+        var exceptionNotifier = services.GetService<IExceptionNotifier>();
+        if (exceptionNotifier != null)
+        {
+            AsyncHelper.RunSync(() => exceptionNotifier.NotifyAsync(
+                new ExceptionNotificationContext(exception, handled: true)
+            ));
+        }
+    }
+
+    protected virtual bool IsUserFriendlyException(Exception exception)
+    {
+        return exception is Volo.Abp.IUserFriendlyException ||
+               exception is Volo.Abp.IBusinessException ||
+               exception is IHasValidationErrors;
     }
 
     protected virtual void LogException(

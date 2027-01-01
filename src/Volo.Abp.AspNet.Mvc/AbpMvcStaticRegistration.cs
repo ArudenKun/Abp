@@ -26,6 +26,7 @@ internal sealed class AbpMvcStaticRegistration : IDisposable
     private const int UnitOfWorkFilterOrder = -1;
     private const int ExceptionFilterOrder = -1;
     private const int AntiForgeryFilterOrder = 0;
+    private const int ErrorPageFilterOrder = 0;
 
     private static readonly object SyncRoot = new object();
 
@@ -65,6 +66,7 @@ internal sealed class AbpMvcStaticRegistration : IDisposable
             var validationFilter = serviceProvider.GetRequiredService<AbpMvcValidationFilter>();
             var uowFilter = serviceProvider.GetRequiredService<AbpMvcUowFilter>();
             var exceptionFilter = serviceProvider.GetRequiredService<AbpMvcExceptionFilter>();
+            var errorPageFilter = serviceProvider.GetRequiredService<AbpMvcErrorPageFilter>();
             var antiForgeryFilter = serviceProvider.GetRequiredService<AbpMvcAntiForgeryFilter>();
 
             var previousControllerFactory = ControllerBuilder.Current.GetControllerFactory();
@@ -75,6 +77,7 @@ internal sealed class AbpMvcStaticRegistration : IDisposable
             AddFilter(validationFilter, ValidationFilterOrder);
             AddFilter(uowFilter, UnitOfWorkFilterOrder);
             AddFilter(antiForgeryFilter, AntiForgeryFilterOrder);
+            AddFilter(errorPageFilter, ErrorPageFilterOrder);
             AddFilter(exceptionFilter, ExceptionFilterOrder);
 
             var abpUiRoute = AddAbpUiRoute();
@@ -96,6 +99,7 @@ internal sealed class AbpMvcStaticRegistration : IDisposable
                     validationFilter,
                     uowFilter,
                     exceptionFilter,
+                    errorPageFilter,
                     antiForgeryFilter
                 },
                 abpUiRoute,
@@ -189,6 +193,7 @@ internal sealed class AbpMvcStaticRegistration : IDisposable
                     filter.Instance is AbpMvcValidationFilter ||
                     filter.Instance is AbpMvcUowFilter ||
                     filter.Instance is AbpMvcExceptionFilter ||
+                    filter.Instance is AbpMvcErrorPageFilter ||
                     filter.Instance is AbpMvcAntiForgeryFilter)
                 .Select(filter => filter.Instance)
                 .ToArray();

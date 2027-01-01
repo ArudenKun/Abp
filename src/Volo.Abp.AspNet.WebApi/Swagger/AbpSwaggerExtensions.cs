@@ -38,7 +38,17 @@ public static class AbpSwaggerExtensions
                     c.IncludeXmlComments(options.XmlCommentsPath!);
                 }
             })
-            .EnableSwaggerUi();
+            .EnableSwaggerUi(c =>
+            {
+                if (options.EnableAntiForgerySupport)
+                {
+                    c.InjectJavaScript(
+                        typeof(AbpSwaggerExtensions).Assembly,
+                        "Volo.Abp.AspNet.WebApi.Swagger.SwaggerAntiForgery.js",
+                        false
+                    );
+                }
+            });
 
         var redirectPath = "/" + (options.UiRedirectPath ?? "/swagger").Trim('/');
         var indexPath = "/" + (options.UiIndexPath ?? "/swagger/ui/index").Trim('/');

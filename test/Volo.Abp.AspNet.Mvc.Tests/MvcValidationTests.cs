@@ -45,6 +45,40 @@ public class MvcValidationTests
     }
 
     [Fact]
+    public async Task Invalid_ModelState_On_View_Action_Should_Not_Throw_And_Should_Let_Controller_Render_Form()
+    {
+        using var client = MvcTestClient.Create("MvcTest", "RequiredView");
+
+        var result = await client.InvokeAsync(OwinTestHelper.CreateContext(
+            method: "POST",
+            queryString: "input.Name="
+        ));
+
+        Assert.Null(result.Exception);
+        Assert.True(client.State.ActionExecuted);
+        var controller = Assert.IsAssignableFrom<Controller>(result.Controller);
+        Assert.False(controller.ModelState.IsValid);
+        Assert.Equal(200, result.Response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Invalid_ModelState_On_Ajax_View_Action_Should_Return_400_Json_Validation_Error()
+    {
+        using var client = MvcTestClient.Create("MvcTest", "RequiredView");
+
+        var result = await client.InvokeAsync(OwinTestHelper.CreateContext(
+            method: "POST",
+            queryString: "input.Name=",
+            configure: context => context.Request.Headers["X-Requested-With"] = "XMLHttpRequest"
+        ));
+
+        Assert.Null(result.Exception);
+        Assert.Equal(400, result.Response.StatusCode);
+        Assert.Equal("true", result.Response.Headers[AbpHttpConsts.AbpErrorFormat]);
+        Assert.False(client.State.ActionExecuted);
+    }
+
+    [Fact]
     public async Task Valid_ModelState_Should_Execute_Action()
     {
         using var client = MvcTestClient.Create("MvcTest", "Required");

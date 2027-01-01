@@ -1,12 +1,17 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Web.Mvc;
+using System.Web.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json.Linq;
+using Volo.Abp;
 using Volo.Abp.AspNet.Mvc;
 using Volo.Abp.AspNet.Mvc.ExceptionHandling;
+using Volo.Abp.AspNet.Mvc.Extensions;
+using Volo.Abp.Domain.Entities;
 using Volo.Abp.ExceptionHandling;
 using Volo.Abp.Http;
 using Xunit;
@@ -173,7 +178,7 @@ public class MvcExceptionHandlingTests
     }
 
     [Fact]
-    public async Task Non_Json_Exception_Should_Be_Left_To_The_Standard_Pipeline()
+    public async Task Non_Json_Exception_Should_Render_Html_Error_Page()
     {
         var notifier = new RecordingExceptionNotifier();
         var loggerProvider = new RecordingLoggerProvider();
@@ -189,15 +194,159 @@ public class MvcExceptionHandlingTests
 
         var result = await client.InvokeAsync(OwinTestHelper.CreateContext(method: "GET"));
 
-        var exception = Assert.IsType<InvalidOperationException>(result.Exception);
-        Assert.Equal("boom", exception.Message);
+        Assert.Null(result.Exception);
+        Assert.Equal(500, result.Response.StatusCode);
         Assert.Null(result.Response.Headers[AbpHttpConsts.AbpErrorFormat]);
-        Assert.Equal(string.Empty, result.Response.BodyText);
-        Assert.Empty(notifier.Contexts);
+        Assert.True(result.Response.TrySkipIisCustomErrors);
+        Assert.True(result.Response.SuppressFormsAuthenticationRedirect);
+        Assert.True(client.State.ActionExecuted);
+
+        var context = Assert.Single(notifier.Contexts);
+        Assert.IsType<InvalidOperationException>(context.Exception);
+        Assert.True(context.Handled);
         Assert.Contains(
             loggerProvider.Entries,
             entry => entry.CategoryName.Contains(nameof(AbpMvcExceptionFilter))
         );
+    }
+
+    [Fact]
+    public async Task Entity_Not_Found_Html_Exception_Should_Render_Not_Found_Page_With_404()
+    {
+        var notifier = new RecordingExceptionNotifier();
+        using var client = MvcTestClient.Create(
+            "MvcTest",
+            "ThrowEntityNotFoundView",
+            configureServices: services =>
+            {
+                services.Replace(ServiceDescriptor.Singleton<IExceptionNotifier>(notifier));
+            }
+        );
+
+        var result = await client.InvokeAsync(OwinTestHelper.CreateContext(method: "GET"));
+
+        Assert.Null(result.Exception);
+        Assert.Equal(404, result.Response.StatusCode);
+        Assert.True(result.Response.TrySkipIisCustomErrors);
+        Assert.True(client.State.ActionExecuted);
+        Assert.Single(notifier.Contexts);
+    }
+
+    [Fact]
+    public async Task User_Friendly_Html_Exception_Should_Render_Error_Page_With_Mapped_Status()
+    {
+        var notifier = new RecordingExceptionNotifier();
+        using var client = MvcTestClient.Create(
+            "MvcTest",
+            "ThrowUserFriendly",
+            configureServices: services =>
+            {
+                services.Replace(ServiceDescriptor.Singleton<IExceptionNotifier>(notifier));
+            }
+        );
+
+        var result = await client.InvokeAsync(OwinTestHelper.CreateContext(method: "GET"));
+
+        Assert.Null(result.Exception);
+        Assert.Equal(403, result.Response.StatusCode);
+        Assert.True(result.Response.TrySkipIisCustomErrors);
+        Assert.True(client.State.ActionExecuted);
+        Assert.Single(notifier.Contexts);
+    }
+
+    [Fact]
+    public void Html_Exception_Filter_Should_Use_Configured_Error_View_Model()
+    {
+        var context = InvokeHtmlExceptionFilter(
+            nameof(MvcTestController.Throw),
+            new InvalidOperationException("boom")
+        );
+
+        Assert.True(context.ExceptionHandled);
+        var view = Assert.IsType<ViewResult>(context.Result);
+        Assert.Equal("~/Views/Shared/Error.cshtml", view.ViewName);
+        var model = Assert.IsType<AbpMvcErrorViewModel>(view.ViewData.Model);
+        Assert.Equal(500, model.HttpStatusCode);
+        Assert.False(model.IsUserFriendly);
+    }
+
+    [Fact]
+    public void Html_Not_Found_Exception_Filter_Should_Use_Configured_NotFound_View()
+    {
+        var context = InvokeHtmlExceptionFilter(
+            nameof(MvcTestController.ThrowEntityNotFoundView),
+            new EntityNotFoundException(typeof(object), 42)
+        );
+
+        Assert.True(context.ExceptionHandled);
+        var view = Assert.IsType<ViewResult>(context.Result);
+        Assert.Equal("~/Views/Shared/NotFound.cshtml", view.ViewName);
+        var model = Assert.IsType<AbpMvcErrorViewModel>(view.ViewData.Model);
+        Assert.Equal(404, model.HttpStatusCode);
+    }
+
+    [Fact]
+    public void Html_UserFriendly_Exception_Filter_Should_Keep_Safe_Message_For_View()
+    {
+        var context = InvokeHtmlExceptionFilter(
+            nameof(MvcTestController.ThrowUserFriendly),
+            new UserFriendlyException("Friendly page error", "42", "Friendly details")
+        );
+
+        Assert.True(context.ExceptionHandled);
+        var view = Assert.IsType<ViewResult>(context.Result);
+        Assert.Equal("~/Views/Shared/Error.cshtml", view.ViewName);
+        var model = Assert.IsType<AbpMvcErrorViewModel>(view.ViewData.Model);
+        Assert.Equal(403, model.HttpStatusCode);
+        Assert.True(model.IsUserFriendly);
+        Assert.Equal("Friendly page error", model.ErrorInfo?.Message);
+        Assert.Equal("Friendly details", model.ErrorInfo?.Details);
+    }
+
+    [Fact]
+    public void Html_NotFound_Result_Filter_Should_Use_Configured_NotFound_View()
+    {
+        var context = InvokeResultFilter(
+            nameof(MvcTestController.NotFoundPage),
+            new HttpNotFoundResult()
+        );
+
+        var view = Assert.IsType<ViewResult>(context.Result);
+        Assert.Equal("~/Views/Shared/NotFound.cshtml", view.ViewName);
+        var model = Assert.IsType<AbpMvcErrorViewModel>(view.ViewData.Model);
+        Assert.Equal(404, model.HttpStatusCode);
+    }
+
+    [Fact]
+    public async Task Html_HttpNotFound_Result_Should_Render_Not_Found_Page_With_404()
+    {
+        using var client = MvcTestClient.Create("MvcTest", "NotFoundPage");
+
+        var result = await client.InvokeAsync(OwinTestHelper.CreateContext(method: "GET"));
+
+        Assert.Null(result.Exception);
+        Assert.Equal(404, result.Response.StatusCode);
+        Assert.True(result.Response.TrySkipIisCustomErrors);
+        Assert.True(client.State.ActionExecuted);
+    }
+
+    [Fact]
+    public async Task Non_Json_Exception_Should_Be_Left_To_The_Standard_Pipeline_When_Html_Error_Pages_Are_Disabled()
+    {
+        using var client = MvcTestClient.Create(
+            "MvcTest",
+            "Throw",
+            configureServices: services => services.Configure<AbpAspNetMvcOptions>(
+                options => options.EnableHtmlErrorPages = false
+            )
+        );
+
+        var result = await client.InvokeAsync(OwinTestHelper.CreateContext(method: "GET"));
+
+        var exception = Assert.IsType<InvalidOperationException>(result.Exception);
+        Assert.Equal("boom", exception.Message);
+        Assert.Null(result.Response.Headers[AbpHttpConsts.AbpErrorFormat]);
+        Assert.Equal(string.Empty, result.Response.BodyText);
     }
 
     [Fact]
@@ -264,5 +413,65 @@ public class MvcExceptionHandlingTests
         Assert.Null(result.Response.Headers[AbpHttpConsts.AbpErrorFormat]);
         Assert.Equal(string.Empty, result.Response.BodyText);
         Assert.Empty(notifier.Contexts);
+    }
+
+    private static ExceptionContext InvokeHtmlExceptionFilter(string methodName, Exception exception)
+    {
+        using var host = MvcTestOwinHost.Create();
+        var services = host.Bootstrapper.ServiceProvider;
+        var accessor = services.GetRequiredService<AbpMvcServiceProviderAccessor>();
+        var filter = new AbpMvcExceptionFilter(accessor);
+        var state = services.GetRequiredService<TestState>();
+        var controller = new MvcTestController(new ScopedTestDependency(), state);
+        var owinContext = OwinTestHelper.CreateContext(method: "GET");
+        var httpContext = MvcTestHttpContextFactory.Create(owinContext, out _);
+        var routeData = new RouteData();
+        routeData.Values["controller"] = "MvcTest";
+        routeData.Values["action"] = methodName;
+        var controllerContext = new ControllerContext(httpContext, routeData, controller);
+        controller.ControllerContext = controllerContext;
+
+        var method = typeof(MvcTestController).GetMethod(methodName)!;
+        var descriptor = new ReflectedActionDescriptor(
+            method,
+            methodName,
+            new ReflectedControllerDescriptor(typeof(MvcTestController))
+        );
+        AbpMvcActionHelper.SetActionDescriptor(httpContext, descriptor);
+
+        var context = new ExceptionContext(controllerContext, exception);
+        filter.OnException(context);
+        return context;
+    }
+
+    private static ResultExecutingContext InvokeResultFilter(
+        string methodName,
+        ActionResult actionResult)
+    {
+        using var host = MvcTestOwinHost.Create();
+        var services = host.Bootstrapper.ServiceProvider;
+        var accessor = services.GetRequiredService<AbpMvcServiceProviderAccessor>();
+        var filter = new AbpMvcErrorPageFilter(accessor);
+        var state = services.GetRequiredService<TestState>();
+        var controller = new MvcTestController(new ScopedTestDependency(), state);
+        var owinContext = OwinTestHelper.CreateContext(method: "GET");
+        var httpContext = MvcTestHttpContextFactory.Create(owinContext, out _);
+        var routeData = new RouteData();
+        routeData.Values["controller"] = "MvcTest";
+        routeData.Values["action"] = methodName;
+        var controllerContext = new ControllerContext(httpContext, routeData, controller);
+        controller.ControllerContext = controllerContext;
+
+        var method = typeof(MvcTestController).GetMethod(methodName)!;
+        var descriptor = new ReflectedActionDescriptor(
+            method,
+            methodName,
+            new ReflectedControllerDescriptor(typeof(MvcTestController))
+        );
+        AbpMvcActionHelper.SetActionDescriptor(httpContext, descriptor);
+
+        var context = new ResultExecutingContext(controllerContext, actionResult);
+        filter.OnResultExecuting(context);
+        return context;
     }
 }

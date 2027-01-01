@@ -44,6 +44,37 @@ public class AbpAspNetMvcOptions
     public bool EnableExceptionHandling { get; set; } = true;
 
     /// <summary>
+    /// Enables friendly HTML error and not-found pages for non-JSON MVC requests.
+    /// The application should provide <see cref="ErrorViewPath"/> and <see cref="NotFoundViewPath"/>.
+    /// Default: true.
+    /// </summary>
+    public bool EnableHtmlErrorPages { get; set; } = true;
+
+    /// <summary>
+    /// View rendered for unhandled HTML exceptions and server errors.
+    /// Default: "~/Views/Shared/Error.cshtml".
+    /// </summary>
+    public string ErrorViewPath { get; set; } = "~/Views/Shared/Error.cshtml";
+
+    /// <summary>
+    /// View rendered for HTML not-found responses.
+    /// Default: "~/Views/Shared/NotFound.cshtml".
+    /// </summary>
+    public string NotFoundViewPath { get; set; } = "~/Views/Shared/NotFound.cshtml";
+
+    /// <summary>
+    /// MVC route transferred to when an unhandled exception occurs outside MVC filters.
+    /// Default: "/Error".
+    /// </summary>
+    public string ErrorPagePath { get; set; } = "/Error";
+
+    /// <summary>
+    /// MVC route transferred to when a missing controller or action produces an HTML 404 outside MVC filters.
+    /// Default: "/Error/NotFound".
+    /// </summary>
+    public string NotFoundPagePath { get; set; } = "/Error/NotFound";
+
+    /// <summary>
     /// Application name exposed to the client through the ABP application configuration script.
     /// Default: "SampleApp".
     /// </summary>

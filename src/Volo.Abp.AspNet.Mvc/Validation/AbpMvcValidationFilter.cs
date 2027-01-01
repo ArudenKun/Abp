@@ -13,8 +13,9 @@ namespace Volo.Abp.AspNet.Mvc.Validation;
 
 /// <summary>
 /// Validates MVC model state and, for controllers implementing <see cref="IValidationEnabled"/>,
-/// action arguments using ABP's method invocation validator.
-/// Mirrors modern ABP's <c>AbpValidationActionFilter</c>.
+/// action arguments using ABP's method invocation validator for JSON/API requests.
+/// Mirrors modern ABP's <c>AbpValidationActionFilter</c>, which skips actions returning
+/// non-object (view/form) results so MVC controllers can render ModelState errors themselves.
 /// </summary>
 public class AbpMvcValidationFilter : IActionFilter
 {
@@ -66,6 +67,15 @@ public class AbpMvcValidationFilter : IActionFilter
                     (key, message) => controller.ModelState.AddModelError(key, message)
                 );
             }
+        }
+
+        // HTML/form actions (for example Account/Login) handle invalid ModelState by
+        // returning the same view with validation messages. Only throw an ABP validation
+        // exception when the caller expects JSON, so the exception can be converted to a
+        // structured 400 response by AbpMvcExceptionFilter.
+        if (!AbpMvcActionHelper.ShouldReturnJson(filterContext.HttpContext, methodInfo))
+        {
+            return;
         }
 
         var modelStateValidator = services.GetRequiredService<IAbpMvcModelStateValidator>();

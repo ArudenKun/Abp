@@ -21,6 +21,11 @@ public static class SampleAppUi
             case "signOut": return "fa fa-sign-out-alt";
             case "chevronRight": return "fa fa-chevron-right";
             case "gauge": return "fa fa-gauge";
+            case "user": return "fa fa-user-circle";
+            case "cloud": return "fa fa-cloud-arrow-up";
+            case "folder": return "fa fa-folder-open";
+            case "broadcast": return "fa fa-broadcast-tower";
+            case "bolt": return "fa fa-bolt";
             default: return string.Empty;
         }
     }

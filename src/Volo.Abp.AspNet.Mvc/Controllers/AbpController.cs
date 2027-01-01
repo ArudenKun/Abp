@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Volo.Abp.AspNet.Mvc.Results;
+using Volo.Abp.AspNet.Mvc.UI.Alerts;
 using Volo.Abp.AspNet.Mvc.Validation;
 using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.DependencyInjection;
@@ -66,6 +67,9 @@ public abstract class AbpController : Controller, IValidationEnabled
 
     protected IAbpMvcModelStateValidator ModelValidator =>
         LazyServiceProvider.LazyGetRequiredService<IAbpMvcModelStateValidator>();
+
+    protected AlertList Alerts =>
+        LazyServiceProvider.LazyGetRequiredService<IAlertManager>().Alerts;
 
     protected bool IsLegacyAjaxResponseEnabled
     {

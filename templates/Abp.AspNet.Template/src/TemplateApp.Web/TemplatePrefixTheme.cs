@@ -40,7 +40,11 @@ namespace TemplateApp
             ["externalLink"] = "fa fa-arrow-up-right-from-square",
             ["chevronRight"] = "fa fa-chevron-right",
             ["menu"] = "fa fa-bars",
-            ["user"] = "fa fa-user-circle"
+            ["user"] = "fa fa-user-circle",
+            ["cloud"] = "fa fa-cloud-arrow-up",
+            ["folder"] = "fa fa-folder-open",
+            ["broadcast"] = "fa fa-broadcast-tower",
+            ["bolt"] = "fa fa-bolt"
         };
 
         private static readonly Dictionary<string, string> BootstrapIcons = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -65,7 +69,11 @@ namespace TemplateApp
             ["externalLink"] = "bi bi-box-arrow-up-right",
             ["chevronRight"] = "bi bi-chevron-right",
             ["menu"] = "bi bi-list",
-            ["user"] = "bi bi-person-circle"
+            ["user"] = "bi bi-person-circle",
+            ["cloud"] = "bi bi-cloud-arrow-up",
+            ["folder"] = "bi bi-folder2-open",
+            ["broadcast"] = "bi bi-broadcast",
+            ["bolt"] = "bi bi-lightning-charge-fill"
         };
 
         public static string Icon(string name)

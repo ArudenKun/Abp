@@ -1,6 +1,7 @@
 using System;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using TemplateApp.Menus;
 using Volo.Abp;
 using Volo.Abp.AspNet.Hosting;
 using Volo.Abp.AspNet.Mvc;
@@ -8,6 +9,7 @@ using Volo.Abp.AspNet.Owin;
 using Volo.Abp.AspNet.Security;
 using Volo.Abp.Identity.Owin;
 using Volo.Abp.Modularity;
+using Volo.Abp.UI.Navigation;
 
 namespace TemplateApp;
 
@@ -48,6 +50,11 @@ public class TemplatePrefixWebModule : AbpModule
         Configure<AbpAspNetMvcOptions>(options =>
         {
             options.ApplicationName = "TemplatePrefix";
+        });
+
+        Configure<AbpNavigationOptions>(options =>
+        {
+            options.MenuContributors.Add(new TemplatePrefixMenuContributor());
         });
     }
 

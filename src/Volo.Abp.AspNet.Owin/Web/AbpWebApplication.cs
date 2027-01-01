@@ -1,5 +1,7 @@
 using System;
 using System.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Volo.Abp.AspNet.Owin.Web;
 using Volo.Abp.Modularity;
 
 namespace Volo.Abp.AspNet.Owin;
@@ -124,6 +126,31 @@ public abstract class AbpWebApplication<TStartupModule> : HttpApplication
 
     protected virtual void Application_Error(object sender, EventArgs e)
     {
+        var httpContext = HttpContext.Current;
+        if (httpContext == null)
+        {
+            return;
+        }
+
+        var exception = httpContext.Server.GetLastError();
+        if (exception == null)
+        {
+            return;
+        }
+
+        while (exception is HttpUnhandledException && exception.InnerException != null)
+        {
+            exception = exception.InnerException;
+        }
+
+        var bootstrapper = _bootstrapper;
+        if (bootstrapper == null || !bootstrapper.IsInitialized)
+        {
+            return;
+        }
+
+        var handler = bootstrapper.ServiceProvider.GetService<IAbpWebErrorHandler>();
+        handler?.TryHandle(new HttpContextWrapper(httpContext), exception);
     }
 
     /// <summary>

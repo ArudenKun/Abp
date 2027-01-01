@@ -1,18 +1,22 @@
 @using System
+@using System.Linq
 @using TemplateApp
-@using TemplateApp.Books
+@using Volo.Abp.AspNet.Mvc.UI.Navigation
+@using Volo.Abp.UI.Navigation
 @{
     var returnUrl = Request.Url != null ? Request.Url.PathAndQuery : "/";
     var isAuthenticated = User != null && User.Identity != null && User.Identity.IsAuthenticated;
     var userName = isAuthenticated ? User.Identity.Name : null;
-    var canViewBooks = isAuthenticated && Html.IsGranted(TemplatePrefixPermissions.Books.Default);
-    var canViewAuthors = isAuthenticated && Html.IsGranted(TemplatePrefixPermissions.Authors.Default);
-    var canManageUsers = isAuthenticated && Html.IsGranted("AbpIdentity.Users");
-    var canManageRoles = isAuthenticated && Html.IsGranted("AbpIdentity.Roles");
-    var canManagePermissions = isAuthenticated && Html.IsGranted("AbpIdentity.Roles.ManagePermissions");
-    var canManageSettings = isAuthenticated && Html.IsGranted("AbpSettingManagement.Settings");
-    var canViewAuditLogs = isAuthenticated && Html.IsGranted("AbpAuditLogging");
-    var showAdministration = canManageUsers || canManageRoles || canManagePermissions || canManageSettings || canViewAuditLogs;
+    var mainMenu = Html.GetMainMenu();
+    var userMenu = Html.GetUserMenu();
+    var mainItems = mainMenu.Items
+        .Where(item => !string.IsNullOrWhiteSpace(item.Url) || item.Items.Any(child => !string.IsNullOrWhiteSpace(child.Url)))
+        .OrderBy(item => item.Order)
+        .ToList();
+    var userItems = userMenu.Items
+        .Where(item => !string.IsNullOrWhiteSpace(item.Url))
+        .OrderBy(item => item.Order)
+        .ToList();
 }
 <nav class="navbar navbar-expand-md navbar-dark bg-dark shadow-sm flex-column flex-md-row mb-4" id="main-navbar" style="min-height: 4rem;">
     <div class="container">
@@ -24,58 +28,75 @@
         </button>
         <div class="collapse navbar-collapse" id="main-navbar-collapse">
             <ul class="navbar-nav mx-auto">
-                <li class="nav-item">
-                    <a class="nav-link" href="@Url.Content("~/")">
-                        <i class="@(TemplatePrefixTheme.Icon("home"))"></i> @TemplatePrefixLocalizer.L("Menu:Home")
-                    </a>
-                </li>
-                @if (canViewBooks || canViewAuthors)
+                @foreach (var item in mainItems)
                 {
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" id="bookStoreMenuLink" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            <i class="@(TemplatePrefixTheme.Icon("book"))"></i> @TemplatePrefixLocalizer.L("Menu:TemplatePrefix")
-                        </a>
-                        <div class="dropdown-menu border-0 shadow-sm" aria-labelledby="bookStoreMenuLink">
-                            @if (canViewBooks)
-                            {
-                                <a class="dropdown-item" href="@Url.Content("~/Books")"><i class="@(TemplatePrefixTheme.Icon("book"))"></i> @TemplatePrefixLocalizer.L("Menu:Books")</a>
-                            }
-                            @if (canViewAuthors)
-                            {
-                                <a class="dropdown-item" href="@Url.Content("~/Authors")"><i class="@(TemplatePrefixTheme.Icon("userTag"))"></i> @TemplatePrefixLocalizer.L("Menu:Authors")</a>
-                            }
-                        </div>
-                    </li>
-                }
-                @if (showAdministration)
-                {
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" id="administrationMenuLink" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            @TemplatePrefixLocalizer.L("Administration")
-                        </a>
-                        <div class="dropdown-menu border-0 shadow-sm" aria-labelledby="administrationMenuLink">
-                            @if (canManageUsers)
-                            {
-                                <a class="dropdown-item" href="@Url.Content("~/Users")"><i class="@(TemplatePrefixTheme.Icon("users"))"></i> @TemplatePrefixLocalizer.L("Users")</a>
-                            }
-                            @if (canManageRoles)
-                            {
-                                <a class="dropdown-item" href="@Url.Content("~/Roles")"><i class="@(TemplatePrefixTheme.Icon("userTag"))"></i> @TemplatePrefixLocalizer.L("Roles")</a>
-                            }
-                            @if (canManagePermissions)
-                            {
-                                <a class="dropdown-item" href="@Url.Content("~/Permissions")"><i class="@(TemplatePrefixTheme.Icon("key"))"></i> @TemplatePrefixLocalizer.L("Permissions")</a>
-                            }
-                            @if (canManageSettings)
-                            {
-                                <a class="dropdown-item" href="@Url.Content("~/Settings")"><i class="@(TemplatePrefixTheme.Icon("key"))"></i> Settings</a>
-                            }
-                            @if (canViewAuditLogs)
-                            {
-                                <a class="dropdown-item" href="@Url.Content("~/AuditLogs")"><i class="@(TemplatePrefixTheme.Icon("gauge"))"></i> Audit Logs</a>
-                            }
-                        </div>
-                    </li>
+                    var children = item.Items
+                        .Where(child => !string.IsNullOrWhiteSpace(child.Url))
+                        .OrderBy(child => child.Order)
+                        .ToList();
+                    var hasChildren = children.Count > 0;
+                    if (hasChildren)
+                    {
+                        var dropdownId = !string.IsNullOrWhiteSpace(item.ElementId)
+                            ? item.ElementId
+                            : "menu-" + item.Name.Replace(".", "-");
+                        var linkClass = ("nav-link dropdown-toggle" +
+                                         (Html.IsMenuActive(item) ? " active" : string.Empty) +
+                                         (item.IsDisabled ? " disabled" : string.Empty) +
+                                         " " + item.CssClass).Trim();
+                        <li class="@(("nav-item dropdown " + item.CssClass).Trim())">
+                            <a class="@linkClass" href="#" role="button" id="@dropdownId" data-bs-toggle="dropdown"
+                               aria-haspopup="true" aria-expanded="false" aria-disabled="@(item.IsDisabled ? "true" : null)">
+                                @if (!string.IsNullOrWhiteSpace(item.Icon))
+                                {
+                                    <i class="@item.Icon"></i>
+                                }
+                                @item.DisplayName
+                            </a>
+                            <div class="dropdown-menu border-0 shadow-sm" aria-labelledby="@dropdownId">
+                                @foreach (var child in children)
+                                {
+                                    var childClass = ("dropdown-item" +
+                                                      (Html.IsMenuActive(child) ? " active" : string.Empty) +
+                                                      (child.IsDisabled ? " disabled" : string.Empty) +
+                                                      " " + child.CssClass).Trim();
+                                    <a class="@childClass"
+                                       id="@child.ElementId"
+                                       href="@(child.IsDisabled ? "#" : Html.ResolveMenuUrl(child.Url))"
+                                       target="@child.Target"
+                                       aria-disabled="@(child.IsDisabled ? "true" : null)"
+                                       tabindex="@(child.IsDisabled ? "-1" : null)">
+                                        @if (!string.IsNullOrWhiteSpace(child.Icon))
+                                        {
+                                            <i class="@child.Icon"></i>
+                                        }
+                                        @child.DisplayName
+                                    </a>
+                                }
+                            </div>
+                        </li>
+                    }
+                    else if (!string.IsNullOrWhiteSpace(item.Url))
+                    {
+                        var linkClass = ("nav-link" +
+                                         (Html.IsMenuActive(item) ? " active" : string.Empty) +
+                                         (item.IsDisabled ? " disabled" : string.Empty) +
+                                         " " + item.CssClass).Trim();
+                        <li class="@(("nav-item " + item.CssClass).Trim())">
+                            <a class="@linkClass"
+                               id="@item.ElementId"
+                               href="@(item.IsDisabled ? "#" : Html.ResolveMenuUrl(item.Url))"
+                               target="@item.Target"
+                               aria-disabled="@(item.IsDisabled ? "true" : null)"
+                               tabindex="@(item.IsDisabled ? "-1" : null)">
+                                @if (!string.IsNullOrWhiteSpace(item.Icon))
+                                {
+                                    <i class="@item.Icon"></i>
+                                }
+                                @item.DisplayName
+                            </a>
+                        </li>
+                    }
                 }
             </ul>
             <ul class="navbar-nav">
@@ -87,8 +108,16 @@
                                 @userName
                             </a>
                             <div class="dropdown-menu border-0 shadow-sm" aria-labelledby="userMenuLink">
-                                <a class="dropdown-item" href="@Url.Action("ManageProfile", "Account")"><i class="@(TemplatePrefixTheme.Icon("user"))"></i> Profile</a>
-                                <a class="dropdown-item" href="@Url.Action("Logout", "Account")"><i class="@(TemplatePrefixTheme.Icon("signOut"))"></i> @TemplatePrefixLocalizer.L("Logout")</a>
+                                @foreach (var item in userItems)
+                                {
+                                    <a class="dropdown-item" id="@item.ElementId" href="@Html.ResolveMenuUrl(item.Url)" target="@item.Target">
+                                        @if (!string.IsNullOrWhiteSpace(item.Icon))
+                                        {
+                                            <i class="@item.Icon"></i>
+                                        }
+                                        @item.DisplayName
+                                    </a>
+                                }
                             </div>
                         }
                         else
