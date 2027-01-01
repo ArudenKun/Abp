@@ -20,6 +20,8 @@ public abstract class AbpIdentityDbContext<TDbContext> : AbpDbContext<TDbContext
 
     public DbSet<PermissionGrant> PermissionGrants { get; set; } = null!;
 
+    public DbSet<ResourcePermissionGrant> ResourcePermissionGrants { get; set; } = null!;
+
     protected AbpIdentityDbContext()
     {
     }
@@ -96,5 +98,37 @@ public abstract class AbpIdentityDbContext<TDbContext> : AbpDbContext<TDbContext
         grant.Property(x => x.ProviderName).IsRequired().HasMaxLength(64);
         grant.Property(x => x.ProviderKey).IsRequired().HasMaxLength(256);
         grant.HasIndex(x => new { x.Name, x.ProviderName, x.ProviderKey }).IsUnique();
+
+        var resourceGrant = modelBuilder.Entity<ResourcePermissionGrant>();
+        resourceGrant.ToTable("AbpResourcePermissionGrants");
+        resourceGrant.HasKey(x => x.Id);
+        resourceGrant.Property(x => x.Name).IsRequired().HasMaxLength(128);
+        resourceGrant
+            .Property(x => x.ResourceName)
+            .IsRequired()
+            .HasMaxLength(PermissionGrantConsts.MaxResourceNameLength);
+        resourceGrant
+            .Property(x => x.ResourceKey)
+            .IsRequired()
+            .HasMaxLength(PermissionGrantConsts.MaxResourceKeyLength);
+        resourceGrant
+            .Property(x => x.ProviderName)
+            .IsRequired()
+            .HasMaxLength(PermissionGrantConsts.MaxProviderNameLength);
+        resourceGrant
+            .Property(x => x.ProviderKey)
+            .IsRequired()
+            .HasMaxLength(PermissionGrantConsts.MaxProviderKeyLength);
+        resourceGrant
+            .HasIndex(x => new
+            {
+                x.TenantId,
+                x.Name,
+                x.ResourceName,
+                x.ResourceKey,
+                x.ProviderName,
+                x.ProviderKey
+            })
+            .IsUnique();
     }
 }

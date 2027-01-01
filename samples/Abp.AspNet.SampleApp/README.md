@@ -33,8 +33,8 @@ Related reusable packages in the repository (`../../src`):
 - `Volo.Abp.AspNet.Identity.Application` - modern `IdentityUserAppService` / `IdentityRoleAppService` API
 - `Volo.Abp.AspNet.Identity.Owin` - OWIN cookie authentication and `IdentitySignInManager`
 - `Volo.Abp.AspNet.Identity.EntityFramework` - `AbpIdentityDbContext<TDbContext>` and EF6 repositories
-- `Volo.Abp.AspNet.PermissionManagement` - `PermissionGrant` entity and `IPermissionStore` implementation
-- `Volo.Abp.AspNet.PermissionManagement.Application` - modern `IPermissionAppService` implementation
+- `Volo.Abp.AspNet.PermissionManagement` - `PermissionGrant`/`ResourcePermissionGrant` entities, stores, resource permission manager and user/role resource permission providers
+- `Volo.Abp.AspNet.PermissionManagement.Application` - modern `IPermissionAppService` implementation (including resource permission management APIs)
 - `Volo.Abp.AspNet.HangFire` - net48/OWIN compatible Hangfire core integration (`AbpHangfireModule`, options, DI job activator, OWIN authorization filter); names prefixed with `AspNet` to distinguish them from the official ASP.NET Core `Volo.Abp.*HangFire` NuGet packages
 - `Volo.Abp.AspNet.BackgroundJobs.HangFire` - `HangfireBackgroundJobManager`, job execution adapter, dashboard options and OWIN `UseAbpHangfireDashboard()` extension
 - `Volo.Abp.AspNet.BackgroundWorkers.Hangfire` - `HangfireBackgroundWorkerManager`, recurring worker adapter and `IHangfireBackgroundWorker`
@@ -686,6 +686,11 @@ Additional client APIs and infrastructure:
 
 - `/Abp/ApplicationConfigurationScript` - current user, current tenant, multi-tenancy, client-visible settings, features, auth granted policies, clock/timing and application info.
 - URL-based request localization is enabled through `Configure<AbpRequestLocalizationOptions>(options => options.UseRouteBasedCulture = true)`. The `{culture}/{controller}/{action}/{id}` route (guarded by `AbpCultureRouteConstraint`), culture-aware `Url.Action`/`Url.RouteUrl`, `/Abp/Languages/Switch`, route-culture cookie persistence and menu/breadcrumb URL prefixes are active; the configured language list only contains `en`, so localized URLs use `/en/...` and the UI remains English-only with no language-switcher UI. Add more `LanguageInfo` entries to `AbpLocalizationOptions.Languages` to support more cultures.
+
+- Dynamic claims are enabled (`AbpClaimsPrincipalFactoryOptions.IsDynamicClaimsEnabled = true`) and `Startup` calls `app.UseAbpDynamicClaims()` after `UseAbp()`. User, role and claim updates clear the identity dynamic claims cache so the authenticated principal is refreshed on the next request.
+- Resource-based authorization is stored in `AbpResourcePermissionGrants` and managed through the resource methods of `PermissionAppService` (`GetResourceDefinitionsAsync`, `GetResourceProviderKeyLookupServicesAsync`, `SearchResourceProviderKeyAsync`, `GetResourceAsync`, `GetResourceByProviderAsync`, `UpdateResourceAsync`, `DeleteResourceAsync`) as well as `IResourcePermissionChecker` / `IResourcePermissionManager`.
+- `Global.asax.cs` calls `RouteTable.Routes.IgnoreAbpStaticFiles()` so missing source maps (`.map`) and DevTools well-known paths (`/.well-known/...`, `/devtools/...`) are not routed to MVC controllers or rendered as HTML error pages.
+- The FluentValidation metadata contributor is registered for Web API API description models, and the sample uses `AddAbpDbContext<SampleDbContext>(o => o.UseSqlServer())` (which honors `[ConnectionStringName]` if added).
 - The sample is English-only: there is no language switcher UI. `/Abp/ApplicationLocalizationScript` is loaded with the English `SampleApp` resource strings from `Domain.Shared/Localization/SampleApp/en.json` (menus, columns, actions, enum labels, confirmation/success messages) plus the `AbpUi` strings (including `DefaultErrorMessage*`, pager/DataTables labels, dialog buttons, date-picker `Today`/`Clear`/`Apply` and validation messages) so the reused upstream ABP Theme.Shared scripts work unchanged; the localization script builder falls back from the current culture (for example `en-US`) to the available language (`en`).
 - `abp.utils.common.LinkedList` / `ListNode` - MVC bridge for the documented `@abp/utils` doubly-linked-list API (`addTail`, `addManyTail`, `addAfter`, `dropHead`, `find`, `toArray`, iterable, etc.) used by upstream `ui-extensions.js`.
 - `$.fn.buttonBusy`, `$.fn.abpAjaxForm`, `$.fn.serializeFormToObject`, `$.fn.needConfirmationOnUnsavedClose`, `$.fn.focusEndOfText`, `$.fn.findWithSelf` from upstream Theme.Shared.

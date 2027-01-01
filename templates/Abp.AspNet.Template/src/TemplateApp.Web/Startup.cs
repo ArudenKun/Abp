@@ -29,6 +29,7 @@ public class Startup
             {
                 abpApp.UseAbpIdentityOwin();
                 abpApp.UseAbp();
+                abpApp.UseAbpDynamicClaims();
                 abpApp.UseAbpSerilogEnrichers();
 
                 var httpConfig = new HttpConfiguration();
@@ -57,6 +58,12 @@ public class Startup
     private static bool IsStaticFileRequest(IOwinRequest request)
     {
         var path = request.Path.Value ?? string.Empty;
+
+        if (path.StartsWith("/.well-known", StringComparison.OrdinalIgnoreCase) ||
+            path.StartsWith("/devtools", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
 
         var extension = Path.GetExtension(path);
         if (string.IsNullOrEmpty(extension))

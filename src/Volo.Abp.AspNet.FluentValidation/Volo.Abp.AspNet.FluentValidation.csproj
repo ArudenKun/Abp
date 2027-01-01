@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <PackageReference Include="Volo.Abp.Validation" />
+    <PackageReference Include="Volo.Abp.Http" />
     <PackageReference Include="FluentValidation" />
     <PackageReference Include="System.ComponentModel.Annotations" />
   </ItemGroup>

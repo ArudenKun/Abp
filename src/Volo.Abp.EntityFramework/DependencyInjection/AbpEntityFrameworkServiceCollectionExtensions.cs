@@ -88,18 +88,26 @@ public static class AbpEntityFrameworkServiceCollectionExtensions
             );
         }
 
+        var effectiveConnectionStringName = connectionStringName;
+        if (string.IsNullOrWhiteSpace(effectiveConnectionStringName))
+        {
+            effectiveConnectionStringName = typeof(TDbContext)
+                .GetCustomAttribute<ConnectionStringNameAttribute>(inherit: true)
+                ?.Name;
+        }
+
         services.TryAddTransient<TDbContext>(serviceProvider =>
         {
             var resolver = serviceProvider.GetRequiredService<IConnectionStringResolver>();
             var connectionString = AsyncHelper.RunSync(() =>
-                resolver.ResolveAsync(connectionStringName)
+                resolver.ResolveAsync(effectiveConnectionStringName)
             );
 
             if (string.IsNullOrWhiteSpace(connectionString))
             {
                 throw new AbpException(
                     $"Could not resolve a connection string for DbContext '{typeof(TDbContext).FullName}'. "
-                    + $"Configure ConnectionStrings:{(connectionStringName ?? ConnectionStrings.DefaultConnectionStringName)}."
+                    + $"Configure ConnectionStrings:{(effectiveConnectionStringName ?? ConnectionStrings.DefaultConnectionStringName)}."
                 );
             }
 

@@ -16,6 +16,7 @@ using Volo.Abp.AspNet.Security;
 using Volo.Abp.AspNetCore.Serilog;
 using Volo.Abp.Identity.Owin;
 using Volo.Abp.Modularity;
+using Volo.Abp.Security.Claims;
 using Volo.Abp.UI.Navigation;
 using Volo.Abp.Ui.Branding;
 
@@ -58,6 +59,11 @@ public class TemplatePrefixWebModule : AbpModule
         Configure<AbpRequestLocalizationOptions>(options =>
         {
             options.UseRouteBasedCulture = true;
+        });
+
+        Configure<AbpClaimsPrincipalFactoryOptions>(options =>
+        {
+            options.IsDynamicClaimsEnabled = true;
         });
 
         Configure<AbpAspNetMvcOptions>(options =>

@@ -17,18 +17,21 @@ public class IdentityUserAppService : IdentityAppServiceBase, IIdentityUserAppSe
     protected IIdentityUserRepository UserRepository { get; }
     protected IIdentityRoleRepository RoleRepository { get; }
     protected IPermissionGrantRepository PermissionGrantRepository { get; }
+    protected IResourcePermissionManager ResourcePermissionManager { get; }
 
     public IdentityUserAppService(
         IdentityUserManager userManager,
         IIdentityUserRepository userRepository,
         IIdentityRoleRepository roleRepository,
-        IPermissionGrantRepository permissionGrantRepository
+        IPermissionGrantRepository permissionGrantRepository,
+        IResourcePermissionManager resourcePermissionManager
     )
     {
         UserManager = userManager;
         UserRepository = userRepository;
         RoleRepository = roleRepository;
         PermissionGrantRepository = permissionGrantRepository;
+        ResourcePermissionManager = resourcePermissionManager;
     }
 
     public virtual async Task<IdentityUserDto> GetAsync(Guid id)
@@ -142,6 +145,11 @@ public class IdentityUserAppService : IdentityAppServiceBase, IIdentityUserAppSe
             await PermissionGrantRepository.DeleteAsync(grant =>
                 grant.ProviderName == UserPermissionValueProvider.ProviderName &&
                 grant.ProviderKey == id.ToString()
+            );
+            await ResourcePermissionManager.DeleteAsync(
+                Volo.Abp.Authorization.Permissions.Resources.UserResourcePermissionValueProvider
+                    .ProviderName,
+                id.ToString()
             );
             (await UserManager.DeleteAsync(user)).CheckErrors();
         }

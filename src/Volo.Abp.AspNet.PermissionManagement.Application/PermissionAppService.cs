@@ -14,14 +14,20 @@ public class PermissionAppService : ApplicationService, IPermissionAppService
 {
     protected IPermissionDefinitionManager PermissionDefinitionManager { get; }
     protected IPermissionGrantRepository PermissionGrantRepository { get; }
+    protected IResourcePermissionManager ResourcePermissionManager { get; }
+    protected IPermissionChecker PermissionChecker { get; }
 
     public PermissionAppService(
         IPermissionDefinitionManager permissionDefinitionManager,
-        IPermissionGrantRepository permissionGrantRepository
+        IPermissionGrantRepository permissionGrantRepository,
+        IResourcePermissionManager resourcePermissionManager,
+        IPermissionChecker permissionChecker
     )
     {
         PermissionDefinitionManager = permissionDefinitionManager;
         PermissionGrantRepository = permissionGrantRepository;
+        ResourcePermissionManager = resourcePermissionManager;
+        PermissionChecker = permissionChecker;
     }
 
     public virtual async Task<GetPermissionListResultDto> GetAsync(
@@ -124,65 +130,305 @@ public class PermissionAppService : ApplicationService, IPermissionAppService
         }
     }
 
-    public virtual Task<GetResourceProviderListResultDto> GetResourceProviderKeyLookupServicesAsync(
+    public virtual async Task<GetResourceProviderListResultDto> GetResourceProviderKeyLookupServicesAsync(
         string resourceName
     )
     {
-        throw new NotSupportedException("Resource permissions are not supported by this integration.");
+        var result = new GetResourceProviderListResultDto
+        {
+            Providers = new List<ResourceProviderDto>()
+        };
+
+        var resourcePermissions = await ResourcePermissionManager.GetAvailablePermissionsAsync(
+            resourceName
+        );
+        if (!resourcePermissions.Any() ||
+            !(await GetGrantedManagementPermissionsAsync(resourcePermissions)).Any())
+        {
+            return result;
+        }
+
+        var lookupServices = await ResourcePermissionManager.GetProviderKeyLookupServicesAsync();
+        result.Providers = lookupServices
+            .Select(service => new ResourceProviderDto
+            {
+                Name = service.Name,
+                DisplayName = Localize(service.DisplayName)
+            })
+            .ToList();
+        return result;
     }
 
-    public virtual Task<SearchProviderKeyListResultDto> SearchResourceProviderKeyAsync(
+    public virtual async Task<SearchProviderKeyListResultDto> SearchResourceProviderKeyAsync(
         string resourceName,
         string serviceName,
         string filter,
         int page
     )
     {
-        throw new NotSupportedException("Resource permissions are not supported by this integration.");
+        var result = new SearchProviderKeyListResultDto
+        {
+            Keys = new List<SearchProviderKeyInfo>()
+        };
+
+        var resourcePermissions = await ResourcePermissionManager.GetAvailablePermissionsAsync(
+            resourceName
+        );
+        if (!resourcePermissions.Any() ||
+            !(await GetGrantedManagementPermissionsAsync(resourcePermissions)).Any())
+        {
+            return result;
+        }
+
+        var lookupService = await ResourcePermissionManager.GetProviderKeyLookupServiceAsync(
+            serviceName
+        );
+        var keys = await lookupService.SearchAsync(filter, page);
+        result.Keys = keys
+            .Select(key => new SearchProviderKeyInfo
+            {
+                ProviderKey = key.ProviderKey,
+                ProviderDisplayName = key.ProviderDisplayName
+            })
+            .ToList();
+        return result;
     }
 
-    public virtual Task<GetResourcePermissionDefinitionListResultDto> GetResourceDefinitionsAsync(
+    public virtual async Task<GetResourcePermissionDefinitionListResultDto> GetResourceDefinitionsAsync(
         string resourceName
     )
     {
-        throw new NotSupportedException("Resource permissions are not supported by this integration.");
+        var result = new GetResourcePermissionDefinitionListResultDto
+        {
+            Permissions = new List<ResourcePermissionDefinitionDto>()
+        };
+
+        var resourcePermissions = await ResourcePermissionManager.GetAvailablePermissionsAsync(
+            resourceName
+        );
+        var grantedManagementPermissions = await GetGrantedManagementPermissionsAsync(
+            resourcePermissions
+        );
+        foreach (var resourcePermission in resourcePermissions)
+        {
+            if (!grantedManagementPermissions.Contains(resourcePermission.ManagementPermissionName!))
+            {
+                continue;
+            }
+
+            result.Permissions.Add(new ResourcePermissionDefinitionDto
+            {
+                Name = resourcePermission.Name,
+                DisplayName = Localize(resourcePermission.DisplayName),
+                AllowedProviders = resourcePermission.Providers.ToList()
+            });
+        }
+
+        return result;
     }
 
-    public virtual Task<GetResourcePermissionListResultDto> GetResourceAsync(
+    public virtual async Task<GetResourcePermissionListResultDto> GetResourceAsync(
         string resourceName,
         string resourceKey
     )
     {
-        throw new NotSupportedException("Resource permissions are not supported by this integration.");
+        var result = new GetResourcePermissionListResultDto
+        {
+            Permissions = new List<ResourcePermissionGrantInfoDto>()
+        };
+
+        var resourcePermissions = await ResourcePermissionManager.GetAvailablePermissionsAsync(
+            resourceName
+        );
+        var resourcePermissionGrants = await ResourcePermissionManager.GetAllGroupAsync(
+            resourceName,
+            resourceKey
+        );
+        var grantedManagementPermissions = await GetGrantedManagementPermissionsAsync(
+            resourcePermissions
+        );
+
+        foreach (var resourcePermissionGrant in resourcePermissionGrants)
+        {
+            var grantInfo = new ResourcePermissionGrantInfoDto
+            {
+                ProviderName = resourcePermissionGrant.ProviderName,
+                ProviderKey = resourcePermissionGrant.ProviderKey,
+                ProviderDisplayName = resourcePermissionGrant.ProviderDisplayName,
+                ProviderNameDisplayName = resourcePermissionGrant.ProviderNameDisplayName != null
+                    ? Localize(resourcePermissionGrant.ProviderNameDisplayName)
+                    : null,
+                Permissions = new List<GrantedResourcePermissionDto>()
+            };
+
+            foreach (var permissionName in resourcePermissionGrant.Permissions)
+            {
+                var resourcePermission = resourcePermissions.FirstOrDefault(x =>
+                    x.Name == permissionName
+                );
+                if (resourcePermission == null ||
+                    !grantedManagementPermissions.Contains(
+                        resourcePermission.ManagementPermissionName!
+                    ))
+                {
+                    continue;
+                }
+
+                grantInfo.Permissions.Add(new GrantedResourcePermissionDto
+                {
+                    Name = permissionName,
+                    DisplayName = Localize(resourcePermission.DisplayName)
+                });
+            }
+
+            if (grantInfo.Permissions.Any())
+            {
+                result.Permissions.Add(grantInfo);
+            }
+        }
+
+        return result;
     }
 
-    public virtual Task<GetResourcePermissionWithProviderListResultDto> GetResourceByProviderAsync(
+    public virtual async Task<GetResourcePermissionWithProviderListResultDto> GetResourceByProviderAsync(
         string resourceName,
         string resourceKey,
         string providerName,
         string providerKey
     )
     {
-        throw new NotSupportedException("Resource permissions are not supported by this integration.");
+        var result = new GetResourcePermissionWithProviderListResultDto
+        {
+            Permissions = new List<ResourcePermissionWithProdiverGrantInfoDto>()
+        };
+
+        var resourcePermissions = (await ResourcePermissionManager.GetAvailablePermissionsAsync(
+                resourceName
+            ))
+            .Where(x => !x.Providers.Any() || x.Providers.Contains(providerName))
+            .ToList();
+        var resourcePermissionGrants = await ResourcePermissionManager.GetAllAsync(
+            resourceName,
+            resourceKey,
+            providerName,
+            providerKey
+        );
+        var grantedManagementPermissions = await GetGrantedManagementPermissionsAsync(
+            resourcePermissions
+        );
+
+        foreach (var resourcePermissionGrant in resourcePermissionGrants)
+        {
+            var resourcePermission = resourcePermissions.FirstOrDefault(x =>
+                x.Name == resourcePermissionGrant.Name
+            );
+            if (resourcePermission == null ||
+                !grantedManagementPermissions.Contains(resourcePermission.ManagementPermissionName!))
+            {
+                continue;
+            }
+
+            result.Permissions.Add(new ResourcePermissionWithProdiverGrantInfoDto
+            {
+                Name = resourcePermissionGrant.Name,
+                DisplayName = Localize(resourcePermission.DisplayName),
+                Providers = resourcePermissionGrant.Providers.Select(x => x.Name).ToList(),
+                IsGranted = resourcePermissionGrant.IsGranted
+            });
+        }
+
+        return result;
     }
 
-    public virtual Task UpdateResourceAsync(
+    public virtual async Task UpdateResourceAsync(
         string resourceName,
         string resourceKey,
         UpdateResourcePermissionsDto input
     )
     {
-        throw new NotSupportedException("Resource permissions are not supported by this integration.");
+        Check.NotNull(input, nameof(input));
+
+        var resourcePermissions = (await ResourcePermissionManager.GetAvailablePermissionsAsync(
+                resourceName
+            ))
+            .Where(x => !x.Providers.Any() || x.Providers.Contains(input.ProviderName))
+            .ToList();
+        var grantedManagementPermissions = await GetGrantedManagementPermissionsAsync(
+            resourcePermissions
+        );
+        var requestedPermissions = input.Permissions ?? new List<string>();
+
+        foreach (var resourcePermission in resourcePermissions)
+        {
+            if (!grantedManagementPermissions.Contains(resourcePermission.ManagementPermissionName!))
+            {
+                continue;
+            }
+
+            var isGranted = requestedPermissions.Contains(resourcePermission.Name);
+            await ResourcePermissionManager.SetAsync(
+                resourcePermission.Name,
+                resourceName,
+                resourceKey,
+                input.ProviderName,
+                input.ProviderKey,
+                isGranted
+            );
+        }
     }
 
-    public virtual Task DeleteResourceAsync(
+    public virtual async Task DeleteResourceAsync(
         string resourceName,
         string resourceKey,
         string providerName,
         string providerKey
     )
     {
-        throw new NotSupportedException("Resource permissions are not supported by this integration.");
+        var resourcePermissions = await ResourcePermissionManager.GetAvailablePermissionsAsync(
+            resourceName
+        );
+        var grantedManagementPermissions = await GetGrantedManagementPermissionsAsync(
+            resourcePermissions
+        );
+
+        foreach (var resourcePermission in resourcePermissions)
+        {
+            if (!grantedManagementPermissions.Contains(resourcePermission.ManagementPermissionName!))
+            {
+                continue;
+            }
+
+            await ResourcePermissionManager.DeleteAsync(
+                resourcePermission.Name,
+                resourceName,
+                resourceKey,
+                providerName,
+                providerKey
+            );
+        }
+    }
+
+    protected virtual async Task<HashSet<string>> GetGrantedManagementPermissionsAsync(
+        IEnumerable<PermissionDefinition> resourcePermissions)
+    {
+        var names = resourcePermissions
+            .Select(permission => permission.ManagementPermissionName)
+            .Where(name => !string.IsNullOrWhiteSpace(name))
+            .Select(name => name!)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+        if (names.Length == 0)
+        {
+            return new HashSet<string>(StringComparer.Ordinal);
+        }
+
+        var grantResult = await PermissionChecker.IsGrantedAsync(names);
+        return new HashSet<string>(
+            grantResult.Result
+                .Where(x => x.Value == PermissionGrantResult.Granted)
+                .Select(x => x.Key),
+            StringComparer.Ordinal
+        );
     }
 
     protected virtual PermissionGroupDto MapGroup(

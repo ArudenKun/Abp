@@ -25,6 +25,7 @@ public class AbpAspNetOwinModule : AbpModule
         context.Services.TryAddTransient<AbpOwinUnitOfWorkMiddleware>();
         context.Services.TryAddTransient<AbpOwinSecurityMiddleware>();
         context.Services.TryAddTransient<AbpOwinRateLimitingMiddleware>();
+        context.Services.TryAddTransient<AbpOwinDynamicClaimsMiddleware>();
 
         context.Services
             .AddOptions<AbpAspNetSecurityOptions>()

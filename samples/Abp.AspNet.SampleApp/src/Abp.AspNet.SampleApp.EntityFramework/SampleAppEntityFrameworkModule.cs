@@ -41,6 +41,7 @@ public class SampleAppEntityFrameworkModule : AbpModule
         context.Services.AddTransient<IIdentityUserRepository, EfIdentityUserRepository<SampleDbContext>>();
         context.Services.AddTransient<IIdentityRoleRepository, EfIdentityRoleRepository<SampleDbContext>>();
         context.Services.AddTransient<IPermissionGrantRepository, EfPermissionGrantRepository<SampleDbContext>>();
+        context.Services.AddTransient<IResourcePermissionGrantRepository, EfResourcePermissionGrantRepository<SampleDbContext>>();
         context.Services.AddTransient<SampleAppDataSeedContributor>();
         context.Services.AddTransient<ISettingRepository, EfSettingRepository<SampleDbContext>>();
     }

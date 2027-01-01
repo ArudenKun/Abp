@@ -1,16 +1,22 @@
 using System;
 using System.Net;
+using System.Text;
 using System.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Volo.Abp;
+using Volo.Abp.AspNetCore.ExceptionHandling;
 using Volo.Abp.AspNet;
 using Volo.Abp.AspNet.ExceptionHandling;
 using Volo.Abp.AspNet.Mvc.Extensions;
 using Volo.Abp.AspNet.Mvc.UI.Theme.Shared;
 using Volo.Abp.AspNet.Owin.Web;
+using Volo.Abp.ExceptionHandling;
+using Volo.Abp.Http;
+using Volo.Abp.Json;
+using Volo.Abp.Threading;
 
 namespace Volo.Abp.AspNet.Mvc.ExceptionHandling;
 
@@ -70,10 +76,7 @@ public class AbpMvcWebErrorHandler : IAbpWebErrorHandler
 
         if (!httpContext.Items.Contains(AbpAspNetConsts.ExceptionLoggedItemsKey))
         {
-            var logger = _serviceProvider.GetService<ILoggerFactory>()
-                             ?.CreateLogger<AbpMvcWebErrorHandler>()
-                         ?? NullLogger<AbpMvcWebErrorHandler>.Instance;
-            logger.LogError(exception, "Unhandled exception while processing request.");
+            HandleExceptionLoggingAndNotification(exception);
             httpContext.Items[AbpAspNetConsts.ExceptionLoggedItemsKey] = true;
         }
 
@@ -120,5 +123,57 @@ public class AbpMvcWebErrorHandler : IAbpWebErrorHandler
             httpContext.Response.TrySkipIisCustomErrors = true;
             return true;
         }
+    }
+
+    protected virtual void HandleExceptionLoggingAndNotification(Exception exception)
+    {
+        var exceptionHandlingOptions = _serviceProvider
+            .GetService<IOptions<AbpExceptionHandlingOptions>>()
+            ?.Value;
+        var errorResultFactory = _serviceProvider.GetService<AbpMvcErrorResultFactory>();
+        var remoteServiceErrorInfo = errorResultFactory?.ConvertException(exception);
+
+        if (exceptionHandlingOptions == null ||
+            exceptionHandlingOptions.ShouldLogException(exception))
+        {
+            LogException(exception, remoteServiceErrorInfo, exceptionHandlingOptions);
+        }
+
+        var exceptionNotifier = _serviceProvider.GetService<IExceptionNotifier>();
+        if (exceptionNotifier != null)
+        {
+            AsyncHelper.RunSync(() => exceptionNotifier.NotifyAsync(
+                new ExceptionNotificationContext(exception, handled: true)
+            ));
+        }
+    }
+
+    protected virtual void LogException(
+        Exception exception,
+        RemoteServiceErrorInfo? remoteServiceErrorInfo,
+        AbpExceptionHandlingOptions? exceptionHandlingOptions)
+    {
+        var logger = _serviceProvider.GetService<ILogger<AbpMvcWebErrorHandler>>()
+                     ?? _serviceProvider.GetService<ILoggerFactory>()
+                         ?.CreateLogger<AbpMvcWebErrorHandler>()
+                     ?? NullLogger<AbpMvcWebErrorHandler>.Instance;
+
+        if (remoteServiceErrorInfo != null)
+        {
+            var builder = new StringBuilder();
+            builder.AppendLine($"---------- {nameof(RemoteServiceErrorInfo)} ----------");
+            var jsonSerializer = _serviceProvider.GetService<IJsonSerializer>();
+            if (jsonSerializer != null)
+            {
+                builder.AppendLine(jsonSerializer.Serialize(remoteServiceErrorInfo, indented: true));
+            }
+
+            var logLevel = exception.GetLogLevel();
+            logger.LogWithLevel(logLevel, builder.ToString());
+            logger.LogException(exception, logLevel);
+            return;
+        }
+
+        logger.LogError(exception, "Unhandled exception while processing request.");
     }
 }

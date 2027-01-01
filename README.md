@@ -70,6 +70,16 @@ Setting `Configure<AbpRequestLocalizationOptions>(options => options.UseRouteBas
 
 The sample and template enable route-based localization with an English-only language list, so `/en/...` URLs work out of the box; add `LanguageInfo` entries to support more cultures.
 
+## Dynamic Claims and Resource-based Authorization
+
+- **Dynamic Claims**: `AbpAspNetOwinModule` provides `UseAbpDynamicClaims()` (also available as `UseDynamicClaims()`). The Identity module contributes `IdentityDynamicClaimsPrincipalContributor`, `IdentityDynamicClaimsPrincipalContributorCache` and cache invalidation on user, role and claim updates. The sample and template enable `AbpClaimsPrincipalFactoryOptions.IsDynamicClaimsEnabled` and run the middleware after `UseAbp()`.
+- **Resource-based authorization**: `Volo.Abp.AspNet.PermissionManagement` implements `ResourcePermissionGrant`, `IResourcePermissionGrantRepository`, `ResourcePermissionStore`, `IResourcePermissionManager`, user/role resource permission management providers and provider key lookup services. `IPermissionDefinitionContext.AddResourcePermission(...)` definitions work with `IResourcePermissionChecker` / keyed-object requirements, and `IPermissionAppService` supports resource permission definitions, provider lookup, update and delete operations. EF6 persists resource grants in `AbpResourcePermissionGrants` (sample/template migrations included).
+- **FluentValidation API metadata**: `Volo.Abp.AspNet.FluentValidation` registers `FluentValidationPropertyApiDescriptionModelContributor` for `IPropertyApiDescriptionModelContributor`; `IApiDescriptionModelProvider` in Web API applies its metadata when `IncludeTypes` is requested.
+- **HybridCache and options validation**: the official `Volo.Abp.Caching` 11.0.1 `IHybridCache` / `AbpHybridCache` APIs and `AddAbpDynamicOptions` / `IValidateOptions` support are available and covered by net48 tests.
+- **Connection strings**: `AddAbpDbContext<TContext>(o => o.UseSqlServer())` falls back to `[ConnectionStringName]` on the context type before the `Default` connection string.
+- **Error handling and routing**: `AbpMvcWebErrorHandler` follows the MVC/Web API exception filters' logging and notification behavior. `RouteTable.Routes.IgnoreAbpStaticFiles()` (used by the sample/template `Global.asax`) keeps source-map (`.map`), static files and DevTools well-known paths out of MVC routes and HTML error pages.
+- **Other parity notes**: Static proxy file generation, Feature Management UI, external login/TOTP, single-use export tokens/upload allowlists, CORS/bearer auth, localization/tenant management UI, distributed EventBus/outbox/Redis and separate per-tenant databases remain intentionally out of scope.
+
 ## Requirements
 
 - .NET SDK compatible with `net48` builds and the repository `Abp.slnx`

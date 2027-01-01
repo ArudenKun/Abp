@@ -1,18 +1,33 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNet.Identity;
+using Volo.Abp.Caching;
 using Volo.Abp.Domain.Entities;
+using Volo.Abp.MultiTenancy;
+using Volo.Abp.Security.Claims;
 
 namespace Volo.Abp.Identity;
 
 public class IdentityRoleManager : RoleManager<IdentityRole, Guid>
 {
     private readonly IdentityRoleStore _store;
+    private readonly IIdentityUserRepository _userRepository;
+    private readonly IDistributedCache<AbpDynamicClaimCacheItem> _dynamicClaimCache;
+    private readonly ICurrentTenant _currentTenant;
 
-    public IdentityRoleManager(IdentityRoleStore store)
+    public IdentityRoleManager(
+        IdentityRoleStore store,
+        IIdentityUserRepository userRepository,
+        IDistributedCache<AbpDynamicClaimCacheItem> dynamicClaimCache,
+        ICurrentTenant currentTenant
+    )
         : base(store)
     {
         _store = store;
+        _userRepository = userRepository;
+        _dynamicClaimCache = dynamicClaimCache;
+        _currentTenant = currentTenant;
     }
 
     public virtual async Task<IdentityRole> GetByIdAsync(Guid id)
@@ -57,7 +72,16 @@ public class IdentityRoleManager : RoleManager<IdentityRole, Guid>
             return IdentityResult.Failed($"Static role '{originalName}' can not be renamed.");
         }
 
-        return await base.UpdateAsync(role);
+        var usersInRole = await _userRepository.GetUsersInRoleAsync(
+            originalName ?? role.Name
+        );
+        var result = await base.UpdateAsync(role);
+        if (result.Succeeded)
+        {
+            await RemoveDynamicClaimCacheAsync(usersInRole, role.TenantId);
+        }
+
+        return result;
     }
 
     public override async Task<IdentityResult> DeleteAsync(IdentityRole role)
@@ -67,7 +91,30 @@ public class IdentityRoleManager : RoleManager<IdentityRole, Guid>
             return IdentityResult.Failed($"Static role '{role.Name}' can not be deleted.");
         }
 
-        return await base.DeleteAsync(role);
+        var usersInRole = await _userRepository.GetUsersInRoleAsync(role.Name);
+        var result = await base.DeleteAsync(role);
+        if (result.Succeeded)
+        {
+            await RemoveDynamicClaimCacheAsync(usersInRole, role.TenantId);
+        }
+
+        return result;
+    }
+
+    protected virtual async Task RemoveDynamicClaimCacheAsync(
+        IEnumerable<IdentityUser> users,
+        Guid? fallbackTenantId)
+    {
+        foreach (var user in users)
+        {
+            var tenantId = user.TenantId ?? fallbackTenantId;
+            using (_currentTenant.Change(tenantId))
+            {
+                await _dynamicClaimCache.RemoveAsync(
+                    AbpDynamicClaimCacheItem.CalculateCacheKey(user.Id, tenantId)
+                );
+            }
+        }
     }
 
     public virtual async Task<IdentityResult> CheckDuplicateRoleNameAsync(

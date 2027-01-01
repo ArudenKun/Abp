@@ -23,11 +23,32 @@ public class TestIdentityDbContext : AbpIdentityDbContext<TestIdentityDbContext>
 public class TestPermissionDefinitionProvider : PermissionDefinitionProvider
 {
     public const string TestPermission = "Test.Permission";
+    public const string TestManagementPermission = "Test.ManageResource";
+    public const string TestResourceName = "Test.Book";
+    public const string TestResourcePermission = "Test.Book.Read";
+    public const string TestResourceDeletePermission = "Test.Book.Delete";
 
     public override void Define(IPermissionDefinitionContext context)
     {
         var group = context.AddGroup("Test", new FixedLocalizableString("Test"));
         group.AddPermission(TestPermission, new FixedLocalizableString("Test permission"));
+        group.AddPermission(
+            TestManagementPermission,
+            new FixedLocalizableString("Manage resource permissions")
+        );
+
+        context.AddResourcePermission(
+            TestResourcePermission,
+            TestResourceName,
+            TestManagementPermission,
+            new FixedLocalizableString("Read book")
+        );
+        context.AddResourcePermission(
+            TestResourceDeletePermission,
+            TestResourceName,
+            TestManagementPermission,
+            new FixedLocalizableString("Delete book")
+        );
     }
 }
 
@@ -53,6 +74,7 @@ public class IdentityTestModule : AbpModule
         context.Services.AddTransient<IIdentityUserRepository, EfIdentityUserRepository<TestIdentityDbContext>>();
         context.Services.AddTransient<IIdentityRoleRepository, EfIdentityRoleRepository<TestIdentityDbContext>>();
         context.Services.AddTransient<IPermissionGrantRepository, EfPermissionGrantRepository<TestIdentityDbContext>>();
+        context.Services.AddTransient<IResourcePermissionGrantRepository, EfResourcePermissionGrantRepository<TestIdentityDbContext>>();
         context.Services.AddTransient<IPermissionDefinitionProvider, TestPermissionDefinitionProvider>();
     }
 }

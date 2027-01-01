@@ -52,5 +52,9 @@ public class AbpAspNetWebApiModule : AbpModule
         services.TryAddSingleton<IAbpClientProxyScriptProvider>(provider =>
             provider.GetRequiredService<AbpWebApiClientProxyScriptProvider>()
         );
+        services.TryAddTransient<
+            Volo.Abp.Http.Modeling.IApiDescriptionModelProvider,
+            AbpWebApiApiDescriptionModelProvider
+        >();
     }
 }

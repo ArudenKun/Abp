@@ -12,6 +12,7 @@ using Volo.Abp.AspNet.Mvc;
 using Volo.Abp.AspNet.Mvc.ExceptionHandling;
 using Volo.Abp.AspNet.Mvc.Extensions;
 using Volo.Abp.AspNet.Mvc.UI.Theme.Shared;
+using Volo.Abp.AspNet.Owin.Web;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.ExceptionHandling;
 using Volo.Abp.Http;
@@ -414,6 +415,66 @@ public class MvcExceptionHandlingTests
         Assert.Null(result.Response.Headers[AbpHttpConsts.AbpErrorFormat]);
         Assert.Equal(string.Empty, result.Response.BodyText);
         Assert.Empty(notifier.Contexts);
+    }
+
+    [Fact]
+    public void WebErrorHandler_Should_Log_Notify_And_Transfer_Unhandled_Exception()
+    {
+        var notifier = new RecordingExceptionNotifier();
+        var loggerProvider = new RecordingLoggerProvider();
+        using var host = MvcTestOwinHost.Create(configureServices: services =>
+        {
+            services.Replace(ServiceDescriptor.Singleton<IExceptionNotifier>(notifier));
+            services.AddSingleton<ILoggerProvider>(loggerProvider);
+        });
+
+        var handler = host.Bootstrapper.ServiceProvider.GetRequiredService<IAbpWebErrorHandler>();
+        var owinContext = OwinTestHelper.CreateContext(path: "/MvcTest/MissingAction");
+        var httpContext = MvcTestHttpContextFactory.Create(owinContext, out var responseState);
+
+        var handled = handler.TryHandle(httpContext, new InvalidOperationException("boom-unhandled"));
+
+        Assert.True(handled);
+        Assert.Equal(500, responseState.StatusCode);
+        Assert.Equal("/Error?httpStatusCode=500", responseState.TransferRequestPath);
+        Assert.True(httpContext.Items.Contains(AbpAspNetConsts.ErrorPageTransferItemsKey));
+        Assert.True(httpContext.Items.Contains(AbpAspNetConsts.ExceptionLoggedItemsKey));
+
+        var notification = Assert.Single(notifier.Contexts);
+        Assert.IsType<InvalidOperationException>(notification.Exception);
+        Assert.Equal("boom-unhandled", notification.Exception.Message);
+        Assert.True(notification.Handled);
+        Assert.Contains(
+            loggerProvider.Entries,
+            entry => entry.CategoryName.Contains(nameof(AbpMvcWebErrorHandler))
+        );
+    }
+
+    [Fact]
+    public void WebErrorHandler_Should_Not_Log_Or_Notify_When_Already_Logged()
+    {
+        var notifier = new RecordingExceptionNotifier();
+        var loggerProvider = new RecordingLoggerProvider();
+        using var host = MvcTestOwinHost.Create(configureServices: services =>
+        {
+            services.Replace(ServiceDescriptor.Singleton<IExceptionNotifier>(notifier));
+            services.AddSingleton<ILoggerProvider>(loggerProvider);
+        });
+
+        var handler = host.Bootstrapper.ServiceProvider.GetRequiredService<IAbpWebErrorHandler>();
+        var owinContext = OwinTestHelper.CreateContext(path: "/MvcTest/MissingAction");
+        var httpContext = MvcTestHttpContextFactory.Create(owinContext, out var responseState);
+        httpContext.Items[AbpAspNetConsts.ExceptionLoggedItemsKey] = true;
+
+        var handled = handler.TryHandle(httpContext, new InvalidOperationException("already-logged"));
+
+        Assert.True(handled);
+        Assert.Equal("/Error?httpStatusCode=500", responseState.TransferRequestPath);
+        Assert.Empty(notifier.Contexts);
+        Assert.DoesNotContain(
+            loggerProvider.Entries,
+            entry => entry.CategoryName.Contains(nameof(AbpMvcWebErrorHandler))
+        );
     }
 
     [Fact]

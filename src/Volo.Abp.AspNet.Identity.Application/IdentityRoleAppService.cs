@@ -15,16 +15,22 @@ public class IdentityRoleAppService : IdentityAppServiceBase, IIdentityRoleAppSe
     protected IdentityRoleManager RoleManager { get; }
     protected IIdentityRoleRepository RoleRepository { get; }
     protected IPermissionGrantRepository PermissionGrantRepository { get; }
+    protected IResourcePermissionManager ResourcePermissionManager { get; }
+    protected IResourcePermissionGrantRepository ResourcePermissionGrantRepository { get; }
 
     public IdentityRoleAppService(
         IdentityRoleManager roleManager,
         IIdentityRoleRepository roleRepository,
-        IPermissionGrantRepository permissionGrantRepository
+        IPermissionGrantRepository permissionGrantRepository,
+        IResourcePermissionManager resourcePermissionManager,
+        IResourcePermissionGrantRepository resourcePermissionGrantRepository
     )
     {
         RoleManager = roleManager;
         RoleRepository = roleRepository;
         PermissionGrantRepository = permissionGrantRepository;
+        ResourcePermissionManager = resourcePermissionManager;
+        ResourcePermissionGrantRepository = resourcePermissionGrantRepository;
     }
 
     public virtual async Task<IdentityRoleDto> GetAsync(Guid id)
@@ -82,8 +88,10 @@ public class IdentityRoleAppService : IdentityAppServiceBase, IIdentityRoleAppSe
     public virtual async Task<IdentityRoleDto> UpdateAsync(Guid id, IdentityRoleUpdateDto input)
     {
         var role = await RoleManager.GetByIdAsync(id);
+        var originalRoleName = role.Name;
+        var roleRenamed = !string.Equals(role.Name, input.Name, StringComparison.Ordinal);
 
-        if (!string.Equals(role.Name, input.Name, StringComparison.Ordinal))
+        if (roleRenamed)
         {
             role.ChangeName(input.Name);
         }
@@ -95,6 +103,22 @@ public class IdentityRoleAppService : IdentityAppServiceBase, IIdentityRoleAppSe
 
         (await RoleManager.UpdateAsync(role)).CheckErrors();
         await CurrentUnitOfWork!.SaveChangesAsync();
+
+        if (roleRenamed)
+        {
+            var resourceGrants = await ResourcePermissionGrantRepository.GetListAsync(
+                Volo.Abp.Authorization.Permissions.Resources.RoleResourcePermissionValueProvider
+                    .ProviderName,
+                originalRoleName
+            );
+            foreach (var resourceGrant in resourceGrants)
+            {
+                await ResourcePermissionManager.UpdateProviderKeyAsync(
+                    resourceGrant,
+                    role.Name
+                );
+            }
+        }
 
         return MapToDto(role);
     }
@@ -116,6 +140,11 @@ public class IdentityRoleAppService : IdentityAppServiceBase, IIdentityRoleAppSe
             await PermissionGrantRepository.DeleteAsync(grant =>
                 grant.ProviderName == RolePermissionValueProvider.ProviderName &&
                 grant.ProviderKey == role.Name
+            );
+            await ResourcePermissionManager.DeleteAsync(
+                Volo.Abp.Authorization.Permissions.Resources.RoleResourcePermissionValueProvider
+                    .ProviderName,
+                role.Name
             );
             (await RoleManager.DeleteAsync(role)).CheckErrors();
         }

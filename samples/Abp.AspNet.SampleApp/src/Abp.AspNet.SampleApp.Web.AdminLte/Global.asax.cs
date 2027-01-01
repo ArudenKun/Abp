@@ -7,6 +7,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 using Volo.Abp.AspNet.Hosting;
+using Volo.Abp.AspNet.Mvc.Extensions;
 using Volo.Abp.AspNet.Owin;
 
 namespace Abp.AspNet.SampleApp;
@@ -17,6 +18,7 @@ public class SampleAppWebApplication : AbpWebApplication<SampleAppWebModule>
     {
         AreaRegistration.RegisterAllAreas();
         RouteTable.Routes.IgnoreRoute("{resource}.axd/{*pathInfo}");
+        RouteTable.Routes.IgnoreAbpStaticFiles();
         RouteTable.Routes.MapRoute(
             name: "Default",
             url: "{controller}/{action}/{id}",

@@ -179,7 +179,10 @@ public static class AbpMvcActionHelper
         "/hangfire",
         "/swagger",
         "/wwwroot",
-        "/Error"
+        "/Error",
+        "/.well-known",
+        "/devtools",
+        "/__bundles"
     };
 
     private static readonly string[] StaticAssetExtensions =

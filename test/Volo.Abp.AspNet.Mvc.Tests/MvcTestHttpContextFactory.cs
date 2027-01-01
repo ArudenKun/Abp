@@ -32,6 +32,10 @@ internal sealed class FakeResponseState
 
     public bool Ended { get; set; }
 
+    public string? TransferRequestPath { get; set; }
+
+    public int ClearErrorCount { get; set; }
+
     public string BodyText => Body.ToString();
 }
 
@@ -151,6 +155,12 @@ internal static class MvcTestHttpContextFactory
             .SetupSet(r => r.TrySkipIisCustomErrors = It.IsAny<bool>())
             .Callback<bool>(value => state.TrySkipIisCustomErrors = value);
 
+        var serverMock = new Mock<HttpServerUtilityBase>();
+        serverMock.Setup(s => s.ClearError()).Callback(() => state.ClearErrorCount++);
+        serverMock
+            .Setup(s => s.TransferRequest(It.IsAny<string>(), It.IsAny<bool>()))
+            .Callback<string, bool>((path, preserveForm) => state.TransferRequestPath = path);
+
         var items = new Dictionary<string, object>();
         var user = owinContext.Request.User;
 
@@ -158,6 +168,7 @@ internal static class MvcTestHttpContextFactory
         contextMock.SetupGet(c => c.Items).Returns(items);
         contextMock.SetupGet(c => c.Request).Returns(requestMock.Object);
         contextMock.SetupGet(c => c.Response).Returns(responseMock.Object);
+        contextMock.SetupGet(c => c.Server).Returns(serverMock.Object);
         contextMock.SetupGet(c => c.User).Returns(() => user);
 
         var context = contextMock.Object;

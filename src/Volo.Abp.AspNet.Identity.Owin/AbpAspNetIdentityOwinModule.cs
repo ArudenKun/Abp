@@ -9,7 +9,9 @@ using Microsoft.Extensions.Options;
 using Microsoft.Owin.Security.DataProtection;
 using Volo.Abp.AspNet.Hosting;
 using Volo.Abp.AspNet.Owin;
+using Volo.Abp.Caching;
 using Volo.Abp.Identity;
+using Volo.Abp.Security.Claims;
 using Volo.Abp.Modularity;
 
 namespace Volo.Abp.Identity.Owin;
@@ -48,7 +50,10 @@ public class AbpAspNetIdentityOwinModule : AbpModule
             {
                 var manager = new IdentityUserManager(
                     serviceProvider.GetRequiredService<IdentityUserStore>(),
-                    serviceProvider.GetRequiredService<IOptions<AbpIdentityOptions>>()
+                    serviceProvider.GetRequiredService<IOptions<AbpIdentityOptions>>(),
+                    serviceProvider.GetRequiredService<
+                        IDistributedCache<AbpDynamicClaimCacheItem>
+                    >()
                 );
 
                 var emailOptions = serviceProvider

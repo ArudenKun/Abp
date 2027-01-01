@@ -31,6 +31,7 @@ using Volo.Abp.Data;
 using Volo.Abp.Identity.Owin;
 using Volo.Abp.MailKit;
 using Volo.Abp.Modularity;
+using Volo.Abp.Security.Claims;
 using Volo.Abp.Settings;
 using Volo.Abp.Threading;
 using Volo.Abp.UI.Navigation;
@@ -115,6 +116,11 @@ public class SampleAppWebModule : AbpModule
         Configure<AbpRequestLocalizationOptions>(options =>
         {
             options.UseRouteBasedCulture = true;
+        });
+
+        Configure<AbpClaimsPrincipalFactoryOptions>(options =>
+        {
+            options.IsDynamicClaimsEnabled = true;
         });
 
         Configure<AbpAspNetMvcOptions>(options =>

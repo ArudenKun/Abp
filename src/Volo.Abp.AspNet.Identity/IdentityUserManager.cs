@@ -5,6 +5,7 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNet.Identity;
 using Microsoft.Extensions.Options;
+using Volo.Abp.Caching;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.Security.Claims;
 
@@ -13,16 +14,19 @@ namespace Volo.Abp.Identity;
 public class IdentityUserManager : UserManager<IdentityUser, Guid>
 {
     private readonly IdentityUserStore _store;
+    private readonly IDistributedCache<AbpDynamicClaimCacheItem> _dynamicClaimCache;
 
     public AbpIdentityOptions Options { get; }
 
     public IdentityUserManager(
         IdentityUserStore store,
-        IOptions<AbpIdentityOptions> options
+        IOptions<AbpIdentityOptions> options,
+        IDistributedCache<AbpDynamicClaimCacheItem> dynamicClaimCache
     )
         : base(store)
     {
         _store = store;
+        _dynamicClaimCache = dynamicClaimCache;
         Options = options.Value;
 
         UserLockoutEnabledByDefault = Options.UserLockoutEnabledByDefault;
@@ -84,7 +88,15 @@ public class IdentityUserManager : UserManager<IdentityUser, Guid>
             return IdentityResult.Failed($"Can not rename the admin user '{Options.AdminUserName}'.");
         }
 
-        return await base.UpdateAsync(user);
+        var result = await base.UpdateAsync(user);
+        if (result.Succeeded)
+        {
+            await _dynamicClaimCache.RemoveAsync(
+                AbpDynamicClaimCacheItem.CalculateCacheKey(user.Id, user.TenantId)
+            );
+        }
+
+        return result;
     }
 
     public override async Task<IdentityResult> DeleteAsync(IdentityUser user)
@@ -96,7 +108,15 @@ public class IdentityUserManager : UserManager<IdentityUser, Guid>
             return IdentityResult.Failed($"Can not delete the admin user '{Options.AdminUserName}'.");
         }
 
-        return await base.DeleteAsync(user);
+        var result = await base.DeleteAsync(user);
+        if (result.Succeeded)
+        {
+            await _dynamicClaimCache.RemoveAsync(
+                AbpDynamicClaimCacheItem.CalculateCacheKey(user.Id, user.TenantId)
+            );
+        }
+
+        return result;
     }
 
     public virtual async Task<IdentityResult> CheckDuplicateUsernameOrEmailAddressAsync(

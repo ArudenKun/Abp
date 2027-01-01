@@ -37,6 +37,7 @@ public class Startup
                 abpApp.UseAbpIdentityOwin();
 
                 abpApp.UseAbp();
+                abpApp.UseAbpDynamicClaims();
                 abpApp.UseAbpSerilogEnrichers();
 
                 abpApp.UseAbpHangfireDashboard(
@@ -87,6 +88,12 @@ public class Startup
         if (path.StartsWith("/hangfire", StringComparison.OrdinalIgnoreCase))
         {
             return false;
+        }
+
+        if (path.StartsWith("/.well-known", StringComparison.OrdinalIgnoreCase) ||
+            path.StartsWith("/devtools", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
         }
 
         var extension = Path.GetExtension(path);

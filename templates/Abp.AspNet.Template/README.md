@@ -6,7 +6,8 @@ The template keeps the ABP-compatible browser base and client package workflow w
 
 ## Included features
 
-- Cookie authentication with login and logout
+- Cookie authentication with login and logout, with Dynamic Claims enabled (`IsDynamicClaimsEnabled = true` and `app.UseAbpDynamicClaims()`)
+- Resource-based authorization persistence/API support (`AbpResourcePermissionGrants`, `IResourcePermissionChecker`, `IResourcePermissionManager` and resource methods on `IPermissionAppService`)
 - Reference-parity Getting Started Home page and Book Store navigation group (Home, Books, Authors) plus Administration
 - Books and Authors CRUD with a Book-Author relationship, DataTables (Actions column first), reference card headers with Export to Excel and New actions, Bootstrap modals posting to MVC controller actions, Dynamic Forms, ASP.NET MVC validation, FluentValidation and Validly
 - Excel export for Books and Authors using MiniExcel with short-lived download tokens and Web API endpoints
@@ -500,6 +501,7 @@ The Web project follows ASP.NET Core's `wwwroot` convention: files under `wwwroo
 - `wwwroot/abp/mvc5/` - System.Web MVC 5 compatibility/glue only (`abp.mvc5.js`, `abp.ajax.js`, `abp.validation.js`). Never touched by `gulp clean`.
 - `wwwroot/libs/` - pure third-party vendor libraries copied from npm.
 - `wwwroot/css/` and `wwwroot/js/` - application custom code (`wwwroot/css/datatables-extensions.css` is the project-provided custom stylesheet).
+- `Global.asax.cs` calls `RouteTable.Routes.IgnoreAbpStaticFiles()` so source-map (`.map`) and DevTools paths do not enter MVC routes; the Web API integration also applies FluentValidation property metadata to `IApiDescriptionModelProvider` models.
 - URL-based request localization is enabled through `Configure<AbpRequestLocalizationOptions>(options => options.UseRouteBasedCulture = true)` with the `{culture}/{controller}/{action}/{id}` route, `AbpCultureRouteConstraint`, culture-aware URL and menu generation, `/Abp/Languages/Switch` and culture-cookie persistence. Only `en` is configured in `AbpLocalizationOptions.Languages`, so localized URLs use `/en/...` and the UI remains English-only with no language-switcher UI. `/Abp/ApplicationLocalizationScript` provides the English `TemplatePrefix` resource values (menus, columns, actions, enum labels, confirmations and notifications from `Localization/TemplatePrefix/en.json`) plus `AbpUi` strings required by the upstream Theme.Shared scripts, with culture fallback (for example `en-US` to `en`).
 
 ## Logging and correlation IDs

@@ -4,7 +4,10 @@ using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNet.Identity;
+using Volo.Abp.Caching;
 using Volo.Abp.Domain.Repositories;
+using Volo.Abp.MultiTenancy;
+using Volo.Abp.Security.Claims;
 using Volo.Abp.Uow;
 
 namespace Volo.Abp.Identity;
@@ -26,13 +29,17 @@ public class IdentityUserStore :
     private readonly IRepository<IdentityUserRole, Guid> _userRoleRepository;
     private readonly IRepository<IdentityUserClaim, Guid> _userClaimRepository;
     private readonly IUnitOfWorkManager _unitOfWorkManager;
+    private readonly IDistributedCache<AbpDynamicClaimCacheItem> _dynamicClaimCache;
+    private readonly ICurrentTenant _currentTenant;
 
     public IdentityUserStore(
         IIdentityUserRepository userRepository,
         IIdentityRoleRepository roleRepository,
         IRepository<IdentityUserRole, Guid> userRoleRepository,
         IRepository<IdentityUserClaim, Guid> userClaimRepository,
-        IUnitOfWorkManager unitOfWorkManager
+        IUnitOfWorkManager unitOfWorkManager,
+        IDistributedCache<AbpDynamicClaimCacheItem> dynamicClaimCache,
+        ICurrentTenant currentTenant
     )
     {
         _userRepository = Check.NotNull(userRepository, nameof(userRepository));
@@ -40,6 +47,8 @@ public class IdentityUserStore :
         _userRoleRepository = Check.NotNull(userRoleRepository, nameof(userRoleRepository));
         _userClaimRepository = Check.NotNull(userClaimRepository, nameof(userClaimRepository));
         _unitOfWorkManager = Check.NotNull(unitOfWorkManager, nameof(unitOfWorkManager));
+        _dynamicClaimCache = Check.NotNull(dynamicClaimCache, nameof(dynamicClaimCache));
+        _currentTenant = Check.NotNull(currentTenant, nameof(currentTenant));
     }
 
     public IQueryable<IdentityUser> Users
@@ -69,6 +78,7 @@ public class IdentityUserStore :
             user.SetNormalizedNames();
             await _userRepository.UpdateAsync(user);
             await _unitOfWorkManager.Current!.SaveChangesAsync();
+            await RemoveDynamicClaimCacheAsync(user.Id, user.TenantId);
         });
     }
 
@@ -80,6 +90,7 @@ public class IdentityUserStore :
             await _userClaimRepository.DeleteAsync(uc => uc.UserId == user.Id);
             await _userRepository.DeleteAsync(user);
             await _unitOfWorkManager.Current!.SaveChangesAsync();
+            await RemoveDynamicClaimCacheAsync(user.Id, user.TenantId);
         });
     }
 
@@ -179,6 +190,7 @@ public class IdentityUserStore :
                     new IdentityUserRole(user.Id, role.Id, user.TenantId)
                 );
                 await _unitOfWorkManager.Current!.SaveChangesAsync();
+                await RemoveDynamicClaimCacheAsync(user.Id, user.TenantId);
             }
         });
     }
@@ -192,6 +204,7 @@ public class IdentityUserStore :
                 ur => ur.UserId == user.Id && ur.RoleId == role.Id
             );
             await _unitOfWorkManager.Current!.SaveChangesAsync();
+            await RemoveDynamicClaimCacheAsync(user.Id, user.TenantId);
         });
     }
 
@@ -335,6 +348,7 @@ public class IdentityUserStore :
             await _userClaimRepository.InsertAsync(
                 new IdentityUserClaim(Guid.NewGuid(), user.Id, claim, user.TenantId)
             );
+            await RemoveDynamicClaimCacheAsync(user.Id, user.TenantId);
         });
     }
 
@@ -347,6 +361,7 @@ public class IdentityUserStore :
                       uc.ClaimType == claim.Type &&
                       uc.ClaimValue == claim.Value
             );
+            await RemoveDynamicClaimCacheAsync(user.Id, user.TenantId);
         });
     }
 
@@ -357,6 +372,16 @@ public class IdentityUserStore :
     protected virtual string NormalizeKey(string key)
     {
         return IdentityUser.Normalize(key);
+    }
+
+    protected virtual async Task RemoveDynamicClaimCacheAsync(Guid userId, Guid? tenantId)
+    {
+        using (_currentTenant.Change(tenantId))
+        {
+            await _dynamicClaimCache.RemoveAsync(
+                AbpDynamicClaimCacheItem.CalculateCacheKey(userId, tenantId)
+            );
+        }
     }
 
     protected virtual async Task<IdentityRole> GetRoleByNameAsync(string roleName)
