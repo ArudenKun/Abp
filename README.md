@@ -66,6 +66,7 @@ Setting `Configure<AbpRequestLocalizationOptions>(options => options.UseRouteBas
 - Registers the `{culture}/{controller}/{action}/{id}` MVC route guarded by `AbpCultureRouteConstraint`, which only matches cultures configured in `AbpLocalizationOptions.Languages`.
 - Resolves request culture in modern priority (`culture`/`ui-culture` query string or legacy culture key, route culture, legacy header, cookie, `Accept-Language`, default language setting, fallback) and persists route/query culture in both `Abp.Localization.CultureName` and `.AspNetCore.Culture` cookies.
 - Makes `Url.Action`/`Url.RouteUrl` culture-aware in `AbpController` and Razor views (`AbpWebViewPage`/`AbpWebViewPage<TModel>`), and prefixes menu/breadcrumb links with the active route culture.
+- Provides protected `L(...)`/`Ls(...)` localization helpers on `AbpController` and both `AbpWebViewPage` base classes, with `LocalizationResource`/`LocalizationSourceName` overrides and fallback to `AbpLocalizationOptions.DefaultResourceType`.
 - Provides `/Abp/Languages/Switch` (culture validation, cookie update, culture segment/query-string replacement and local redirect) without requiring a language-switcher UI.
 
 The sample and template enable route-based localization with an English-only language list, so `/en/...` URLs work out of the box; add `LanguageInfo` entries to support more cultures.

@@ -1,7 +1,7 @@
 @using TemplateApp
 @using TemplateApp.Widgets
 @{
-    ViewBag.Title = TemplatePrefixLocalizer.L("Menu:Home");
+    ViewBag.Title = L("Menu:Home");
     var isAuthenticated = User != null && User.Identity != null && User.Identity.IsAuthenticated;
 }
 @section styles {
@@ -28,10 +28,10 @@
                     <div class="starting-content pe-5">
                         @if (!isAuthenticated)
                         {
-                            <h3>@TemplatePrefixLocalizer.L("Welcome")</h3>
-                            <p class="lead text-muted mb-2">@Html.Raw(TemplatePrefixLocalizer.L("LongWelcomeMessage"))</p>
+                            <h3>@L("Welcome")</h3>
+                            <p class="lead text-muted mb-2">@Html.Raw(L("LongWelcomeMessage"))</p>
                             <a href="@Url.Action("Login", "Account")" class="btn btn-primary mb-4">
-                                <i class="@(TemplatePrefixTheme.Icon("signIn")) me-1"></i><span>@TemplatePrefixLocalizer.L("Login")</span>
+                                <i class="@(TemplatePrefixTheme.Icon("signIn")) me-1"></i><span>@L("Login")</span>
                             </a>
                         }
 

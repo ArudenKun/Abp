@@ -1,22 +1,22 @@
 @using Abp.AspNet.SampleApp
 @using Abp.AspNet.SampleApp.Books
 @{
-    ViewBag.Title = SampleAppLocalizer.L("Menu:Authors");
+    ViewBag.Title = L("Menu:Authors");
 }
 <div id="AuthorsPage" class="card">
     <div class="card-header">
         <div class="row">
             <div class="col-md-6">
-                <h5 class="m-0">@SampleAppLocalizer.L("Authors")</h5>
+                <h5 class="m-0">@L("Authors")</h5>
             </div>
             <div class="col-md-6 text-end">
                 <button id="ExportAuthorsToExcelButton" type="button" class="btn btn-secondary">
-                    <i class="fa fa-download"></i> @SampleAppLocalizer.L("ExportToExcel")
+                    <i class="fa fa-download"></i> @L("ExportToExcel")
                 </button>
                 @if (Html.IsGranted(SampleAppPermissions.Authors.Create))
                 {
                     <button id="NewAuthorButton" type="button" class="btn btn-primary ms-2">
-                        <i class="fa fa-plus"></i> @SampleAppLocalizer.L("NewAuthor")
+                        <i class="fa fa-plus"></i> @L("NewAuthor")
                     </button>
                 }
             </div>

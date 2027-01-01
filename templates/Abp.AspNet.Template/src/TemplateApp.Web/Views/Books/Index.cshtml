@@ -1,7 +1,7 @@
 @using TemplateApp
 @using TemplateApp.Books
 @{
-    ViewBag.Title = TemplatePrefixLocalizer.L("Menu:Books");
+    ViewBag.Title = L("Menu:Books");
 }
 <div id="BooksPage" class="card"
      data-create-modal-url="@Url.Action("CreateModal", "Books")"
@@ -9,16 +9,16 @@
     <div class="card-header">
         <div class="row">
             <div class="col-md-6">
-                <h5 class="m-0">@TemplatePrefixLocalizer.L("Menu:Books")</h5>
+                <h5 class="m-0">@L("Menu:Books")</h5>
             </div>
             <div class="col-md-6 text-end">
                 <button id="ExportBooksToExcelButton" type="button" class="btn btn-secondary">
-                    <i class="@(TemplatePrefixTheme.Icon("download"))"></i> @TemplatePrefixLocalizer.L("ExportToExcel")
+                    <i class="@(TemplatePrefixTheme.Icon("download"))"></i> @L("ExportToExcel")
                 </button>
                 @if (Html.IsGranted(TemplatePrefixPermissions.Books.Create))
                 {
                     <button id="NewBookButton" type="button" class="btn btn-primary ms-2">
-                        <i class="@(TemplatePrefixTheme.Icon("plus"))"></i> @TemplatePrefixLocalizer.L("NewBook")
+                        <i class="@(TemplatePrefixTheme.Icon("plus"))"></i> @L("NewBook")
                     </button>
                 }
             </div>

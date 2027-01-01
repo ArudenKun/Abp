@@ -2,49 +2,49 @@
 @using Abp.AspNet.SampleApp
 @{
     Layout = Html.GetThemeLayout(StandardLayouts.Account);
-    ViewBag.Title = SampleAppLocalizer.L("Account:Register");
+    ViewBag.Title = L("Account:Register");
 }
 <div class="card shadow-sm rounded mb-3">
     <div class="card-body px-5">
-        <h5 class="card-title mb-4">@SampleAppLocalizer.L("Account:Register")</h5>
+        <h5 class="card-title mb-4">@L("Account:Register")</h5>
         @using (Html.BeginForm("Register", "Account", FormMethod.Post))
         {
             @Html.AntiForgeryToken()
             @Html.ValidationSummary(true, null, new { @class = "text-danger" })
             <div class="mb-3">
-                <label class="form-label" for="UserName">@SampleAppLocalizer.L("Account:UserName")</label>
+                <label class="form-label" for="UserName">@L("Account:UserName")</label>
                 @Html.TextBoxFor(m => m.UserName, new { @class = "form-control", autocomplete = "username" })
                 @Html.ValidationMessageFor(m => m.UserName, null, new { @class = "text-danger" })
             </div>
             <div class="mb-3">
-                <label class="form-label" for="Email">@SampleAppLocalizer.L("Account:Email")</label>
+                <label class="form-label" for="Email">@L("Account:Email")</label>
                 @Html.TextBoxFor(m => m.Email, new { @class = "form-control", type = "email", autocomplete = "email" })
                 @Html.ValidationMessageFor(m => m.Email, null, new { @class = "text-danger" })
             </div>
             <div class="row">
                 <div class="col-md-6 mb-3">
-                    <label class="form-label" for="Name">@SampleAppLocalizer.L("Name")</label>
+                    <label class="form-label" for="Name">@L("Name")</label>
                     @Html.TextBoxFor(m => m.Name, new { @class = "form-control" })
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label class="form-label" for="Surname">@SampleAppLocalizer.L("Account:Surname")</label>
+                    <label class="form-label" for="Surname">@L("Account:Surname")</label>
                     @Html.TextBoxFor(m => m.Surname, new { @class = "form-control" })
                 </div>
             </div>
             <div class="mb-3">
-                <label class="form-label" for="Password">@SampleAppLocalizer.L("Account:Password")</label>
+                <label class="form-label" for="Password">@L("Account:Password")</label>
                 @Html.PasswordFor(m => m.Password, new { @class = "form-control", autocomplete = "new-password" })
                 @Html.ValidationMessageFor(m => m.Password, null, new { @class = "text-danger" })
             </div>
             <div class="mb-3">
-                <label class="form-label" for="ConfirmPassword">@SampleAppLocalizer.L("Account:ConfirmPassword")</label>
+                <label class="form-label" for="ConfirmPassword">@L("Account:ConfirmPassword")</label>
                 @Html.PasswordFor(m => m.ConfirmPassword, new { @class = "form-control", autocomplete = "new-password" })
                 @Html.ValidationMessageFor(m => m.ConfirmPassword, null, new { @class = "text-danger" })
             </div>
-            <button type="submit" class="btn btn-primary w-100">@SampleAppLocalizer.L("Account:Register")</button>
+            <button type="submit" class="btn btn-primary w-100">@L("Account:Register")</button>
         }
         <div class="mt-3 small">
-            <a href="@Url.Action("Login", "Account")">@SampleAppLocalizer.L("Account:AlreadyHaveAccount")</a>
+            <a href="@Url.Action("Login", "Account")">@L("Account:AlreadyHaveAccount")</a>
         </div>
     </div>
 </div>

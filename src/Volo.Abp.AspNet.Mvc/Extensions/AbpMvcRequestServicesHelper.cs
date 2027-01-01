@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Web;
 using Microsoft.Owin;
@@ -10,10 +11,7 @@ internal static class AbpMvcRequestServicesHelper
 {
     public static IServiceProvider? GetRequestServices(HttpContextBase? httpContext)
     {
-        if (httpContext != null &&
-            httpContext.Items[AbpAspNetConsts.OwinEnvironmentKey] is IDictionary<string, object> environment &&
-            environment.TryGetValue(AbpAspNetConsts.RequestServicesKey, out var value) &&
-            value is IServiceProvider services)
+        if (TryGetRequestServices(httpContext?.Items, out var services))
         {
             return services;
         }
@@ -24,6 +22,33 @@ internal static class AbpMvcRequestServicesHelper
             return null;
         }
 
-        return current.GetOwinContext().Get<IServiceProvider>(AbpAspNetConsts.RequestServicesKey);
+        if (TryGetRequestServices(current.Items, out services))
+        {
+            return services;
+        }
+
+        try
+        {
+            return current.GetOwinContext().Get<IServiceProvider>(AbpAspNetConsts.RequestServicesKey);
+        }
+        catch (Exception)
+        {
+            // Fall back to no request services when OWIN is not initialized (for example at design time).
+            return null;
+        }
+    }
+
+    private static bool TryGetRequestServices(IDictionary? items, out IServiceProvider? services)
+    {
+        services = null;
+        if (items?[AbpAspNetConsts.OwinEnvironmentKey] is IDictionary<string, object> environment &&
+            environment.TryGetValue(AbpAspNetConsts.RequestServicesKey, out var value) &&
+            value is IServiceProvider requestServices)
+        {
+            services = requestServices;
+            return true;
+        }
+
+        return false;
     }
 }

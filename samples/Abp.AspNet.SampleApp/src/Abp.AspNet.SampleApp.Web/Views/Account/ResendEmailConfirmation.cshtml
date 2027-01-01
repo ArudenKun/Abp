@@ -2,24 +2,24 @@
 @using Abp.AspNet.SampleApp
 @{
     Layout = Html.GetThemeLayout(StandardLayouts.Account);
-    ViewBag.Title = SampleAppLocalizer.L("Account:ResendEmailConfirmationTitle");
+    ViewBag.Title = L("Account:ResendEmailConfirmationTitle");
 }
 <div class="card shadow-sm rounded mb-3">
     <div class="card-body px-5">
-        <h5 class="card-title mb-3">@SampleAppLocalizer.L("Account:ResendEmailConfirmationTitle")</h5>
+        <h5 class="card-title mb-3">@L("Account:ResendEmailConfirmationTitle")</h5>
         @using (Html.BeginForm("ResendEmailConfirmation", "Account", FormMethod.Post))
         {
             @Html.AntiForgeryToken()
             @Html.ValidationSummary(true, null, new { @class = "text-danger" })
             <div class="mb-3">
-                <label class="form-label" for="UserNameOrEmail">@SampleAppLocalizer.L("Account:UserNameOrEmail")</label>
+                <label class="form-label" for="UserNameOrEmail">@L("Account:UserNameOrEmail")</label>
                 @Html.TextBoxFor(m => m.UserNameOrEmail, new { @class = "form-control", autofocus = "autofocus" })
                 @Html.ValidationMessageFor(m => m.UserNameOrEmail, null, new { @class = "text-danger" })
             </div>
-            <button type="submit" class="btn btn-primary w-100">@SampleAppLocalizer.L("Account:SendConfirmationLink")</button>
+            <button type="submit" class="btn btn-primary w-100">@L("Account:SendConfirmationLink")</button>
         }
         <div class="mt-3 small">
-            <a href="@Url.Action("Login", "Account")">@SampleAppLocalizer.L("Account:BackToLogin")</a>
+            <a href="@Url.Action("Login", "Account")">@L("Account:BackToLogin")</a>
         </div>
     </div>
 </div>

@@ -7,15 +7,15 @@
             <form id="CreateAuthorForm" action="@Url.Action("CreateModal", "Authors")" method="post" data-check-form-on-close="true" novalidate>
                 @Html.AntiForgeryToken()
                 <div class="modal-header">
-                    <h5 class="modal-title" id="CreateAuthorModalLabel">@SampleAppLocalizer.L("NewAuthor")</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@SampleAppLocalizer.L("Close")"></button>
+                    <h5 class="modal-title" id="CreateAuthorModalLabel">@L("NewAuthor")</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L("Close")"></button>
                 </div>
                 <div class="modal-body">
                     @Html.AbpDynamicFormFields(Model)
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@SampleAppLocalizer.L("Cancel")</button>
-                    <button type="submit" class="btn btn-primary">@SampleAppLocalizer.L("Save")</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@L("Cancel")</button>
+                    <button type="submit" class="btn btn-primary">@L("Save")</button>
                 </div>
             </form>
         </div>

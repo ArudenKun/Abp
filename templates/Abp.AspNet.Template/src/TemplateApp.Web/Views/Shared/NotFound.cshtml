@@ -2,7 +2,7 @@
 @model Volo.Abp.AspNet.Mvc.ExceptionHandling.AbpMvcErrorViewModel
 @{
     Layout = Html.GetThemeLayout(StandardLayouts.Empty);
-    var title = TemplatePrefixLocalizer.L("Errors:NotFoundTitle");
+    var title = L("Errors:NotFoundTitle");
     ViewBag.Title = title;
 }
 <div class="row justify-content-center py-5">
@@ -11,9 +11,9 @@
             <div class="card-body text-center p-5">
                 <div class="display-4 fw-bold text-warning mb-2">@Model.HttpStatusCode</div>
                 <h1 class="h3 mb-3">@title</h1>
-                <p class="text-muted">@TemplatePrefixLocalizer.L("Errors:NotFoundMessage")</p>
+                <p class="text-muted">@L("Errors:NotFoundMessage")</p>
                 <div class="mt-4">
-                    <a class="btn btn-primary" href="@Url.Action("Index", "Home")">@TemplatePrefixLocalizer.L("Errors:BackToHome")</a>
+                    <a class="btn btn-primary" href="@Url.Action("Index", "Home")">@L("Errors:BackToHome")</a>
                 </div>
             </div>
         </div>

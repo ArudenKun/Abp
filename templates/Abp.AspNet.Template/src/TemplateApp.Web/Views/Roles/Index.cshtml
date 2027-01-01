@@ -1,6 +1,6 @@
 @using TemplateApp
 @{
-    ViewBag.Title = TemplatePrefixLocalizer.L("Roles");
+    ViewBag.Title = L("Roles");
 }
 <div id="RolesPage" class="card"
      data-create-modal-url="@Url.Action("CreateModal", "Roles")"
@@ -10,13 +10,13 @@
     <div class="card-header">
         <div class="row">
             <div class="col-md-6">
-                <h5 class="m-0">@TemplatePrefixLocalizer.L("Roles")</h5>
+                <h5 class="m-0">@L("Roles")</h5>
             </div>
             <div class="col-md-6 text-end">
                 @if (Html.IsGranted("AbpIdentity.Roles.Create"))
                 {
                     <button id="CreateRoleButton" type="button" class="btn btn-primary">
-                        <i class="@(TemplatePrefixTheme.Icon("plus"))"></i> @TemplatePrefixLocalizer.L("NewRole")
+                        <i class="@(TemplatePrefixTheme.Icon("plus"))"></i> @L("NewRole")
                     </button>
                 }
             </div>

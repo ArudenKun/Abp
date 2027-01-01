@@ -20,15 +20,15 @@
             <form id="CreateBookForm" action="@Url.Action("CreateModal", "Books")" method="post" data-check-form-on-close="true" novalidate>
                 @Html.AntiForgeryToken()
                 <div class="modal-header">
-                    <h5 class="modal-title" id="CreateBookModalLabel">@TemplatePrefixLocalizer.L("NewBook")</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@TemplatePrefixLocalizer.L("Close")"></button>
+                    <h5 class="modal-title" id="CreateBookModalLabel">@L("NewBook")</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L("Close")"></button>
                 </div>
                 <div class="modal-body">
                     @Html.AbpDynamicFormFields(Model, formOptions)
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@TemplatePrefixLocalizer.L("Cancel")</button>
-                    <button type="submit" class="btn btn-primary">@TemplatePrefixLocalizer.L("Save")</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@L("Cancel")</button>
+                    <button type="submit" class="btn btn-primary">@L("Save")</button>
                 </div>
             </form>
         </div>

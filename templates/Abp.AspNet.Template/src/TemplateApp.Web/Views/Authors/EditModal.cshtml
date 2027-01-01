@@ -8,15 +8,15 @@
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="Id" value="@Model.Id" />
                 <div class="modal-header">
-                    <h5 class="modal-title" id="EditAuthorModalLabel">@TemplatePrefixLocalizer.L("Edit")</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@TemplatePrefixLocalizer.L("Close")"></button>
+                    <h5 class="modal-title" id="EditAuthorModalLabel">@L("Edit")</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L("Close")"></button>
                 </div>
                 <div class="modal-body">
                     @Html.AbpDynamicFormFields(Model.Author)
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@TemplatePrefixLocalizer.L("Cancel")</button>
-                    <button type="submit" class="btn btn-primary">@TemplatePrefixLocalizer.L("Save")</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@L("Cancel")</button>
+                    <button type="submit" class="btn btn-primary">@L("Save")</button>
                 </div>
             </form>
         </div>

@@ -1,4 +1,5 @@
 using System;
+using TemplateApp.Localization;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
@@ -155,6 +156,7 @@ public class AccountController : AbpController
         IOptions<AbpIdentityOptions> identityOptions
     )
     {
+        LocalizationResource = typeof(TemplatePrefixResource);
         _logInManager = logInManager;
         _signInManager = signInManager;
         _accountManager = accountManager;
@@ -241,14 +243,14 @@ public class AccountController : AbpController
         var verified = await _accountManager.VerifyTwoFactorCodeAsync(state.UserId, model.Code);
         if (!verified)
         {
-            ModelState.AddModelError(string.Empty, TemplatePrefixLocalizer.L("Account:InvalidVerificationCode"));
+            ModelState.AddModelError(string.Empty, L("Account:InvalidVerificationCode"));
             return View(model);
         }
 
         var user = await _accountManager.FindByIdAsync(state.UserId);
         if (user == null || !user.IsActive)
         {
-            ModelState.AddModelError(string.Empty, TemplatePrefixLocalizer.L("Account:UserNotAvailable"));
+            ModelState.AddModelError(string.Empty, L("Account:UserNotAvailable"));
             return View(model);
         }
 
@@ -305,7 +307,7 @@ public class AccountController : AbpController
         }
 
         TempData["SuccessMessage"] =
-            TemplatePrefixLocalizer.L("Account:RegistrationSuccess");
+            L("Account:RegistrationSuccess");
         return RedirectToAction(nameof(Login));
     }
 
@@ -330,7 +332,7 @@ public class AccountController : AbpController
             return View();
         }
 
-        TempData["SuccessMessage"] = TemplatePrefixLocalizer.L("Account:EmailConfirmedSuccess");
+        TempData["SuccessMessage"] = L("Account:EmailConfirmedSuccess");
         return RedirectToAction(nameof(Login));
     }
 
@@ -365,7 +367,7 @@ public class AccountController : AbpController
         }
 
         TempData["SuccessMessage"] =
-            TemplatePrefixLocalizer.L("Account:PasswordResetEmailSent");
+            L("Account:PasswordResetEmailSent");
         return RedirectToAction(nameof(Login));
     }
 
@@ -395,7 +397,7 @@ public class AccountController : AbpController
         }
 
         TempData["SuccessMessage"] =
-            TemplatePrefixLocalizer.L("Account:PasswordResetSuccess");
+            L("Account:PasswordResetSuccess");
         return RedirectToAction(nameof(Login));
     }
 
@@ -420,7 +422,7 @@ public class AccountController : AbpController
         }
 
         TempData["SuccessMessage"] =
-            TemplatePrefixLocalizer.L("Account:ConfirmationEmailSent");
+            L("Account:ConfirmationEmailSent");
         return RedirectToAction(nameof(Login));
     }
 
@@ -485,8 +487,8 @@ public class AccountController : AbpController
         }
 
         TempData["SuccessMessage"] = result.EmailChanged
-            ? TemplatePrefixLocalizer.L("Account:ProfileUpdatedWithEmail")
-            : TemplatePrefixLocalizer.L("Account:ProfileUpdated");
+            ? L("Account:ProfileUpdatedWithEmail")
+            : L("Account:ProfileUpdated");
         return RedirectToAction(nameof(ManageProfile));
     }
 
@@ -536,7 +538,7 @@ public class AccountController : AbpController
             await _signInManager.SignInWithClaimsAsync(refreshedUser, false, identity);
         }
 
-        TempData["SuccessMessage"] = TemplatePrefixLocalizer.L("Account:PasswordChanged");
+        TempData["SuccessMessage"] = L("Account:PasswordChanged");
         return RedirectToAction(nameof(ChangePassword));
     }
 
@@ -571,13 +573,13 @@ public class AccountController : AbpController
         if (string.IsNullOrWhiteSpace(model.CurrentPassword) ||
             !await _userManager.CheckPasswordAsync(user, model.CurrentPassword))
         {
-            ModelState.AddModelError(nameof(model.CurrentPassword), TemplatePrefixLocalizer.L("Account:CurrentPasswordIncorrect"));
+            ModelState.AddModelError(nameof(model.CurrentPassword), L("Account:CurrentPasswordIncorrect"));
             return await ManageTwoFactorViewAsync(user, model);
         }
 
         if (!user.EmailConfirmed)
         {
-            ModelState.AddModelError(string.Empty, TemplatePrefixLocalizer.L("Account:ConfirmEmailBeforeTwoFactor"));
+            ModelState.AddModelError(string.Empty, L("Account:ConfirmEmailBeforeTwoFactor"));
             return await ManageTwoFactorViewAsync(user, model);
         }
 
@@ -588,7 +590,7 @@ public class AccountController : AbpController
             return await ManageTwoFactorViewAsync(user, model);
         }
 
-        TempData["SuccessMessage"] = TemplatePrefixLocalizer.L("Account:TwoFactorEnabled");
+        TempData["SuccessMessage"] = L("Account:TwoFactorEnabled");
         return RedirectToAction(nameof(ManageTwoFactor));
     }
 
@@ -604,7 +606,7 @@ public class AccountController : AbpController
         if (string.IsNullOrWhiteSpace(model.CurrentPassword) ||
             !await _userManager.CheckPasswordAsync(user, model.CurrentPassword))
         {
-            ModelState.AddModelError(nameof(model.CurrentPassword), TemplatePrefixLocalizer.L("Account:CurrentPasswordIncorrect"));
+            ModelState.AddModelError(nameof(model.CurrentPassword), L("Account:CurrentPasswordIncorrect"));
             return await ManageTwoFactorViewAsync(user, model);
         }
 
@@ -615,7 +617,7 @@ public class AccountController : AbpController
             return await ManageTwoFactorViewAsync(user, model);
         }
 
-        TempData["SuccessMessage"] = TemplatePrefixLocalizer.L("Account:TwoFactorDisabled");
+        TempData["SuccessMessage"] = L("Account:TwoFactorDisabled");
         return RedirectToAction(nameof(ManageTwoFactor));
     }
 
@@ -677,19 +679,19 @@ public class AccountController : AbpController
             case IdentityLoginResultType.LockedOut:
                 ModelState.AddModelError(
                     string.Empty,
-                    TemplatePrefixLocalizer.L("Account:LockedOut")
+                    L("Account:LockedOut")
                 );
                 break;
             case IdentityLoginResultType.UserIsNotActive:
-                ModelState.AddModelError(string.Empty, TemplatePrefixLocalizer.L("Account:UserNotActive"));
+                ModelState.AddModelError(string.Empty, L("Account:UserNotActive"));
                 break;
             case IdentityLoginResultType.UserEmailIsNotConfirmed:
-                ModelState.AddModelError(string.Empty, TemplatePrefixLocalizer.L("Account:EmailNotConfirmed"));
+                ModelState.AddModelError(string.Empty, L("Account:EmailNotConfirmed"));
                 break;
             case IdentityLoginResultType.InvalidPassword:
             case IdentityLoginResultType.InvalidUserNameOrEmailAddress:
             default:
-                ModelState.AddModelError(string.Empty, TemplatePrefixLocalizer.L("Account:InvalidCredentials"));
+                ModelState.AddModelError(string.Empty, L("Account:InvalidCredentials"));
                 break;
         }
     }

@@ -1,32 +1,32 @@
 @model Volo.Abp.AuditLogging.AuditLogDetailDto
 @using Abp.AspNet.SampleApp
 @{
-    ViewBag.Title = SampleAppLocalizer.L("AuditLogs:DetailsTitle");
+    ViewBag.Title = L("AuditLogs:DetailsTitle");
 }
 <div class="card shadow-sm mb-3">
     <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="card-title mb-0">@SampleAppLocalizer.L("AuditLogs:DetailsTitle")</h5>
-        <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Index", "AuditLogs")">@SampleAppLocalizer.L("AuditLogs:Back")</a>
+        <h5 class="card-title mb-0">@L("AuditLogs:DetailsTitle")</h5>
+        <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Index", "AuditLogs")">@L("AuditLogs:Back")</a>
     </div>
     <div class="card-body">
         <dl class="row mb-0">
-            <dt class="col-md-3">@SampleAppLocalizer.L("AuditLogs:Time")</dt><dd class="col-md-9">@Model.ExecutionTime.ToString("yyyy-MM-dd HH:mm:ss")</dd>
-            <dt class="col-md-3">@SampleAppLocalizer.L("AuditLogs:Application")</dt><dd class="col-md-9">@Model.ApplicationName</dd>
-            <dt class="col-md-3">@SampleAppLocalizer.L("AuditLogs:User")</dt><dd class="col-md-9">@Model.UserName @(Model.UserId.HasValue ? "(" + Model.UserId + ")" : "")</dd>
-            <dt class="col-md-3">@SampleAppLocalizer.L("AuditLogs:Method")</dt><dd class="col-md-9">@Model.HttpMethod</dd>
-            <dt class="col-md-3">@SampleAppLocalizer.L("AuditLogs:Url")</dt><dd class="col-md-9 text-break">@Model.Url</dd>
-            <dt class="col-md-3">@SampleAppLocalizer.L("AuditLogs:StatusDuration")</dt><dd class="col-md-9">@Model.HttpStatusCode / @Model.ExecutionDuration ms</dd>
-            <dt class="col-md-3">@SampleAppLocalizer.L("AuditLogs:Client")</dt><dd class="col-md-9">@Model.ClientIpAddress @Model.ClientName</dd>
-            <dt class="col-md-3">@SampleAppLocalizer.L("AuditLogs:Browser")</dt><dd class="col-md-9 text-break">@Model.BrowserInfo</dd>
+            <dt class="col-md-3">@L("AuditLogs:Time")</dt><dd class="col-md-9">@Model.ExecutionTime.ToString("yyyy-MM-dd HH:mm:ss")</dd>
+            <dt class="col-md-3">@L("AuditLogs:Application")</dt><dd class="col-md-9">@Model.ApplicationName</dd>
+            <dt class="col-md-3">@L("AuditLogs:User")</dt><dd class="col-md-9">@Model.UserName @(Model.UserId.HasValue ? "(" + Model.UserId + ")" : "")</dd>
+            <dt class="col-md-3">@L("AuditLogs:Method")</dt><dd class="col-md-9">@Model.HttpMethod</dd>
+            <dt class="col-md-3">@L("AuditLogs:Url")</dt><dd class="col-md-9 text-break">@Model.Url</dd>
+            <dt class="col-md-3">@L("AuditLogs:StatusDuration")</dt><dd class="col-md-9">@Model.HttpStatusCode / @Model.ExecutionDuration ms</dd>
+            <dt class="col-md-3">@L("AuditLogs:Client")</dt><dd class="col-md-9">@Model.ClientIpAddress @Model.ClientName</dd>
+            <dt class="col-md-3">@L("AuditLogs:Browser")</dt><dd class="col-md-9 text-break">@Model.BrowserInfo</dd>
         </dl>
     </div>
 </div>
 
 <div class="card shadow-sm mb-3">
-    <div class="card-header"><h5 class="card-title mb-0">@SampleAppLocalizer.L("AuditLogs:Actions")</h5></div>
+    <div class="card-header"><h5 class="card-title mb-0">@L("AuditLogs:Actions")</h5></div>
     <div class="card-body table-responsive">
         <table class="table table-sm align-middle">
-            <thead><tr><th>@SampleAppLocalizer.L("AuditLogs:Actions")</th><th>@SampleAppLocalizer.L("AuditLogs:Service")</th><th>@SampleAppLocalizer.L("AuditLogs:Method")</th><th>@SampleAppLocalizer.L("AuditLogs:Duration")</th><th>@SampleAppLocalizer.L("AuditLogs:Parameters")</th></tr></thead>
+            <thead><tr><th>@L("AuditLogs:Actions")</th><th>@L("AuditLogs:Service")</th><th>@L("AuditLogs:Method")</th><th>@L("AuditLogs:Duration")</th><th>@L("AuditLogs:Parameters")</th></tr></thead>
             <tbody>
             @foreach (var action in Model.Actions)
             {
@@ -44,13 +44,13 @@
 </div>
 
 <div class="card shadow-sm mb-3">
-    <div class="card-header"><h5 class="card-title mb-0">@SampleAppLocalizer.L("AuditLogs:EntityChanges")</h5></div>
+    <div class="card-header"><h5 class="card-title mb-0">@L("AuditLogs:EntityChanges")</h5></div>
     <div class="card-body table-responsive">
         @foreach (var change in Model.EntityChanges)
         {
             <h6>@change.ChangeType — @change.EntityTypeFullName (@change.EntityId)</h6>
             <table class="table table-sm">
-                <thead><tr><th>@SampleAppLocalizer.L("AuditLogs:Property")</th><th>@SampleAppLocalizer.L("AuditLogs:Original")</th><th>@SampleAppLocalizer.L("AuditLogs:New")</th></tr></thead>
+                <thead><tr><th>@L("AuditLogs:Property")</th><th>@L("AuditLogs:Original")</th><th>@L("AuditLogs:New")</th></tr></thead>
                 <tbody>
                 @foreach (var property in change.PropertyChanges)
                 {
@@ -65,7 +65,7 @@
 @if (!string.IsNullOrWhiteSpace(Model.Exceptions) || !string.IsNullOrWhiteSpace(Model.Comments))
 {
     <div class="card shadow-sm mb-3">
-        <div class="card-header"><h5 class="card-title mb-0">@SampleAppLocalizer.L("AuditLogs:ExceptionsComments")</h5></div>
+        <div class="card-header"><h5 class="card-title mb-0">@L("AuditLogs:ExceptionsComments")</h5></div>
         <div class="card-body">
             @if (!string.IsNullOrWhiteSpace(Model.Comments))
             {

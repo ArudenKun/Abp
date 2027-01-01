@@ -2,35 +2,35 @@
 @using Abp.AspNet.SampleApp
 @{
     Layout = Html.GetThemeLayout(StandardLayouts.Account);
-    ViewBag.Title = SampleAppLocalizer.L("Login");
+    ViewBag.Title = L("Login");
 }
 <div class="card shadow-sm rounded mb-3">
     <div class="card-body px-5">
-        <h5 class="card-title mb-4">@SampleAppLocalizer.L("Login")</h5>
+        <h5 class="card-title mb-4">@L("Login")</h5>
         @using (Html.BeginForm("Login", "Account", FormMethod.Post))
         {
             @Html.AntiForgeryToken()
             @Html.Hidden("returnUrl", ViewBag.ReturnUrl as string)
             @Html.ValidationSummary(true, null, new { @class = "text-danger" })
             <div class="mb-3">
-                <label class="form-label" for="UserName">@SampleAppLocalizer.L("Account:UserName")</label>
+                <label class="form-label" for="UserName">@L("Account:UserName")</label>
                 @Html.TextBoxFor(m => m.UserName, new { @class = "form-control", autofocus = "autofocus", autocomplete = "username" })
                 @Html.ValidationMessageFor(m => m.UserName, null, new { @class = "text-danger" })
             </div>
             <div class="mb-3">
-                <label class="form-label" for="Password">@SampleAppLocalizer.L("Account:Password")</label>
+                <label class="form-label" for="Password">@L("Account:Password")</label>
                 @Html.PasswordFor(m => m.Password, new { @class = "form-control", autocomplete = "current-password" })
                 @Html.ValidationMessageFor(m => m.Password, null, new { @class = "text-danger" })
             </div>
             <div class="form-check mb-3">
                 @Html.CheckBoxFor(m => m.RememberMe, new { @class = "form-check-input" })
-                <label class="form-check-label" for="RememberMe">@SampleAppLocalizer.L("RememberMe")</label>
+                <label class="form-check-label" for="RememberMe">@L("RememberMe")</label>
             </div>
-            <button type="submit" class="btn btn-primary w-100">@SampleAppLocalizer.L("Login")</button>
+            <button type="submit" class="btn btn-primary w-100">@L("Login")</button>
         }
         <div class="d-flex justify-content-between mt-3 small">
-            <a href="@Url.Action("ForgotPassword", "Account")">@SampleAppLocalizer.L("Account:ForgotPassword")</a>
-            <a href="@Url.Action("Register", "Account")">@SampleAppLocalizer.L("Account:CreateAccount")</a>
+            <a href="@Url.Action("ForgotPassword", "Account")">@L("Account:ForgotPassword")</a>
+            <a href="@Url.Action("Register", "Account")">@L("Account:CreateAccount")</a>
         </div>
     </div>
 </div>

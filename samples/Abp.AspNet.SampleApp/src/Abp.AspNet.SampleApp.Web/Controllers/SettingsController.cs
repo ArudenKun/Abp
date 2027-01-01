@@ -1,3 +1,4 @@
+using Abp.AspNet.SampleApp.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -35,6 +36,7 @@ public class SettingsController : AbpController
 
     public SettingsController(ISettingAppService settingAppService)
     {
+        LocalizationResource = typeof(SampleAppResource);
         _settingAppService = Check.NotNull(settingAppService, nameof(settingAppService));
     }
 
@@ -122,7 +124,7 @@ public class SettingsController : AbpController
             }
         }
 
-        TempData["SuccessMessage"] = SampleAppLocalizer.L("Settings:Updated");
+        TempData["SuccessMessage"] = L("Settings:Updated");
         return RedirectToAction(nameof(Index));
     }
 

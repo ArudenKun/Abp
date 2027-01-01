@@ -2,38 +2,38 @@
 @using Abp.AspNet.SampleApp
 @{
     Layout = Html.GetThemeLayout(StandardLayouts.Account);
-    ViewBag.Title = SampleAppLocalizer.L("Account:ProfileTitle");
+    ViewBag.Title = L("Account:ProfileTitle");
 }
 <div class="card shadow-sm rounded mb-3">
     <div class="card-body px-5">
-        <h5 class="card-title mb-3">@SampleAppLocalizer.L("Account:ProfileTitle")</h5>
+        <h5 class="card-title mb-3">@L("Account:ProfileTitle")</h5>
         @using (Html.BeginForm("ManageProfile", "Account", FormMethod.Post))
         {
             @Html.AntiForgeryToken()
             @Html.ValidationSummary(true, null, new { @class = "text-danger" })
             <div class="row">
                 <div class="col-md-6 mb-3">
-                    <label class="form-label" for="Name">@SampleAppLocalizer.L("Name")</label>
+                    <label class="form-label" for="Name">@L("Name")</label>
                     @Html.TextBoxFor(m => m.Name, new { @class = "form-control" })
                     @Html.ValidationMessageFor(m => m.Name, null, new { @class = "text-danger" })
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label class="form-label" for="Surname">@SampleAppLocalizer.L("Account:Surname")</label>
+                    <label class="form-label" for="Surname">@L("Account:Surname")</label>
                     @Html.TextBoxFor(m => m.Surname, new { @class = "form-control" })
                 </div>
             </div>
             <div class="mb-3">
-                <label class="form-label" for="Email">@SampleAppLocalizer.L("Account:Email")</label>
+                <label class="form-label" for="Email">@L("Account:Email")</label>
                 @Html.TextBoxFor(m => m.Email, new { @class = "form-control", type = "email" })
                 @Html.ValidationMessageFor(m => m.Email, null, new { @class = "text-danger" })
             </div>
-            <button type="submit" class="btn btn-primary">@SampleAppLocalizer.L("Account:SaveChanges")</button>
+            <button type="submit" class="btn btn-primary">@L("Account:SaveChanges")</button>
         }
         <hr />
         <div class="d-flex gap-2 flex-wrap">
-            <a class="btn btn-outline-secondary" href="@Url.Action("ChangePassword", "Account")">@SampleAppLocalizer.L("Account:ChangePassword")</a>
-            <a class="btn btn-outline-secondary" href="@Url.Action("ManageTwoFactor", "Account")">@SampleAppLocalizer.L("Account:ManageTwoFactor")</a>
-            <a class="btn btn-outline-secondary" href="@Url.Action("ResendEmailConfirmation", "Account")">@SampleAppLocalizer.L("Account:ResendEmailConfirmation")</a>
+            <a class="btn btn-outline-secondary" href="@Url.Action("ChangePassword", "Account")">@L("Account:ChangePassword")</a>
+            <a class="btn btn-outline-secondary" href="@Url.Action("ManageTwoFactor", "Account")">@L("Account:ManageTwoFactor")</a>
+            <a class="btn btn-outline-secondary" href="@Url.Action("ResendEmailConfirmation", "Account")">@L("Account:ResendEmailConfirmation")</a>
         </div>
     </div>
 </div>

@@ -2,7 +2,7 @@
 @model Volo.Abp.AspNet.Mvc.ExceptionHandling.AbpMvcErrorViewModel
 @{
     Layout = Html.GetThemeLayout(StandardLayouts.Empty);
-    var title = TemplatePrefixLocalizer.L("Errors:InternalServerTitle");
+    var title = L("Errors:InternalServerTitle");
     var errorMessage = Model.ErrorInfo?.Message;
     var errorDetails = Model.ErrorInfo?.Details;
     ViewBag.Title = title;
@@ -23,10 +23,10 @@
                 }
                 else
                 {
-                    <p class="text-muted">@TemplatePrefixLocalizer.L("Errors:InternalServerMessage")</p>
+                    <p class="text-muted">@L("Errors:InternalServerMessage")</p>
                 }
                 <div class="mt-4">
-                    <a class="btn btn-primary" href="@Url.Action("Index", "Home")">@TemplatePrefixLocalizer.L("Errors:BackToHome")</a>
+                    <a class="btn btn-primary" href="@Url.Action("Index", "Home")">@L("Errors:BackToHome")</a>
                 </div>
             </div>
         </div>
