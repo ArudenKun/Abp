@@ -9,6 +9,7 @@ using Volo.Abp;
 using Volo.Abp.AspNet;
 using Volo.Abp.AspNet.ExceptionHandling;
 using Volo.Abp.AspNet.Mvc.Extensions;
+using Volo.Abp.AspNet.Mvc.UI.Theme.Shared;
 using Volo.Abp.AspNet.Owin.Web;
 
 namespace Volo.Abp.AspNet.Mvc.ExceptionHandling;
@@ -23,13 +24,16 @@ public class AbpMvcWebErrorHandler : IAbpWebErrorHandler
 {
     private readonly IServiceProvider _serviceProvider;
     private readonly AbpAspNetMvcOptions _options;
+    private readonly AbpErrorPageOptions _errorPageOptions;
 
     public AbpMvcWebErrorHandler(
         IServiceProvider serviceProvider,
-        IOptions<AbpAspNetMvcOptions> options)
+        IOptions<AbpAspNetMvcOptions> options,
+        IOptions<AbpErrorPageOptions> errorPageOptions)
     {
         _serviceProvider = serviceProvider;
         _options = options.Value;
+        _errorPageOptions = errorPageOptions.Value;
     }
 
     public virtual bool TryHandle(HttpContextBase httpContext, Exception exception)
@@ -54,9 +58,12 @@ public class AbpMvcWebErrorHandler : IAbpWebErrorHandler
         var statusCode = statusCodeFinder?.GetStatusCode(null, exception)
                          ?? HttpStatusCode.InternalServerError;
 
-        // Only HTML not-found and server-error pages are handled globally. Other status codes
-        // (for example 401/403) keep their existing pipeline behavior.
-        if (statusCode != HttpStatusCode.NotFound && (int)statusCode < 500)
+        // Handle HTML not-found, server-error and explicitly mapped status pages globally.
+        // Other status codes (for example 401/403 without a mapping) keep existing behavior.
+        var isMappedStatus = _errorPageOptions.GetErrorViewUrl((int)statusCode) != null;
+        if (statusCode != HttpStatusCode.NotFound &&
+            (int)statusCode < 500 &&
+            !isMappedStatus)
         {
             return false;
         }
@@ -70,9 +77,21 @@ public class AbpMvcWebErrorHandler : IAbpWebErrorHandler
             httpContext.Items[AbpAspNetConsts.ExceptionLoggedItemsKey] = true;
         }
 
-        var targetPath = statusCode == HttpStatusCode.NotFound
-            ? _options.NotFoundPagePath
-            : _options.ErrorPagePath;
+        var statusCodeValue = (int)statusCode;
+        var hasCustomView = _errorPageOptions.GetErrorViewUrl(statusCodeValue) != null;
+        string targetPath;
+        if (statusCode == HttpStatusCode.NotFound && !hasCustomView)
+        {
+            targetPath = _options.NotFoundPagePath;
+        }
+        else
+        {
+            var separator = _options.ErrorPagePath.Contains("?") ? "&" : "?";
+            targetPath = _options.ErrorPagePath +
+                         separator +
+                         "httpStatusCode=" +
+                         statusCodeValue.ToString();
+        }
 
         try
         {

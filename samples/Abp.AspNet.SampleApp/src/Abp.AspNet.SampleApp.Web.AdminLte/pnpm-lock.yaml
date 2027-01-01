@@ -86,6 +86,9 @@ importers:
       jquery-validation:
         specifier: 1.20.0
         version: 1.20.0(jquery@3.7.1)
+      lodash:
+        specifier: 4.17.21
+        version: 4.17.21
       luxon:
         specifier: 3.7.2
         version: 3.7.2
@@ -655,6 +658,9 @@ packages:
   liftoff@5.0.1:
     resolution: {integrity: sha512-wwLXMbuxSF8gMvubFcFRp56lkFV69twvbU5vDPbaw+Q+/rF8j0HKjGbIdlSi+LuJm9jf7k9PB+nTxnsLMPcv2Q==}
     engines: {node: '>=10.13.0'}
+
+  lodash@4.17.21:
+    resolution: {integrity: sha512-v2kDEe57lecTulaDIuNTPy3Ry4gLGJ6Z1O3vE1krgXZNrsQ+LFTGHVxVjcXPs17LhbZVGedAJv8XZ1tvj5FvSg==}
 
   luxon@3.7.2:
     resolution: {integrity: sha512-vtEhXh/gNjI9Yg1u4jX/0YVPMvxzHuGgCm6tC5kZyb08yjGWGnqAjGJvcXbqQR2P3MyMEFnRbpcdFS6PBcLqew==}
@@ -1596,6 +1602,8 @@ snapshots:
       is-plain-object: 5.1.0
       rechoir: 0.8.0
       resolve: 1.22.14
+
+  lodash@4.17.21: {}
 
   luxon@3.7.2: {}
 

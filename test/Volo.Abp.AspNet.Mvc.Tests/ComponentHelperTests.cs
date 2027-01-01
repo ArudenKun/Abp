@@ -287,6 +287,7 @@ public class ComponentHelperTests
             Hover = true,
             Bordered = true,
             Small = true,
+            Responsive = true,
             Caption = "Books"
         }))
         {
@@ -449,5 +450,140 @@ public class ComponentHelperTests
         ).ToHtmlString();
         Assert.Contains("data-bs-slide-to=\"1\"", explicitActive);
         Assert.Contains("active", explicitActive);
+    }
+
+    [Fact]
+    public void AbpBorder_Should_Match_Abp_Border_TagHelper_Mapping()
+    {
+        var (html, _) = CreateHtmlHelper();
+
+        Assert.Equal("border", html.AbpBorderClass(AbpBorderType.Default));
+        Assert.Equal("border-0", html.AbpBorderClass(AbpBorderType._0));
+        Assert.Equal("border border-primary", html.AbpBorderClass(AbpBorderType.Primary));
+        Assert.Equal("border-0 border-primary", html.AbpBorderClass(AbpBorderType.Primary_0));
+        Assert.Equal("border-top", html.AbpBorderClass(AbpBorderType.Top));
+        Assert.Equal("border-top-0 border-danger", html.AbpBorderClass(AbpBorderType.Top_Danger_0));
+        Assert.Equal("border-right", html.AbpBorderClass(AbpBorderType.Right));
+        Assert.Equal("border-left", html.AbpBorderClass(AbpBorderType.Left));
+        Assert.Equal("border-bottom border-white", html.AbpBorderClass(AbpBorderType.Bottom_White));
+
+        var markup = html.AbpBorder(
+            "Boxed",
+            AbpBorderType.Top_Primary_0,
+            "div",
+            new Dictionary<string, string> { ["id"] = "border-box" }
+        ).ToHtmlString();
+
+        Assert.Contains("<div", markup);
+        Assert.Contains("border-top-0", markup);
+        Assert.Contains("border-primary", markup);
+        Assert.Contains("id=\"border-box\"", markup);
+        Assert.Contains(">Boxed</div>", markup);
+    }
+
+    [Fact]
+    public void AlertLink_ButtonBusyText_And_Table_Options_Should_Render()
+    {
+        var (html, writer) = CreateHtmlHelper();
+
+        var link = html.AbpAlertLink("details", "/details", new Dictionary<string, string>
+        {
+            ["target"] = "_blank"
+        }).ToHtmlString();
+        Assert.Contains("class=\"alert-link", link);
+        Assert.Contains("href=\"/details\"", link);
+        Assert.Contains("target=\"_blank\"", link);
+        Assert.Contains(">details</a>", link);
+
+        var button = html.AbpButton("Save", busyText: "Saving...").ToHtmlString();
+        Assert.Contains("data-busy-text=\"Saving...\"", button);
+
+        using (html.AbpTable(new AbpTableOptions
+        {
+            ResponsiveMd = true,
+            DarkTheme = true,
+            BorderStyle = AbpTableBorderStyle.Borderless,
+            StripedRows = true,
+            HoverableRows = true,
+            Small = true,
+            Headers = { "Name", "Price" }
+        }))
+        {
+            writer.Write("<tr><td>Dune</td></tr>");
+        }
+
+        var table = writer.ToString();
+        Assert.Contains("<div class=\"table-responsive-md\">", table);
+        Assert.Contains("table-dark", table);
+        Assert.Contains("table-borderless", table);
+        Assert.Contains("table-striped", table);
+        Assert.Contains("table-hover", table);
+        Assert.Contains("table-sm", table);
+        Assert.Contains("<thead><tr><th>Name</th><th>Price</th></tr></thead>", table);
+    }
+
+    [Fact]
+    public void AbpCard_Color_And_Margin_Options_Should_Render()
+    {
+        var (html, writer) = CreateHtmlHelper();
+
+        using (html.AbpCard(new AbpCardOptions
+        {
+            Title = "Colored",
+            Background = AbpCardBackgroundType.Success,
+            TextColor = AbpCardTextColorType.White,
+            Border = AbpCardBorderColorType.Dark,
+            AddMarginBottomClass = false
+        }))
+        {
+            writer.Write("body");
+        }
+
+        var markup = writer.ToString();
+        Assert.Contains("bg-success", markup);
+        Assert.Contains("text-white", markup);
+        Assert.Contains("border-dark", markup);
+        Assert.DoesNotContain("mb-3", markup);
+
+        writer.GetStringBuilder().Clear();
+        using (html.AbpCard())
+        {
+            writer.Write("default");
+        }
+
+        Assert.Contains("mb-3", writer.ToString());
+    }
+
+    [Fact]
+    public void AbpModal_StaticBackdrop_Fullscreen_And_Footer_Buttons_Should_Render()
+    {
+        var (html, writer) = CreateHtmlHelper();
+
+        using (html.AbpModal(new AbpModalOptions
+        {
+            Id = "confirm-modal",
+            Title = "Confirm",
+            Size = AbpModalSize.FullscreenMdDown,
+            StaticBackdrop = true,
+            Buttons = AbpModalButtons.Save | AbpModalButtons.Close,
+            ButtonAlignment = AbpModalButtonAlignment.Between
+        }))
+        {
+            writer.Write("content");
+        }
+
+        var modal = writer.ToString();
+        Assert.Contains("id=\"confirm-modal\"", modal);
+        Assert.Contains("role=\"dialog\"", modal);
+        Assert.Contains("role=\"document\"", modal);
+        Assert.Contains("data-bs-backdrop=\"static\"", modal);
+        Assert.Contains("modal-fullscreen-md-down", modal);
+        Assert.Contains("modal-footer", modal);
+        Assert.Contains("justify-content-between", modal);
+        Assert.Contains("data-bs-dismiss=\"modal\"", modal);
+        Assert.Contains("type=\"submit\"", modal);
+        Assert.Contains("btn-primary", modal);
+        Assert.Contains("Close", modal);
+        Assert.Contains("Save", modal);
     }
 }

@@ -68,6 +68,119 @@ public static class AbpHtmlHelperComponentExtensions
         return new HtmlString(badge.ToString());
     }
 
+    public static IHtmlString AbpAlertLink(
+        this HtmlHelper htmlHelper,
+        string text,
+        string url,
+        IDictionary<string, string>? htmlAttributes = null)
+    {
+        Check.NotNullOrWhiteSpace(url, nameof(url));
+
+        var link = new TagBuilder("a");
+        link.AddCssClass("alert-link");
+        link.MergeAttribute("href", url);
+        MergeAttributes(link, htmlAttributes);
+        link.InnerHtml = Encode(text);
+        return new HtmlString(link.ToString());
+    }
+
+    public static string AbpBorderClass(
+        this HtmlHelper htmlHelper,
+        AbpBorderType border)
+    {
+        return AbpBorderClass(border);
+    }
+
+    public static string AbpBorderClass(AbpBorderType border)
+    {
+        var value = border.ToString().ToLowerInvariant();
+        var classes = new List<string>
+        {
+            "border" + GetBorderDirection(value) + (value.Contains("_0") ? "-0" : string.Empty)
+        };
+
+        foreach (var color in new[]
+                 {
+                     "primary", "secondary", "success", "danger", "warning", "info", "light", "dark", "white"
+                 })
+        {
+            if (value.Contains(color))
+            {
+                classes.Add("border-" + color);
+                break;
+            }
+        }
+
+        return string.Join(" ", classes);
+    }
+
+    public static IHtmlString AbpBorder(
+        this HtmlHelper htmlHelper,
+        string? content,
+        AbpBorderType border = AbpBorderType.Default,
+        string tagName = "span",
+        IDictionary<string, string>? htmlAttributes = null)
+    {
+        return RenderBorder(content, border, tagName, htmlAttributes);
+    }
+
+    public static IHtmlString AbpBorder(
+        this HtmlHelper htmlHelper,
+        AbpBorderType border,
+        string? content = null,
+        string tagName = "span",
+        IDictionary<string, string>? htmlAttributes = null)
+    {
+        return RenderBorder(content, border, tagName, htmlAttributes);
+    }
+
+    private static IHtmlString RenderBorder(
+        string? content,
+        AbpBorderType border,
+        string tagName,
+        IDictionary<string, string>? htmlAttributes)
+    {
+        Check.NotNullOrWhiteSpace(tagName, nameof(tagName));
+
+        var tag = new TagBuilder(tagName);
+        foreach (var cssClass in AbpBorderClass(border).Split(
+                     new[] { ' ' },
+                     StringSplitOptions.RemoveEmptyEntries
+                 ))
+        {
+            tag.AddCssClass(cssClass);
+        }
+
+        MergeAttributes(tag, htmlAttributes);
+        tag.InnerHtml = Encode(content);
+        return new HtmlString(tag.ToString());
+    }
+
+    private static string GetBorderDirection(string value)
+    {
+        if (value.Contains("top"))
+        {
+            return "-top";
+        }
+
+        if (value.Contains("right"))
+        {
+            return "-right";
+        }
+
+        if (value.Contains("left"))
+        {
+            return "-left";
+        }
+
+        if (value.Contains("bottom"))
+        {
+            return "-bottom";
+        }
+
+        return string.Empty;
+    }
+
     public static IHtmlString AbpButton(
         this HtmlHelper htmlHelper,
         string text,
@@ -76,7 +189,8 @@ public static class AbpHtmlHelperComponentExtensions
         bool block = false,
         string? iconClass = null,
         bool disabled = false,
-        IDictionary<string, string>? htmlAttributes = null)
+        IDictionary<string, string>? htmlAttributes = null,
+        string? busyText = null)
     {
         var button = new TagBuilder("button");
         button.AddCssClass("btn");
@@ -85,6 +199,11 @@ public static class AbpHtmlHelperComponentExtensions
         if (disabled)
         {
             button.MergeAttribute("disabled", "disabled");
+        }
+
+        if (!string.IsNullOrWhiteSpace(busyText))
+        {
+            button.MergeAttribute("data-busy-text", busyText);
         }
 
         button.MergeAttribute("type", "button", false);
@@ -599,9 +718,10 @@ public static class AbpHtmlHelperComponentExtensions
         Check.NotNull(htmlHelper, nameof(htmlHelper));
         options ??= new AbpTableOptions();
         var writer = htmlHelper.ViewContext.Writer;
-        if (options.Responsive)
+        var responsiveClass = GetTableResponsiveClass(options);
+        if (!string.IsNullOrWhiteSpace(responsiveClass))
         {
-            writer.Write("<div class=\"table-responsive\">");
+            writer.Write("<div class=\"" + responsiveClass + "\">");
         }
 
         var table = new TagBuilder("table");
@@ -616,14 +736,19 @@ public static class AbpHtmlHelperComponentExtensions
             table.AddCssClass("table-hover");
         }
 
-        if (options.Bordered)
+        if (options.Bordered || options.BorderStyle == AbpTableBorderStyle.Bordered)
         {
             table.AddCssClass("table-bordered");
         }
 
-        if (options.Borderless)
+        if (options.Borderless || options.BorderStyle == AbpTableBorderStyle.Borderless)
         {
             table.AddCssClass("table-borderless");
+        }
+
+        if (options.DarkTheme)
+        {
+            table.AddCssClass("table-dark");
         }
 
         if (options.Small)
@@ -661,11 +786,41 @@ public static class AbpHtmlHelperComponentExtensions
         return new AbpHtmlContainer(() =>
         {
             writer.Write("</tbody></table>");
-            if (options.Responsive)
+            if (!string.IsNullOrWhiteSpace(responsiveClass))
             {
                 writer.Write("</div>");
             }
         });
+    }
+
+    private static string? GetTableResponsiveClass(AbpTableOptions options)
+    {
+        if (options.Responsive)
+        {
+            return "table-responsive";
+        }
+
+        if (options.ResponsiveSm)
+        {
+            return "table-responsive-sm";
+        }
+
+        if (options.ResponsiveMd)
+        {
+            return "table-responsive-md";
+        }
+
+        if (options.ResponsiveLg)
+        {
+            return "table-responsive-lg";
+        }
+
+        if (options.ResponsiveXl)
+        {
+            return "table-responsive-xl";
+        }
+
+        return null;
     }
 
     public static IDisposable AbpButtonGroup(
@@ -1052,6 +1207,26 @@ public static class AbpHtmlHelperComponentExtensions
         var writer = htmlHelper.ViewContext.Writer;
         var card = new TagBuilder("div");
         card.AddCssClass("card");
+        if (options.AddMarginBottomClass)
+        {
+            card.AddCssClass("mb-3");
+        }
+
+        if (options.Background != AbpCardBackgroundType.Default)
+        {
+            card.AddCssClass("bg-" + options.Background.ToString().ToLowerInvariant());
+        }
+
+        if (options.TextColor != AbpCardTextColorType.Default)
+        {
+            card.AddCssClass("text-" + options.TextColor.ToString().ToLowerInvariant());
+        }
+
+        if (options.Border != AbpCardBorderColorType.Default)
+        {
+            card.AddCssClass("border-" + options.Border.ToString().ToLowerInvariant());
+        }
+
         if (!string.IsNullOrWhiteSpace(options.CssClass))
         {
             card.AddCssClass(options.CssClass);
@@ -1101,7 +1276,13 @@ public static class AbpHtmlHelperComponentExtensions
         modal.AddCssClass("fade");
         modal.MergeAttribute("id", options.Id);
         modal.MergeAttribute("tabindex", "-1");
+        modal.MergeAttribute("role", "dialog");
         modal.MergeAttribute("aria-hidden", "true");
+        if (options.StaticBackdrop)
+        {
+            modal.MergeAttribute("data-bs-backdrop", "static");
+        }
+
         if (!string.IsNullOrWhiteSpace(options.CssClass))
         {
             modal.AddCssClass(options.CssClass);
@@ -1109,17 +1290,11 @@ public static class AbpHtmlHelperComponentExtensions
 
         var dialog = new TagBuilder("div");
         dialog.AddCssClass("modal-dialog");
-        if (options.Size == AbpModalSize.Small)
+        dialog.MergeAttribute("role", "document");
+        var sizeClass = GetModalSizeClass(options.Size);
+        if (!string.IsNullOrWhiteSpace(sizeClass))
         {
-            dialog.AddCssClass("modal-sm");
-        }
-        else if (options.Size == AbpModalSize.Large)
-        {
-            dialog.AddCssClass("modal-lg");
-        }
-        else if (options.Size == AbpModalSize.ExtraLarge)
-        {
-            dialog.AddCssClass("modal-xl");
+            dialog.AddCssClass(sizeClass);
         }
 
         if (options.Centered)
@@ -1157,15 +1332,93 @@ public static class AbpHtmlHelperComponentExtensions
         return new AbpHtmlContainer(() =>
         {
             writer.Write("</div>");
-            if (!string.IsNullOrWhiteSpace(options.FooterHtml))
+            var hasButtons = options.Buttons != AbpModalButtons.None;
+            if (!string.IsNullOrWhiteSpace(options.FooterHtml) || hasButtons)
             {
-                writer.Write("<div class=\"modal-footer\">");
-                writer.Write(options.FooterHtml);
-                writer.Write("</div>");
+                var footer = new TagBuilder("div");
+                footer.AddCssClass("modal-footer");
+                if (options.ButtonAlignment != AbpModalButtonAlignment.Default)
+                {
+                    footer.AddCssClass(
+                        "justify-content-" + options.ButtonAlignment.ToString().ToLowerInvariant()
+                    );
+                }
+
+                var footerContent = new StringBuilder();
+                if (hasButtons)
+                {
+                    footerContent.Append(BuildModalButtons(options));
+                }
+
+                if (!string.IsNullOrWhiteSpace(options.FooterHtml))
+                {
+                    footerContent.Append(options.FooterHtml);
+                }
+
+                footer.InnerHtml = footerContent.ToString();
+                writer.Write(footer.ToString());
             }
 
             writer.Write("</div></div></div>");
         });
+    }
+
+    private static string GetModalSizeClass(AbpModalSize size)
+    {
+        switch (size)
+        {
+            case AbpModalSize.Small:
+                return "modal-sm";
+            case AbpModalSize.Large:
+                return "modal-lg";
+            case AbpModalSize.ExtraLarge:
+                return "modal-xl";
+            case AbpModalSize.Fullscreen:
+                return "modal-fullscreen";
+            case AbpModalSize.FullscreenSmDown:
+                return "modal-fullscreen-sm-down";
+            case AbpModalSize.FullscreenMdDown:
+                return "modal-fullscreen-md-down";
+            case AbpModalSize.FullscreenLgDown:
+                return "modal-fullscreen-lg-down";
+            case AbpModalSize.FullscreenXlDown:
+                return "modal-fullscreen-xl-down";
+            case AbpModalSize.FullscreenXxlDown:
+                return "modal-fullscreen-xxl-down";
+            default:
+                return string.Empty;
+        }
+    }
+
+    private static string BuildModalButtons(AbpModalOptions options)
+    {
+        var builder = new StringBuilder();
+        var buttons = options.Buttons;
+
+        if ((buttons & (AbpModalButtons.Cancel | AbpModalButtons.Close)) != 0)
+        {
+            var isClose = (buttons & AbpModalButtons.Close) != 0 &&
+                          (buttons & AbpModalButtons.Cancel) == 0;
+            var button = new TagBuilder("button");
+            button.MergeAttribute("type", "button");
+            button.MergeAttribute("data-bs-dismiss", "modal");
+            button.AddCssClass("btn");
+            button.AddCssClass(isClose ? "btn-secondary" : "btn-outline-secondary");
+            button.InnerHtml = Encode(isClose ? options.CloseButtonText : options.CancelButtonText);
+            builder.AppendLine(button.ToString());
+        }
+
+        if ((buttons & AbpModalButtons.Save) != 0)
+        {
+            var button = new TagBuilder("button");
+            button.MergeAttribute("type", "submit");
+            button.AddCssClass("btn");
+            button.AddCssClass("btn-primary");
+            button.InnerHtml = "<i class=\"fa fa-check\"></i> " + Encode(options.SaveButtonText);
+            builder.AppendLine(button.ToString());
+        }
+
+        return builder.ToString();
     }
 
     private static string BuildPageItem(string text, string url, bool disabled, bool active)

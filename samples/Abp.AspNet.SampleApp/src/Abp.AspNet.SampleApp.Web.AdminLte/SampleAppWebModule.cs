@@ -14,6 +14,7 @@ using Volo.Abp.AspNet.Bundling;
 using Volo.Abp.AspNet.Hangfire;
 using Volo.Abp.AspNet.Hosting;
 using Volo.Abp.AspNet.Mvc;
+using Volo.Abp.AspNet.Mvc.UI.Theme.Shared;
 using Volo.Abp.AspNet.Owin;
 using Volo.Abp.AspNet.Security;
 using Volo.Abp.AspNet.RealTime;
@@ -110,12 +111,20 @@ public class SampleAppWebModule : AbpModule
             options.ApplicationName = "SampleApp";
         });
 
+        Configure<AbpErrorPageOptions>(options =>
+        {
+            options.ErrorViewUrls["404"] = "~/Views/Shared/NotFound.cshtml";
+            options.ErrorViewUrls["500"] = "~/Views/Shared/Error.cshtml";
+        });
+
         Configure<AbpBundlingOptions>(options =>
         {
             options.ScriptBundles.Add(StandardBundles.Scripts.Global, bundle =>
             {
                 bundle.AddFiles(
                     "~/Content/libs/jquery/jquery.min.js",
+
+                    "~/Content/libs/lodash/lodash.min.js",
                     "~/Content/libs/bootstrap/bootstrap.bundle.min.js",
                     "~/Content/libs/admin-lte/js/adminlte.min.js",
                     "~/Content/libs/moment/moment.min.js",

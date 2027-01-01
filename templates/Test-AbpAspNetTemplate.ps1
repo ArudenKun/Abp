@@ -129,6 +129,10 @@ try {
             $packageJson = Get-Content (Join-Path $webRoot 'package.json') -Raw
             $mapping = Get-Content (Join-Path $webRoot 'abp.resourcemapping.js') -Raw
             $lockfile = Get-Content (Join-Path $webRoot 'pnpm-lock.yaml') -Raw
+            Assert-PathExists (Join-Path $content 'libs\lodash\lodash.min.js')
+            Assert-Condition ($packageJson -match '"lodash"') "lodash missing from package.json: $name"
+            Assert-Condition ($mapping -match 'lodash') "lodash missing from abp.resourcemapping.js: $name"
+            Assert-Condition ($lockfile -match 'lodash@') "lodash missing from pnpm-lock.yaml: $name"
 
             if ($theme -eq 'basic') {
                 Assert-PathExists (Join-Path $content 'abp\themes\basic')

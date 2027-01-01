@@ -3,6 +3,7 @@ using System.Web.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Volo.Abp.AspNet.Mvc.Extensions;
+using Volo.Abp.AspNet.Mvc.UI.Theme.Shared;
 
 namespace Volo.Abp.AspNet.Mvc.ExceptionHandling;
 
@@ -29,7 +30,7 @@ public class AbpMvcErrorPageFilter : IResultFilter
         }
 
         var statusCodeResult = filterContext.Result as HttpStatusCodeResult;
-        if (statusCodeResult == null || statusCodeResult.StatusCode != (int)HttpStatusCode.NotFound)
+        if (statusCodeResult == null)
         {
             return;
         }
@@ -37,6 +38,14 @@ public class AbpMvcErrorPageFilter : IResultFilter
         var services = _serviceProviderAccessor.GetServiceProvider(filterContext.HttpContext);
         var options = services.GetRequiredService<IOptions<AbpAspNetMvcOptions>>().Value;
         if (!options.EnableExceptionHandling || !options.EnableHtmlErrorPages)
+        {
+            return;
+        }
+
+        var statusCode = statusCodeResult.StatusCode;
+        var errorPageOptions = services.GetRequiredService<IOptions<AbpErrorPageOptions>>().Value;
+        var isMapped = errorPageOptions.GetErrorViewUrl(statusCode) != null;
+        if (statusCode != (int)HttpStatusCode.NotFound && !isMapped)
         {
             return;
         }
@@ -50,12 +59,12 @@ public class AbpMvcErrorPageFilter : IResultFilter
         }
 
         var response = filterContext.HttpContext.Response;
-        response.StatusCode = (int)HttpStatusCode.NotFound;
+        response.StatusCode = statusCode;
         response.TrySkipIisCustomErrors = true;
         response.SuppressFormsAuthenticationRedirect = true;
 
         var resultFactory = services.GetRequiredService<AbpMvcErrorPageResultFactory>();
-        filterContext.Result = resultFactory.CreateErrorViewResult((int)HttpStatusCode.NotFound);
+        filterContext.Result = resultFactory.CreateErrorViewResult(statusCode);
     }
 
     public virtual void OnResultExecuted(ResultExecutedContext filterContext)

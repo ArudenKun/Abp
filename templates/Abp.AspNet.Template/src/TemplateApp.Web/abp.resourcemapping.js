@@ -18,6 +18,7 @@ module.exports = {
         "@libs/bootstrap-daterangepicker",
         "@libs/moment",
         "@libs/luxon",
+        "@libs/lodash",
         "@libs/swiper",
         "@libs/datatables",
         "@content/abp/core",
@@ -72,6 +73,7 @@ module.exports = {
 
         "@node_modules/moment/min/moment.min.js": "@libs/moment/",
         "@node_modules/luxon/build/global/luxon.min.js": "@libs/luxon/",
+        "@node_modules/lodash/lodash.min.js": "@libs/lodash/",
 
         // ABP-provided client files. MVC 5 compatibility/glue lives in Content/abp/mvc5 and is not managed by Gulp.
         "@node_modules/@abp/core/src/*": "@content/abp/core/",

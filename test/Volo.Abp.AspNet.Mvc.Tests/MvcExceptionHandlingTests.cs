@@ -11,6 +11,7 @@ using Volo.Abp;
 using Volo.Abp.AspNet.Mvc;
 using Volo.Abp.AspNet.Mvc.ExceptionHandling;
 using Volo.Abp.AspNet.Mvc.Extensions;
+using Volo.Abp.AspNet.Mvc.UI.Theme.Shared;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.ExceptionHandling;
 using Volo.Abp.Http;
@@ -415,9 +416,87 @@ public class MvcExceptionHandlingTests
         Assert.Empty(notifier.Contexts);
     }
 
-    private static ExceptionContext InvokeHtmlExceptionFilter(string methodName, Exception exception)
+    [Fact]
+    public void AbpErrorPageOptions_Should_Lookup_Configured_Status_Codes()
     {
-        using var host = MvcTestOwinHost.Create();
+        var options = new AbpErrorPageOptions();
+        options.ErrorViewUrls["403"] = "~/Views/Shared/Forbidden.cshtml";
+        options.ErrorViewUrls["404"] = "~/Views/Shared/CustomNotFound.cshtml";
+
+        Assert.Equal("~/Views/Shared/Forbidden.cshtml", options.GetErrorViewUrl(403));
+        Assert.Equal("~/Views/Shared/CustomNotFound.cshtml", options.GetErrorViewUrl(404));
+        Assert.Null(options.GetErrorViewUrl(500));
+    }
+
+    [Fact]
+    public void Html_Exception_Filter_Should_Use_Status_Specific_Mapped_View()
+    {
+        var context = InvokeHtmlExceptionFilter(
+            nameof(MvcTestController.ThrowUserFriendly),
+            new UserFriendlyException("Forbidden"),
+            services => services.Configure<AbpErrorPageOptions>(options =>
+                options.ErrorViewUrls["403"] = "~/Views/Shared/Forbidden.cshtml"
+            )
+        );
+
+        Assert.True(context.ExceptionHandled);
+        var view = Assert.IsType<ViewResult>(context.Result);
+        Assert.Equal("~/Views/Shared/Forbidden.cshtml", view.ViewName);
+        var model = Assert.IsType<AbpMvcErrorViewModel>(view.ViewData.Model);
+        Assert.Equal(403, model.HttpStatusCode);
+        Assert.True(model.IsUserFriendly);
+    }
+
+    [Fact]
+    public void Html_NotFound_Filter_Should_Use_Status_Specific_Mapped_View()
+    {
+        var context = InvokeHtmlExceptionFilter(
+            nameof(MvcTestController.ThrowEntityNotFoundView),
+            new EntityNotFoundException(typeof(object), 42),
+            services => services.Configure<AbpErrorPageOptions>(options =>
+                options.ErrorViewUrls["404"] = "~/Views/Shared/CustomNotFound.cshtml"
+            )
+        );
+
+        Assert.True(context.ExceptionHandled);
+        var view = Assert.IsType<ViewResult>(context.Result);
+        Assert.Equal("~/Views/Shared/CustomNotFound.cshtml", view.ViewName);
+        var model = Assert.IsType<AbpMvcErrorViewModel>(view.ViewData.Model);
+        Assert.Equal(404, model.HttpStatusCode);
+    }
+
+    [Fact]
+    public void Html_Result_Filter_Should_Render_Mapped_Status_Code_View()
+    {
+        var context = InvokeResultFilter(
+            nameof(MvcTestController.NotFoundPage),
+            new HttpStatusCodeResult(403),
+            services => services.Configure<AbpErrorPageOptions>(options =>
+                options.ErrorViewUrls["403"] = "~/Views/Shared/Forbidden.cshtml"
+            )
+        );
+
+        var view = Assert.IsType<ViewResult>(context.Result);
+        Assert.Equal("~/Views/Shared/Forbidden.cshtml", view.ViewName);
+        var model = Assert.IsType<AbpMvcErrorViewModel>(view.ViewData.Model);
+        Assert.Equal(403, model.HttpStatusCode);
+    }
+
+    [Fact]
+    public void Html_Result_Filter_Should_Leave_Unmapped_Non_404_Status_Unchanged()
+    {
+        var original = new HttpStatusCodeResult(403);
+        var context = InvokeResultFilter(nameof(MvcTestController.NotFoundPage), original);
+
+        Assert.Same(original, context.Result);
+    }
+
+    private static ExceptionContext InvokeHtmlExceptionFilter(
+        string methodName,
+        Exception exception,
+        Action<IServiceCollection>? configureServices = null)
+    {
+        using var host = MvcTestOwinHost.Create(configureServices: configureServices);
         var services = host.Bootstrapper.ServiceProvider;
         var accessor = services.GetRequiredService<AbpMvcServiceProviderAccessor>();
         var filter = new AbpMvcExceptionFilter(accessor);
@@ -446,9 +525,10 @@ public class MvcExceptionHandlingTests
 
     private static ResultExecutingContext InvokeResultFilter(
         string methodName,
-        ActionResult actionResult)
+        ActionResult actionResult,
+        Action<IServiceCollection>? configureServices = null)
     {
-        using var host = MvcTestOwinHost.Create();
+        using var host = MvcTestOwinHost.Create(configureServices: configureServices);
         var services = host.Bootstrapper.ServiceProvider;
         var accessor = services.GetRequiredService<AbpMvcServiceProviderAccessor>();
         var filter = new AbpMvcErrorPageFilter(accessor);

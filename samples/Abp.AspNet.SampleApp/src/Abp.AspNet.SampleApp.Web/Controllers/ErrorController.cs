@@ -1,17 +1,32 @@
+using Microsoft.Extensions.Options;
 using System.Web.Mvc;
+using Volo.Abp.AspNet.Mvc;
 using Volo.Abp.AspNet.Mvc.ExceptionHandling;
+using Volo.Abp.AspNet.Mvc.UI.Theme.Shared;
 
 namespace Abp.AspNet.SampleApp.Controllers;
 
 [AllowAnonymous]
 public class ErrorController : Controller
 {
-    public virtual ActionResult Index()
+    private readonly AbpErrorPageOptions _errorPageOptions;
+    private readonly AbpAspNetMvcOptions _mvcOptions;
+
+    public ErrorController(
+        IOptions<AbpErrorPageOptions> errorPageOptions,
+        IOptions<AbpAspNetMvcOptions> mvcOptions)
     {
-        PrepareResponse(500);
+        _errorPageOptions = errorPageOptions.Value;
+        _mvcOptions = mvcOptions.Value;
+    }
+
+    public virtual ActionResult Index(int? httpStatusCode = null)
+    {
+        var statusCode = httpStatusCode ?? 500;
+        PrepareResponse(statusCode);
         return View(
-            "~/Views/Shared/Error.cshtml",
-            new AbpMvcErrorViewModel { HttpStatusCode = 500 }
+            _errorPageOptions.GetErrorViewUrl(statusCode) ?? _mvcOptions.ErrorViewPath,
+            new AbpMvcErrorViewModel { HttpStatusCode = statusCode }
         );
     }
 
@@ -19,7 +34,7 @@ public class ErrorController : Controller
     {
         PrepareResponse(404);
         return View(
-            "~/Views/Shared/NotFound.cshtml",
+            _errorPageOptions.GetErrorViewUrl(404) ?? _mvcOptions.NotFoundViewPath,
             new AbpMvcErrorViewModel { HttpStatusCode = 404 }
         );
     }
