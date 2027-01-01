@@ -83,10 +83,59 @@ public class AbpConventionalHttpActionSelector : IHttpActionSelector
             .ThenByDescending(action => hasId
                 ? action.Parameters.Any(p => p.BindingSource == ConventionalApiBindingSource.Path)
                 : action.Parameters.All(p => p.BindingSource != ConventionalApiBindingSource.Path))
+            .ThenBy(action => GetConventionalActionNameScore(
+                action,
+                requestMethod,
+                hasId
+            ))
             .ThenBy(action => action.Parameters.Count)
             .First();
 
         return new ConventionalHttpActionDescriptor(conventionalDescriptor, match);
+    }
+
+    private static int GetConventionalActionNameScore(
+        ConventionalApiActionMetadata action,
+        HttpMethod requestMethod,
+        bool hasId)
+    {
+        var name = action.NormalizedActionName;
+        var method = requestMethod.Method;
+
+        if (string.Equals(method, "GET", StringComparison.OrdinalIgnoreCase))
+        {
+            if (hasId)
+            {
+                return NameIsOneOf(name, "Get", "Find") ? 0 : 1;
+            }
+
+            return NameIsOneOf(name, "GetList", "GetAll", "GetListByInput") ? 0 : 1;
+        }
+
+        if (string.Equals(method, "POST", StringComparison.OrdinalIgnoreCase))
+        {
+            return NameIsOneOf(name, "Create", "Insert", "Post") ? 0 : 1;
+        }
+
+        if (string.Equals(method, "PUT", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(method, "PATCH", StringComparison.OrdinalIgnoreCase))
+        {
+            return NameIsOneOf(name, "Update", "Put", "Patch") ? 0 : 1;
+        }
+
+        if (string.Equals(method, "DELETE", StringComparison.OrdinalIgnoreCase))
+        {
+            return NameIsOneOf(name, "Delete", "Remove") ? 0 : 1;
+        }
+
+        return 1;
+    }
+
+    private static bool NameIsOneOf(string name, params string[] expectedNames)
+    {
+        return expectedNames.Any(expected =>
+            string.Equals(name, expected, StringComparison.OrdinalIgnoreCase)
+        );
     }
 
     private static int GetQueryMatchScore(

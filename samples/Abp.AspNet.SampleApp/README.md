@@ -516,6 +516,27 @@ The Visual Studio IIS Express profile is already configured in `Properties/launc
 | `GET/PUT /api/app/Permission...` | Permission management endpoints protected by `AbpIdentity.Roles.ManagePermissions` |
 | `/signalr` | SignalR hub endpoint (`NotificationHub`) |
 
+## Testing
+
+```powershell
+# Framework build and unit/integration tests
+dotnet build Abp.slnx --no-restore -warnaserror
+dotnet test Abp.slnx --no-build
+
+# Generate and validate all template/theme/icon combinations
+pwsh -NoProfile -File templates/Test-AbpAspNetTemplate.ps1
+pwsh -NoProfile -File templates/Test-AbpAspNetTemplate.ps1 -Build
+
+# Start IIS Express for the Basic and AdminLTE samples and run HTTP smoke checks
+pwsh -NoProfile -File samples/Abp.AspNet.SampleApp/Test-SampleAppSmoke.ps1 -EnvironmentName Development
+```
+
+`Test-SampleAppSmoke.ps1` verifies login/anti-forgery, application layouts and branding, the sample widget, embedded module views/assets, physical and virtual static files, Books/Authors/Jobs/VirtualFiles pages, the dynamic Web API and not-found handling. Use `-SkipBasic` / `-SkipAdminLte`, custom ports, credentials, or `-EnvironmentName` as needed. Pass `-TestReportEmail <address>` (optionally with `-MailpitApiUrl http://<mailpit-host>`) to enqueue a MailKit report job and verify delivery through SMTP/Mailpit.
+
+To test against an external SQL Server/SMTP server without committing credentials, create ignored `appsettings.Development.json` files (never commit them) in `Web`, `Web.AdminLte` and `DbMigrator` based on the `.example` files, point `ConnectionStrings:Default`/`Hangfire` and `Settings:Abp.Mailing.*` at your test servers, run the DbMigrator, then run the smoke script with `-EnvironmentName Development`. `appsettings.Development.json` is ignored by Git. Development identity emails are written under `App_Data/Emails`; the MailKit-backed `/Jobs` report flow sends through `Settings:Abp.Mailing.*` SMTP settings regardless of environment.
+
+Static proxy generation is intentionally omitted from this port; runtime `/Abp/ServiceProxyScript` dynamic proxy generation remains supported.
+
 ## Quick smoke test
 
 Anonymous requests to `/Books` redirect to `/Account/Login?ReturnUrl=%2FBooks`; anonymous API calls return `401`.
@@ -853,7 +874,8 @@ ASP.NET Boilerplate's real-time feature is ported in `src/Volo.Abp.AspNet.RealTi
 - ABP-provided client files: `Content/abp/core/{abp.js,abp.css}`, `Content/abp/jquery/abp.jquery.js`, `Content/abp/jquery-validation/abp.jquery.validate.js`, `Content/abp/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js`, `Content/abp/timeago/abp.timeago.js`, `Content/abp/luxon/abp.luxon.js`, `Content/abp/bootstrap/bootstrap.enable.{tooltips,popovers}.everywhere.js`, ABP-patched `Content/abp/bootstrap-datepicker/bootstrap-datepicker.js`, `Content/abp/bootstrap-daterangepicker/{daterangepicker.js,daterangepicker.css}`, and all upstream Theme.Shared files under `Content/abp/theme-shared/` (`jquery-extensions.js`, `jquery-form-extensions.js`, `abp-sweetalert2.js`, `abp-toast.js`/`.css`, `dom-event-handlers.js`, `datatables-extensions.js`, `datatables-styles.css`, `ui-extensions.js`, `modal-manager.js`, `date-range-picker-extensions.js`/`.css`, `widget-manager.js`, `authentication-state-listener.js`). The AdminLTE sample additionally uses `Content/abp/themes/adminlte`, `Content/libs/admin-lte`, `Content/libs/bootstrap-icons` and `Content/css/bootstrap-icons-compat.css`.
 - MVC 5 compatibility/glue under `Content/abp/mvc5/` only: `abp.mvc5.js` (application-configuration/object-extension metadata adapter and `LinkedList` shim), `abp.ajax.js` (System.Web antiforgery and legacy/MVC 5 error-envelope bridge) and `abp.validation.js` (service-proxy modal validation mapping). Upstream Theme.Shared scripts replace the previous local ports of jQuery extensions, SweetAlert messages, toasts, DOM event handlers, DataTables extensions, modal manager, dynamic forms/widget initialization, UI extensions, date range picker and widget manager.
 - Page-specific scripts are co-located with views following the modern ABP convention: `Views/Books/Index.cshtml.js`, `Views/Authors/Index.cshtml.js`, and the equivalent Roles, Users, Home, Permissions, RealTime, Blob, Jobs and VirtualFiles scripts. Book/Author create/edit modals are standard partial views submitted to MVC POST actions and need no modal script; Users/Roles modals still load their co-located modal scripts through `scriptUrl`. URLs that require Razor routing are passed through `data-*` attributes. `Content/abp/mvc5/abp.validation.js` remains the validation mapping helper for those modal scripts, not an ABP framework script.
-- `Views/Web.config` allows only `.js` and `.css` static files under `Views` through `System.Web.StaticFileHandler`; Razor `.cshtml` files remain blocked by `BlockViewHandler`. `Views/**/*.js` are included as Web project content so they are served and published in Release builds.
+- `Views/Web.config` routes `.js` and `.css` requests under `Views` through `AbpVirtualFilesHttpHandler` (which serves both physical files and embedded module view assets); Razor `.cshtml` files remain blocked by `BlockViewHandler`. `Views/**/*.js` are included as Web project content so they are served and published in Release builds.
+- When Bootstrap Icons is selected without Font Awesome (the AdminLTE sample/template), `Content/css/bootstrap-icons-compat.css` maps the handful of Font Awesome classes used internally by the unmodified upstream Theme.Shared scripts (toasts, button spinner, date-range picker, DataTables action/cog icons) to Bootstrap Icons glyphs. It is not linked when Font Awesome is present.
 - ABP 11 frontend alignment: Toastr was removed (ABP now uses its own toast implementation), and legacy jQuery timeago was replaced by `timeago.js` plus `@abp/timeago` (`abp.timeago.js`). The Jobs page renders worker/report timestamps with `<time class="timeago">`, and the RealTime online-client table renders and refreshes relative connection times through the DOM MutationObserver integration.
 - Theme layouts: `Views/Themes/Basic/{Application,Account,Empty}.cshtml` in the Basic sample and `Views/Themes/AdminLte/{Application,Account,Empty}.cshtml` in the AdminLTE sample, resolved through `IThemeManager` / `ITheme` (`BasicTheme`, `AdminLteTheme`) and `AbpThemingOptions` (`DefaultThemeName`, `AddTheme`); `_ViewStart.cshtml` and account/error views use `Html.GetThemeLayout(StandardLayouts.*)` instead of hard-coded layout paths.
 - Branding: `IBrandingProvider` / official `DefaultBrandingProvider` is replaced by `SampleAppBrandingProvider` (`AppName`, `LogoUrl`, `LogoReverseUrl`); layouts and navigation resolve branding via `Html.GetBranding()` and `Url.ResolveBrandingUrl(...)` / `ResolveBrandingCssUrl(...)`.

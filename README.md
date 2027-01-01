@@ -1,1 +1,103 @@
-# Abp
+# ABP ASP.NET MVC 5 on .NET Framework 4.8
+
+Modern **ABP Framework 11.0.1** developer experience and UI parity for classic **ASP.NET MVC 5 / Web API 2 / OWIN / IIS** on **.NET Framework 4.8**.
+
+The repository contains reusable `net48` framework packages, a complete layered sample application in two UI themes, a `dotnet new` application template with pruning/checks, and unit/integration tests.
+
+## Repository structure
+
+```text
+src/                                   Reusable net48 framework projects
+  Volo.Abp.AspNet                      OWIN/hosting/accessors/auditing/JSON/validation foundation
+  Volo.Abp.AspNet.Owin                 OWIN request pipeline (scope, tenancy, culture, auditing, UoW, security)
+  Volo.Abp.AspNet.Mvc                  MVC 5 integration, UI components, theming, widgets, VFS integration
+  Volo.Abp.AspNet.Bundling             Bundling/minification (official Volo.Abp.Minify 11.0.1 based)
+  Volo.Abp.AspNet.WebApi               Web API 2 integration, conventional controllers, Swagger, JS proxies
+  Volo.Abp.AspNet.Identity*            ASP.NET Identity 2.2.4 over ABP repositories/contracts/Owin
+  Volo.Abp.AspNet.PermissionManagement* Permission management application and UI support
+  Volo.Abp.AspNet.SettingManagement    Settings management
+  Volo.Abp.AspNet.AuditLogging         Audit log persistence module
+  Volo.Abp.AspNet.SignalR / RealTime   SignalR 2 hubs and real-time notifications
+  Volo.Abp.AspNet.HangFire / BackgroundJobs / BackgroundWorkers
+  Volo.Abp.AspNet.BlobStoring          File-system blob storage
+  Volo.Abp.AspNet.FluentValidation     FluentValidation 11 integration
+  Volo.Abp.AspNet.Validly              Validly integration
+  Volo.Abp.EntityFramework             EF6 UoW/context/migration helpers
+  Volo.Abp.Log4Net                     Log4Net logging integration
+test/                                  xUnit test projects for the framework modules
+samples/Abp.AspNet.SampleApp/          Full showcase sample (Basic Theme + AdminLTE 4 variant)
+templates/                             `dotnet new abp-aspnet` template and PowerShell generator/tests
+```
+
+## UI parity phases
+
+The MVC UI work is delivered in phases:
+
+1. **Foundations** – error page mappings, `IViewRenderer`, tag-helper-parity components and Bootstrap/Lodash frontend alignment.
+2. **UI composition** – theming (`IThemeManager`, Basic/AdminLTE), branding, scoped page layout/header/breadcrumbs, toolbars, layout hooks.
+3. **Widgets and resources** – `[Widget]` abstraction, `AbpWidget`, page widget tracking, widget wrapper/resources, request-level resource deduplication, contributor-type bundle helpers.
+4. **Embedded/virtual modular UI** – MVC 5 virtual path provider for embedded views, virtual static file middleware/IIS handlers, web-root/VFS composition for bundling, configurable virtual file options.
+5. **Bundling parity** – global assets generation, style preload, script defer prefixes, dynamic multi-item bundles, missing-file handling.
+6. **Testing and docs** – sample smoke test automation and documentation (static proxy *generation* is intentionally not included).
+
+### Intentionally not included
+
+- Static proxy file generation (runtime `/Abp/ServiceProxyScript` dynamic proxies remain supported).
+- Feature Management UI, external login/TOTP, single-use export tokens/upload allowlists.
+- CORS/bearer token authentication (OWIN cookie auth is used).
+- Localization management UI and tenant management UI.
+- Distributed EventBus/outbox/Redis infrastructure.
+
+## Requirements
+
+- .NET SDK compatible with `net48` builds and the repository `Abp.slnx`
+- .NET Framework 4.8 Developer Pack / targeting pack
+- IIS Express (or IIS) for hosting the sample/template
+- Node.js + pnpm + Gulp only when regenerating `Content/libs`
+- SQL Server (LocalDB for defaults, or an external SQL Server for real integration tests)
+- Optional SMTP server (for example Mailpit) for email-flow tests
+
+## Build and test
+
+```powershell
+dotnet build Abp.slnx --no-restore -warnaserror
+dotnet test Abp.slnx --no-build
+```
+
+Generate and validate all template/theme/icon combinations:
+
+```powershell
+pwsh -NoProfile -File templates/Test-AbpAspNetTemplate.ps1
+pwsh -NoProfile -File templates/Test-AbpAspNetTemplate.ps1 -Build
+```
+
+Run the sample smoke test against a migrated database (Basic Theme + AdminLTE variant):
+
+```powershell
+pwsh -NoProfile -File samples/Abp.AspNet.SampleApp/Test-SampleAppSmoke.ps1 -EnvironmentName Development
+# Optional MailKit SMTP/Mailpit delivery check:
+pwsh -NoProfile -File samples/Abp.AspNet.SampleApp/Test-SampleAppSmoke.ps1 -EnvironmentName Development `
+  -SkipAdminLte -TestReportEmail smoke@example.test -MailpitApiUrl http://mailpit.example.test
+```
+
+## Samples and template
+
+- [Sample application README](samples/Abp.AspNet.SampleApp/README.md) – feature walkthrough, database/migrations, APIs, BlobStoring, Virtual File System, MailKit, Hangfire, RealTime, bundling, widgets, embedded module UI, testing.
+- [Template README](templates/Abp.AspNet.Template/README.md) – generation options (`-UiTheme basic|adminlte`, `-IconPack font-awesome|bootstrap-icons|both`), layered/standalone output, features and verification.
+
+Generate a new application:
+
+```powershell
+pwsh -NoProfile -File templates/New-AbpAspNetApp.ps1 -Name Acme.BookStore -UiTheme adminlte
+```
+
+The template supports linked in-repository output or standalone output with a copied framework snapshot. See the template README for all options.
+
+## Configuration and secrets
+
+- Committed `appsettings.json` files contain only local non-sensitive defaults (LocalDB and localhost SMTP).
+- Local secrets/connection strings override them in `appsettings.Development.json`, which is ignored by Git (`**/appsettings.Development.json`). Copy the provided `appsettings.Development.json.example` files and adjust values.
+- Set the environment with `ASPNETCORE_ENVIRONMENT` / `DOTNET_ENVIRONMENT`, Web.config `Environment`, or default `Production`.
+- Never commit real database passwords or SMTP credentials. For live integration tests, use ignored local configuration or ephemeral runtime configuration and remove it afterward.
+- In `Development`, identity confirmation/password-reset emails use file delivery under `App_Data/Emails`; set a non-Development environment or use the MailKit-backed `/Jobs` report flow to test real SMTP delivery. `AbpMailKitOptions.SecureSocketOption` uses `StartTlsWhenAvailable`, which works with plain Mailpit-style SMTP servers and TLS-capable servers.
+- The template generator prunes files based on selected theme/icon options; see [templates/Abp.AspNet.Template/README.md](templates/Abp.AspNet.Template/README.md) for details.

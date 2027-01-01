@@ -33,6 +33,19 @@ namespace Volo.Abp.AspNet.WebApi.Tests;
 public class WebApiPipelineTests
 {
     [Fact]
+    public async Task Conventional_Base_Get_Should_Prefer_GetList_Over_Auxiliary_Get_Actions()
+    {
+        using var host = CreateHost();
+
+        var response = await host.Client.GetAsync("http://localhost/api/app/CatalogItem");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var json = JArray.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal("Catalog-A", (string?)json[0]);
+        Assert.Equal("Catalog-B", (string?)json[1]);
+    }
+
+    [Fact]
     public async Task Conventional_AppService_Endpoints_Should_Work_For_Get_And_Post()
     {
         using var host = CreateHost();
@@ -634,6 +647,23 @@ public class WidgetAppService : ApplicationService
 public class DisabledWidgetAppService : ApplicationService
 {
     public Task<string[]> GetListAsync() => Task.FromResult(new[] { "Hidden" });
+}
+
+public class CatalogItemAppService : ApplicationService
+{
+    public Task<string[]> GetListAsync() => Task.FromResult(new[] { "Catalog-A", "Catalog-B" });
+
+    public Task<string> GetDownloadTokenAsync() => Task.FromResult("token");
+
+    public Task<byte[]> GetListAsExcelFileAsync(CatalogExportInput input) =>
+        Task.FromResult(new byte[] { 1, 2, 3 });
+
+    public Task<string> GetAsync(int id) => Task.FromResult($"Catalog-{id}");
+}
+
+public class CatalogExportInput
+{
+    public string? DownloadToken { get; set; }
 }
 
 internal sealed class RecordingAuditingStore : IAuditingStore

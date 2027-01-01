@@ -20,7 +20,7 @@ The template keeps the ABP-compatible browser base and client package workflow w
 - Standard ABP base client libraries including Bootstrap, jQuery, DataTables, jQuery Validation/Unobtrusive, Font Awesome / Bootstrap Icons, SweetAlert2, Luxon, moment, bootstrap-datepicker, Select2, timeago.js and Lodash 4.17.21
 - Modern ABP bundling and minification through `Volo.Abp.AspNet.Bundling` and the official `Volo.Abp.Minify` 11.0.1 package
 
-The template intentionally omits Jobs/Hangfire, BlobStoring pages, VirtualFiles, RealTime/SignalR pages, MailKit, multi-language UI and a language switcher; the English localization resource is still used by Razor views and client scripts. The reusable framework modules for the omitted application features remain in the repository if you want to add them back.
+The template intentionally omits Jobs/Hangfire, BlobStoring pages, VirtualFiles, RealTime/SignalR pages, MailKit, multi-language UI and a language switcher, distributed EventBus/outbox infrastructure, and static proxy file generation (runtime `/Abp/ServiceProxyScript` dynamic proxies are still available); the English localization resource is still used by Razor views and client scripts. The reusable framework modules for the omitted application features remain in the repository if you want to add them back.
 
 ## ABP Studio 4.0.2 MVC template parity
 
@@ -183,6 +183,20 @@ Useful switches:
 ```
 
 Linked in-repository applications do not need this script because they reference the repository's framework projects directly. The script updates a single standalone application at a time.
+
+## Testing and verification
+
+```powershell
+# Framework build and tests
+dotnet build Abp.slnx --no-restore -warnaserror
+dotnet test Abp.slnx --no-build
+
+# Generate and validate all theme/icon combinations (add -Build to build each app)
+pwsh -NoProfile -File templates/Test-AbpAspNetTemplate.ps1
+pwsh -NoProfile -File templates/Test-AbpAspNetTemplate.ps1 -Build
+```
+
+Generated template checks verify theme/icon pruning, layouts/theming/branding/toolbars/widgets, embedded module UI, bundling/asset mappings, lockfile pruning and generated application builds. For runtime tests with an external SQL Server or SMTP server, copy/configure ignored `appsettings.Development.json` files in both `Web` and `DbMigrator` (never commit credentials), run `DbMigrator`, then host the generated Web project with IIS Express. In Development, identity emails are delivered to `App_Data/Emails`; use a non-Development environment to exercise SMTP delivery through `AbpIdentityEmailSender`.
 
 ## Data filters
 
@@ -478,6 +492,7 @@ pnpm libs:clean  # remove generated Content/libs files
 ## Content layout
 
 - `Content/abp/` - ABP-provided client files copied from `@abp/*` 11.0.1 packs (`core`, `jquery`, `jquery-validation`, `jquery-validation-unobtrusive`, `timeago`, `luxon`, `bootstrap`, `bootstrap-datepicker`, `bootstrap-daterangepicker`) and theme assets under `Content/abp/themes/basic` and `Content/abp/themes/adminlte`. Managed folders are cleaned/re-copied by `pnpm libs`.
+- When **Bootstrap Icons only** is selected (`-IconPack bootstrap-icons`), `Content/css/bootstrap-icons-compat.css` maps the handful of Font Awesome classes used internally by the unmodified upstream Theme.Shared scripts (toasts, loading spinner, date-range picker and DataTables action icons) to Bootstrap Icons glyphs. It is pruned when Font Awesome or `both` is selected.
 - `Content/abp/theme-shared/` - upstream ABP 11.0.1 Theme.Shared client files (`jquery-extensions.js`, `jquery-form-extensions.js`, `abp-sweetalert2.js`, `abp-toast.js`, `abp-toast.css`, `dom-event-handlers.js`, `datatables-extensions.js`, `datatables-styles.css`, `ui-extensions.js`, `modal-manager.js`, `date-range-picker-extensions.js`, `date-range-picker-styles.css`, `widget-manager.js`, `authentication-state-listener.js`).
 - `Content/abp/mvc5/` - System.Web MVC 5 compatibility/glue only (`abp.mvc5.js`, `abp.ajax.js`, `abp.validation.js`). Never touched by `gulp clean`.
 - `Content/libs/` - pure third-party vendor libraries copied from npm.
