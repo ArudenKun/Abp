@@ -7,6 +7,23 @@ var abp = window.abp = window.abp || {};
         return;
     }
 
+    function getAntiForgeryToken() {
+        if (abp.security && abp.security.antiForgery && abp.security.antiForgery.getToken) {
+            var cookieToken = abp.security.antiForgery.getToken();
+            if (cookieToken) {
+                return cookieToken;
+            }
+        }
+
+        var tokenInput = $('input[name="__RequestVerificationToken"]').first();
+        return tokenInput.length && tokenInput.val() ? tokenInput.val() : null;
+    }
+
+    function getAntiForgeryHeaderName() {
+        return (abp.security && abp.security.antiForgery && abp.security.antiForgery.tokenHeaderName)
+            || 'RequestVerificationToken';
+    }
+
     abp.ajax = function (userOptions) {
         userOptions = userOptions || {};
 
@@ -19,10 +36,13 @@ var abp = window.abp = window.abp || {};
             }
 
             if (!xhr._abpAntiForgeryTokenSet) {
-                var tokenInput = $('input[name="__RequestVerificationToken"]').first();
-                if (tokenInput.length && tokenInput.val()) {
-                    xhr.setRequestHeader('RequestVerificationToken', tokenInput.val());
-                    xhr._abpAntiForgeryTokenSet = true;
+                var headerName = getAntiForgeryHeaderName();
+                if (!settings || !settings.headers || settings.headers[headerName] === undefined) {
+                    var token = getAntiForgeryToken();
+                    if (token) {
+                        xhr.setRequestHeader(headerName, token);
+                        xhr._abpAntiForgeryTokenSet = true;
+                    }
                 }
             }
         };
@@ -105,17 +125,13 @@ var abp = window.abp = window.abp || {};
                 return;
             }
 
-            var tokenInput = $('input[name="__RequestVerificationToken"]').first();
-            var token = tokenInput.length && tokenInput.val();
-            if (!token && abp.security && abp.security.antiForgery && abp.security.antiForgery.getToken) {
-                token = abp.security.antiForgery.getToken();
-            }
+            var token = getAntiForgeryToken();
 
             if (!token) {
                 return;
             }
 
-            var headerName = (abp.security && abp.security.antiForgery && abp.security.antiForgery.tokenHeaderName) || 'RequestVerificationToken';
+            var headerName = getAntiForgeryHeaderName();
             if (!settings || !settings.headers || settings.headers[headerName] === undefined) {
                 request.setRequestHeader(headerName, token);
                 if (request) {

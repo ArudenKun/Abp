@@ -17,6 +17,10 @@ public class AntiForgeryTests
         Assert.Equal("__RequestVerificationToken", options.ValidationCookieName);
         Assert.Equal("__RequestVerificationToken", options.TokenFormFieldName);
         Assert.Equal("RequestVerificationToken", options.TokenHeaderName);
+        Assert.Equal("XSRF-TOKEN", options.TokenCookie.Name);
+        Assert.Equal(TimeSpan.FromDays(3650), options.TokenCookie.Expiration);
+        Assert.False(options.TokenCookie.HttpOnly);
+        Assert.Same(options.IgnoredHttpMethods, options.AutoValidateIgnoredHttpMethods);
         Assert.True(options.AutoValidateFilter(typeof(AntiForgeryTests)));
         Assert.Contains("GET", options.IgnoredHttpMethods);
         Assert.Contains("HEAD", options.IgnoredHttpMethods);

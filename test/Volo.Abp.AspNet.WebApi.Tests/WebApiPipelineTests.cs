@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Security.Claims;
+using System.Text;
+using System.Web;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Http;
@@ -400,6 +403,45 @@ public class WebApiPipelineTests
             Content = new StringContent("{}", System.Text.Encoding.UTF8, "application/json")
         };
         request.Headers.Add("Cookie", ".AspNet.ApplicationCookie=authenticated");
+
+        var response = await host.Client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task AntiForgery_Should_Accept_Valid_Xsrf_Header_With_Validation_Cookie()
+    {
+        using var host = CreateHost();
+        string validationCookie;
+        string xsrfToken;
+        var previousContext = HttpContext.Current;
+        try
+        {
+            HttpContext.Current = new HttpContext(
+                new HttpRequest("", "http://localhost/", ""),
+                new HttpResponse(new StringWriter())
+            );
+            global::System.Web.Helpers.AntiForgery.GetTokens(
+                null,
+                out validationCookie,
+                out xsrfToken
+            );
+        }
+        finally
+        {
+            HttpContext.Current = previousContext;
+        }
+
+        using var request = new HttpRequestMessage(
+            HttpMethod.Post,
+            "http://localhost/api/test/AntiForgeryPost"
+        )
+        {
+            Content = new StringContent("{}", Encoding.UTF8, "application/json")
+        };
+        request.Headers.Add("Cookie", "__RequestVerificationToken=" + validationCookie);
+        request.Headers.Add("RequestVerificationToken", xsrfToken);
 
         var response = await host.Client.SendAsync(request);
 

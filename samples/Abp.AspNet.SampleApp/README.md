@@ -397,7 +397,7 @@ Additional tag-helper parity includes `AbpBorder` / `AbpBorderClass` (all `AbpBo
 
 ## Anti-forgery protection
 
-MVC and Web API controllers use automatic anti-forgery validation by default (`AbpAntiForgeryOptions`, `AbpMvcAntiForgeryFilter`, `AbpApiAntiForgeryFilter`). `GET`/`HEAD`/`OPTIONS`/`TRACE` are ignored; unsafe methods are validated for browser requests carrying the auth cookie or the `__RequestVerificationToken` cookie, while requests with neither cookie are skipped. Layouts expose the hidden token via `@Html.AntiForgeryToken()`, `abp.ajax.js` forwards it as `RequestVerificationToken`, and `[DisableAbpAntiForgeryTokenValidation]` / `[ValidateAbpAntiForgeryToken]` provide per-action overrides.
+MVC and Web API controllers use automatic anti-forgery validation by default (`AbpAntiForgeryOptions`, `AbpMvcAntiForgeryFilter`, `AbpApiAntiForgeryFilter`). `GET`/`HEAD`/`OPTIONS`/`TRACE` are ignored; unsafe methods are validated for browser requests carrying the auth cookie or the `__RequestVerificationToken` cookie, while requests with neither cookie are skipped. `AbpAntiForgeryManager` (`IAbpAntiForgeryManager`) generates the ASP.NET MVC validation cookie plus the modern JavaScript-readable `XSRF-TOKEN` cookie (10-year default lifetime, not `HttpOnly`) automatically from `/Abp/ApplicationConfigurationScript`; the configuration script also propagates configured cookie/header names to `abp.security.antiForgery`. Layouts still render `@Html.AntiForgeryToken()` for normal form posts, `abp.ajax.js`/`abp.jquery.js` read `XSRF-TOKEN` through `abp.security.antiForgery.getToken()` and send it as `RequestVerificationToken` (falling back to the hidden token when needed), and `[DisableAbpAntiForgeryTokenValidation]` / `[ValidateAbpAntiForgeryToken]` provide per-action overrides. Configure `AbpAntiForgeryOptions.TokenCookie` (`Name`, `Expiration`, `Path`, `Domain`, `Secure`, `HttpOnly`) and `TokenHeaderName` as needed.
 ## Typed lambda-expression helpers
 
 `Volo.Abp.AspNet.Mvc.Expressions` provides strongly typed controller-action lambda helpers (no external NuGet package): `Url.Action<TController>`, `Html.ActionLink/BeginForm/RenderAction/Action<TController>`, `Ajax.ActionLink/BeginForm<TController>`, `RedirectToAction` / `RedirectToActionPermanent<TController>`, and `ModelState.AddModelError<TModel>` for properties, nested properties and indexers. The namespace is imported in `Views/Web.config`; the sample `AccountController` uses `Url.Action<HomeController>` and `RedirectToAction<HomeController>` as examples.
@@ -952,7 +952,7 @@ ASP.NET Boilerplate's real-time feature is ported in `src/Volo.Abp.AspNet.RealTi
 
 - Swagger is enabled in Development via `UseAbpSwagger(httpConfig, ...)`. The Swagger UI is at `/swagger/ui/index` and `/swagger` redirects there; the OpenAPI 2.0 document is at `/swagger/docs/v1`.
 - The document includes explicit Web API controllers plus ABP conventional `/api/app/...` application services. Disable or protect Swagger outside Development as appropriate.
-- Swagger UI attaches the anti-forgery `RequestVerificationToken` header for unsafe requests by fetching the hidden token from an application page, so authenticated "Try it out" calls work with the global anti-forgery filter.
+- Swagger UI attaches the anti-forgery `RequestVerificationToken` header for unsafe requests by reading the `XSRF-TOKEN` cookie first (falling back to fetching the hidden token from an application page), so authenticated "Try it out" calls work with the global anti-forgery filter.
 
 ## Persistent audit logs
 

@@ -22,6 +22,8 @@ internal sealed class FakeResponseState
 
     public NameValueCollection Headers { get; } = new NameValueCollection();
 
+    public HttpCookieCollection Cookies { get; } = new HttpCookieCollection();
+
     public StringBuilder Body { get; } = new StringBuilder();
 
     public bool SuppressFormsAuthenticationRedirect { get; set; }
@@ -104,6 +106,13 @@ internal static class MvcTestHttpContextFactory
             .SetupSet(r => r.ContentEncoding = It.IsAny<Encoding>())
             .Callback<Encoding?>(value => state.ContentEncoding = value);
         responseMock.SetupGet(r => r.Headers).Returns(state.Headers);
+        responseMock.SetupGet(r => r.Cookies).Returns(state.Cookies);
+        responseMock
+            .Setup(r => r.SetCookie(It.IsAny<HttpCookie>()))
+            .Callback<HttpCookie>(cookie => state.Cookies.Set(cookie));
+        responseMock
+            .Setup(r => r.AppendCookie(It.IsAny<HttpCookie>()))
+            .Callback<HttpCookie>(cookie => state.Cookies.Add(cookie));
         responseMock
             .Setup(r => r.AddHeader(It.IsAny<string>(), It.IsAny<string>()))
             .Callback<string, string>((name, value) => state.Headers[name] = value);
@@ -120,6 +129,7 @@ internal static class MvcTestHttpContextFactory
         {
             state.Body.Clear();
             state.Headers.Clear();
+            state.Cookies.Clear();
         });
         responseMock.Setup(r => r.End()).Callback(() => state.Ended = true);
         responseMock

@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Options;
 using Volo.Abp.AspNetCore.Mvc.ApplicationConfigurations.ObjectExtending;
 using Volo.Abp.AspNet.Mvc.ApplicationConfigurations.ObjectExtending;
+using Volo.Abp.AspNet.Security.AntiForgery;
 using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.Features;
 using Volo.Abp.GlobalFeatures;
@@ -35,6 +36,7 @@ public class AbpApplicationConfigurationScriptBuilder
     protected AbpAspNetMvcOptions MvcOptions { get; }
     protected IJsonSerializer JsonSerializer { get; }
     protected ICachedObjectExtensionsDtoService ObjectExtensionsDtoService { get; }
+    protected AbpAntiForgeryOptions AntiForgeryOptions { get; }
 
     public AbpApplicationConfigurationScriptBuilder(
         ICurrentUser currentUser,
@@ -49,7 +51,8 @@ public class AbpApplicationConfigurationScriptBuilder
         IOptions<AbpClockOptions> clockOptions,
         IOptions<AbpAspNetMvcOptions> mvcOptions,
         IJsonSerializer jsonSerializer,
-        ICachedObjectExtensionsDtoService objectExtensionsDtoService)
+        ICachedObjectExtensionsDtoService objectExtensionsDtoService,
+        IOptions<AbpAntiForgeryOptions> antiForgeryOptions)
     {
         CurrentUser = currentUser;
         CurrentTenant = currentTenant;
@@ -64,6 +67,7 @@ public class AbpApplicationConfigurationScriptBuilder
         MvcOptions = mvcOptions.Value;
         JsonSerializer = jsonSerializer;
         ObjectExtensionsDtoService = objectExtensionsDtoService;
+        AntiForgeryOptions = antiForgeryOptions.Value;
     }
 
     public virtual async Task<AbpApplicationConfigurationDto> BuildAsync()
@@ -118,10 +122,27 @@ public class AbpApplicationConfigurationScriptBuilder
 
         return "(function (abp) {\n"
                + "    abp.configuration = " + json + ";\n"
+               + "    abp.security = abp.security || {};\n"
+               + "    abp.security.antiForgery = abp.security.antiForgery || {};\n"
+               + "    abp.security.antiForgery.tokenCookieName = "
+               + ToJavaScriptSingleQuotedString(AntiForgeryOptions.TokenCookie.Name) + ";\n"
+               + "    abp.security.antiForgery.tokenHeaderName = "
+               + ToJavaScriptSingleQuotedString(AntiForgeryOptions.TokenHeaderName) + ";\n"
                + "    if (abp.setApplicationConfiguration) {\n"
                + "        abp.setApplicationConfiguration(abp.configuration);\n"
                + "    }\n"
                + "})(window.abp = window.abp || {});\n";
+    }
+
+    protected virtual string ToJavaScriptSingleQuotedString(string? value)
+    {
+        return "'"
+               + (value ?? string.Empty)
+                   .Replace("\\", "\\\\")
+                   .Replace("'", "\\'")
+                   .Replace("\r", "\\r")
+                   .Replace("\n", "\\n")
+               + "'";
     }
 
     protected virtual AbpCurrentUserDto GetCurrentUser()

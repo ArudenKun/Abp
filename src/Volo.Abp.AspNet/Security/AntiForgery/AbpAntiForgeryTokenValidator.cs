@@ -1,6 +1,7 @@
 using System;
+using System.IO;
 using System.Linq;
-using System.Web.Helpers;
+using System.Web;
 
 namespace Volo.Abp.AspNet.Security.AntiForgery;
 
@@ -50,14 +51,29 @@ public static class AbpAntiForgeryTokenValidator
             return false;
         }
 
+        var previousContext = HttpContext.Current;
         try
         {
+            if (previousContext == null)
+            {
+                var request = new HttpRequest("", "http://localhost/", "");
+                var response = new HttpResponse(new StringWriter());
+                HttpContext.Current = new HttpContext(request, response);
+            }
+
             global::System.Web.Helpers.AntiForgery.Validate(validationCookieToken, requestToken);
             return true;
         }
         catch
         {
             return false;
+        }
+        finally
+        {
+            if (previousContext == null)
+            {
+                HttpContext.Current = null;
+            }
         }
     }
 

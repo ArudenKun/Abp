@@ -1,9 +1,11 @@
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Web.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp.AspNet.Mvc.ApplicationConfigurations;
 using Volo.Abp.AspNet.ProxyScripting;
+using Volo.Abp.AspNet.Security.AntiForgery;
 using Volo.Abp.Localization;
 using Volo.Abp.ObjectExtending;
 using Volo.Abp.ObjectExtending.Modularity;
@@ -129,6 +131,19 @@ public class MvcJavaScriptApiTests
         Assert.Equal(200, result.Response.StatusCode);
         Assert.Equal("application/javascript", result.Response.ContentType);
         Assert.Contains("abp.setApplicationConfiguration", result.Response.BodyText);
+        Assert.Contains("tokenCookieName = 'XSRF-TOKEN'", result.Response.BodyText);
+        Assert.Contains("tokenHeaderName = 'RequestVerificationToken'", result.Response.BodyText);
+
+        var validationCookie = result.Response.Cookies["__RequestVerificationToken"];
+        var tokenCookie = result.Response.Cookies["XSRF-TOKEN"];
+        Assert.NotNull(validationCookie);
+        Assert.NotNull(tokenCookie);
+        Assert.True(validationCookie.HttpOnly);
+        Assert.False(tokenCookie.HttpOnly);
+        Assert.True(tokenCookie.Expires > DateTime.UtcNow.AddDays(3000));
+        Assert.True(
+            AbpAntiForgeryTokenValidator.IsValid(validationCookie.Value, tokenCookie.Value)
+        );
     }
 
     [Fact]

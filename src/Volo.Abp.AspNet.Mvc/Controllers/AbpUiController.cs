@@ -6,6 +6,7 @@ using System.Web;
 using System.Web.Mvc;
 using Volo.Abp.AspNet.Mvc.ApplicationConfigurations;
 using Volo.Abp.AspNet.ProxyScripting;
+using Volo.Abp.AspNet.Security.AntiForgery;
 
 namespace Volo.Abp.AspNet.Mvc.Controllers;
 
@@ -18,20 +19,28 @@ public class AbpUiController : Controller
     private readonly AbpApplicationConfigurationScriptBuilder _configurationScriptBuilder;
     private readonly AbpApplicationLocalizationScriptBuilder _localizationScriptBuilder;
     private readonly IEnumerable<IAbpClientProxyScriptProvider> _proxyScriptProviders;
+    private readonly IAbpAntiForgeryManager _antiForgeryManager;
 
     public AbpUiController(
         AbpApplicationConfigurationScriptBuilder configurationScriptBuilder,
         AbpApplicationLocalizationScriptBuilder localizationScriptBuilder,
-        IEnumerable<IAbpClientProxyScriptProvider> proxyScriptProviders)
+        IEnumerable<IAbpClientProxyScriptProvider> proxyScriptProviders,
+        IAbpAntiForgeryManager antiForgeryManager)
     {
         _configurationScriptBuilder = configurationScriptBuilder;
         _localizationScriptBuilder = localizationScriptBuilder;
         _proxyScriptProviders = proxyScriptProviders;
+        _antiForgeryManager = antiForgeryManager;
     }
 
     [HttpGet]
     public virtual async Task<ActionResult> ApplicationConfigurationScript()
     {
+        if (HttpContext != null)
+        {
+            _antiForgeryManager.SetCookie(HttpContext);
+        }
+
         var configuration = await _configurationScriptBuilder.BuildAsync();
         return CreateJavaScriptResult(_configurationScriptBuilder.BuildScript(configuration));
     }

@@ -175,6 +175,15 @@ function Test-SampleSite {
         $loginPostHtml = Get-ResponseText $loginPost
         Assert-Condition ($loginPostHtml -notmatch 'Invalid user name or password') "$Name login failed."
 
+        $configurationScript = Invoke-SmokeRequest -Uri "$baseUrl/Abp/ApplicationConfigurationScript" -Session $session
+        $configurationScriptText = Get-ResponseText $configurationScript
+        Assert-Condition ($configurationScript.StatusCode -eq 200) "$Name application configuration script returned $($configurationScript.StatusCode)."
+        Assert-Condition ($configurationScriptText -match "tokenCookieName = 'XSRF-TOKEN'") "$Name application configuration script does not configure the XSRF cookie name."
+        Assert-Condition ($configurationScriptText -match "tokenHeaderName = 'RequestVerificationToken'") "$Name application configuration script does not configure the anti-forgery header name."
+        $xsrfCookie = $session.Cookies.GetCookies([Uri]$baseUrl)['XSRF-TOKEN']
+        Assert-Condition ($null -ne $xsrfCookie) "$Name application configuration script did not set the XSRF-TOKEN cookie."
+        Assert-Condition (-not $xsrfCookie.HttpOnly) "$Name XSRF-TOKEN cookie must be readable by JavaScript."
+
         $homeResponse = Invoke-SmokeRequest -Uri "$baseUrl/" -Session $session
         $homeHtml = Get-ResponseText $homeResponse
         Assert-Condition ($homeResponse.StatusCode -eq 200) "$Name home returned $($homeResponse.StatusCode)."

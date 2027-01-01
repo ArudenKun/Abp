@@ -1,6 +1,7 @@
 using System.Linq;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Volo.Abp.AspNet.Security.AntiForgery;
 using Volo.Abp.AspNetCore;
 using Volo.Abp.AspNetCore.WebClientInfo;
 using Volo.Abp.AspNet.Auditing;
@@ -66,6 +67,7 @@ public class AbpAspNetModule : AbpModule
         services.Replace(ServiceDescriptor.Singleton<IClientScopeServiceProviderAccessor, OwinClientScopeServiceProviderAccessor>());
         services.Replace(ServiceDescriptor.Singleton<ICurrentPrincipalAccessor, OwinCurrentPrincipalAccessor>());
         services.Replace(ServiceDescriptor.Transient<IWebClientInfoProvider, OwinWebClientInfoProvider>());
+        services.TryAddSingleton<IAbpAntiForgeryManager, AbpAntiForgeryManager>();
 
         Configure<AbpTenantResolveOptions>(options =>
         {

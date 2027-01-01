@@ -61,8 +61,56 @@ public class AbpAntiForgeryOptions
     public string TokenFormFieldName { get; set; } = "__RequestVerificationToken";
 
     /// <summary>
+    /// Options for the JavaScript-readable anti-forgery token cookie (XSRF-TOKEN by default).
+    /// </summary>
+    public AbpAntiForgeryTokenCookieOptions TokenCookie { get; } =
+        new AbpAntiForgeryTokenCookieOptions();
+
+    /// <summary>
     /// Predicate to filter controller types for automatic validation.
     /// Return true to validate the type. Default: returns true for all controller types.
     /// </summary>
     public Predicate<Type> AutoValidateFilter { get; set; } = _ => true;
+
+    /// <summary>
+    /// Modern ABP alias for <see cref="IgnoredHttpMethods"/>.
+    /// </summary>
+    public HashSet<string> AutoValidateIgnoredHttpMethods => IgnoredHttpMethods;
+}
+
+/// <summary>
+/// Options for the JavaScript-readable anti-forgery token cookie.
+/// </summary>
+public class AbpAntiForgeryTokenCookieOptions
+{
+    /// <summary>
+    /// Cookie name. Default: "XSRF-TOKEN".
+    /// </summary>
+    public string Name { get; set; } = "XSRF-TOKEN";
+
+    /// <summary>
+    /// Cookie lifetime. Default: 10 years.
+    /// </summary>
+    public TimeSpan Expiration { get; set; } = TimeSpan.FromDays(3650);
+
+    /// <summary>
+    /// Cookie path. Default: "/".
+    /// </summary>
+    public string Path { get; set; } = "/";
+
+    /// <summary>
+    /// Optional cookie domain.
+    /// </summary>
+    public string? Domain { get; set; }
+
+    /// <summary>
+    /// Mark the cookie secure even when the current request is not HTTPS.
+    /// </summary>
+    public bool Secure { get; set; }
+
+    /// <summary>
+    /// Whether the cookie should be hidden from JavaScript. Default: false.
+    /// The XSRF token cookie must stay readable by the browser client.
+    /// </summary>
+    public bool HttpOnly { get; set; }
 }

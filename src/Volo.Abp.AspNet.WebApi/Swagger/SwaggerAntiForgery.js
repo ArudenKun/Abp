@@ -7,7 +7,36 @@
         return unsafeMethods[String(method || 'GET').toUpperCase()] === true;
     }
 
+    function getCookie(name) {
+        var cookies = document.cookie ? document.cookie.split(';') : [];
+        for (var i = 0; i < cookies.length; i++) {
+            var cookie = cookies[i];
+            var separatorIndex = cookie.indexOf('=');
+            if (separatorIndex < 0) {
+                continue;
+            }
+
+            var cookieName = cookie.substring(0, separatorIndex).trim();
+            if (cookieName === name) {
+                var value = cookie.substring(separatorIndex + 1).trim();
+                try {
+                    return decodeURIComponent(value);
+                } catch (e) {
+                    return value;
+                }
+            }
+        }
+
+        return null;
+    }
+
     function loadToken() {
+        var cookieToken = getCookie('XSRF-TOKEN');
+        if (cookieToken) {
+            token = cookieToken;
+            return Promise.resolve(token);
+        }
+
         if (token) {
             return Promise.resolve(token);
         }
