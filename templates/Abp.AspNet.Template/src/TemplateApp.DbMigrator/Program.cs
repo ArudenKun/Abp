@@ -41,6 +41,8 @@ public static class Program
 
             using var application = AbpApplicationFactory.Create<TemplatePrefixDbMigratorModule>(options =>
             {
+                options.ApplicationName = "TemplatePrefix";
+                options.Environment = environmentName;
                 options.Configuration.BasePath = baseDirectory;
                 options.Configuration.EnvironmentName = environmentName;
                 options.Configuration.Optional = false;

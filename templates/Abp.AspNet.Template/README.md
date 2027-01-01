@@ -507,6 +507,7 @@ The Web project follows ASP.NET Core's `wwwroot` convention: files under `wwwroo
 - Commit only non-sensitive defaults in `appsettings.json` (LocalDB for the samples/template).
 - Local secrets and connection strings override them in `appsettings.Development.json`, which is ignored by Git. Copy the provided `appsettings.Development.json.example` in each project (`Web`, `Web.AdminLte` when present, `DbMigrator`) and adjust values.
 - The environment is selected by `ASPNETCORE_ENVIRONMENT`, `DOTNET_ENVIRONMENT`, the Web.config `Environment` app setting, or defaults to `Production`. Set it to `Development` locally (for example via `Properties/launchSettings.json` or an environment variable) so `appsettings.Development.json` is loaded.
+- Web and DbMigrator creation options set `ApplicationName` (`TemplatePrefix`) and `Environment` from the hosting environment, so `IApplicationInfoAccessor`, `IAbpHostEnvironment` and audit log application names stay consistent. `AbpOwinBootstrapper` also defaults `Environment` from the ASP.NET hosting environment when not explicitly configured.
 - The committed sample/template connection strings contain no passwords; rotate any credentials that were previously committed to Git history.
 
 ## Global exception and not-found pages

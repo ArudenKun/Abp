@@ -1,5 +1,6 @@
 using System;
 using Microsoft.Extensions.DependencyInjection;
+using Volo.Abp.AspNet.Hosting;
 using Volo.Abp.Modularity;
 
 namespace Volo.Abp.AspNet.Owin;
@@ -82,7 +83,15 @@ public class AbpOwinBootstrapper : IDisposable
 
         Application = AbpApplicationFactory.Create(
             startupModuleType,
-            options => configureAction?.Invoke(options)
+            options =>
+            {
+                if (string.IsNullOrWhiteSpace(options.Environment))
+                {
+                    options.Environment = AbpAspNetHostEnvironment.GetEnvironmentName();
+                }
+
+                configureAction?.Invoke(options);
+            }
         );
     }
 

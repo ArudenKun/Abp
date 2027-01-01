@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Owin.Builder;
 using Owin;
+using Volo.Abp;
 using Volo.Abp.AspNet.Owin.Middleware;
 using Xunit;
 
@@ -48,6 +49,84 @@ public class OwinBootstrapperTests
         bootstrapper.Initialize();
 
         Assert.Equal("configured", bootstrapper.ServiceProvider.GetRequiredService<Marker>().Value);
+    }
+
+    [Fact]
+    public void Configure_Action_Should_Apply_Application_Name()
+    {
+        using var bootstrapper = AbpOwinBootstrapper.Create<AbpAspNetOwinTestModule>(
+            options => options.ApplicationName = "TestApp"
+        );
+        bootstrapper.Initialize();
+
+        Assert.Equal(
+            "TestApp",
+            bootstrapper.ServiceProvider.GetRequiredService<IApplicationInfoAccessor>().ApplicationName
+        );
+    }
+
+    [Fact]
+    public void Environment_Should_Default_From_AspNet_Host_Environment()
+    {
+        var previousAspNetCoreEnvironment =
+            Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+        var previousDotNetEnvironment =
+            Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT");
+
+        try
+        {
+            Environment.SetEnvironmentVariable("DOTNET_ENVIRONMENT", null);
+            Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Staging");
+
+            using var bootstrapper = AbpOwinBootstrapper.Create<AbpAspNetOwinTestModule>();
+            bootstrapper.Initialize();
+
+            Assert.Equal(
+                "Staging",
+                bootstrapper.ServiceProvider.GetRequiredService<IAbpHostEnvironment>().EnvironmentName
+            );
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(
+                "ASPNETCORE_ENVIRONMENT",
+                previousAspNetCoreEnvironment
+            );
+            Environment.SetEnvironmentVariable("DOTNET_ENVIRONMENT", previousDotNetEnvironment);
+        }
+    }
+
+    [Fact]
+    public void Explicit_Environment_Should_Override_AspNet_Host_Environment()
+    {
+        var previousAspNetCoreEnvironment =
+            Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+        var previousDotNetEnvironment =
+            Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT");
+
+        try
+        {
+            Environment.SetEnvironmentVariable("DOTNET_ENVIRONMENT", null);
+            Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Staging");
+
+            using var bootstrapper = AbpOwinBootstrapper.Create<AbpAspNetOwinTestModule>(
+                options => options.Environment = "Custom"
+            );
+            bootstrapper.Initialize();
+
+            Assert.Equal(
+                "Custom",
+                bootstrapper.ServiceProvider.GetRequiredService<IAbpHostEnvironment>().EnvironmentName
+            );
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(
+                "ASPNETCORE_ENVIRONMENT",
+                previousAspNetCoreEnvironment
+            );
+            Environment.SetEnvironmentVariable("DOTNET_ENVIRONMENT", previousDotNetEnvironment);
+        }
     }
 
     [Fact]

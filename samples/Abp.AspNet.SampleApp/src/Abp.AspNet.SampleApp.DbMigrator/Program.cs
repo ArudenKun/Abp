@@ -41,6 +41,8 @@ public static class Program
 
             using var application = AbpApplicationFactory.Create<SampleAppDbMigratorModule>(options =>
             {
+                options.ApplicationName = "SampleApp";
+                options.Environment = environmentName;
                 options.Configuration.BasePath = baseDirectory;
                 options.Configuration.EnvironmentName = environmentName;
                 options.Configuration.Optional = false;

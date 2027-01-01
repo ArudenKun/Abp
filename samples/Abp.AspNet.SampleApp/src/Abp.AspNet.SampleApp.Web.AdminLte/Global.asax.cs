@@ -33,12 +33,15 @@ public class SampleAppWebApplication : AbpWebApplication<SampleAppWebModule>
             var baseDirectory = AppDomain.CurrentDomain.BaseDirectory;
             var logBasePath = HostingEnvironment.MapPath("~/") ?? baseDirectory;
             logBasePath = logBasePath.TrimEnd('\\', '/');
+            var environmentName = AbpAspNetHostEnvironment.GetEnvironmentName();
 
             Directory.CreateDirectory(Path.Combine(logBasePath, "App_Data", "Logs"));
             Environment.SetEnvironmentVariable("LOG_BASE_PATH", logBasePath);
 
+            options.ApplicationName = "SampleApp";
+            options.Environment = environmentName;
             options.Configuration.BasePath = baseDirectory;
-            options.Configuration.EnvironmentName = AbpAspNetHostEnvironment.GetEnvironmentName();
+            options.Configuration.EnvironmentName = environmentName;
             options.Configuration.Optional = false;
 
             options.Services.AddSerilog(
