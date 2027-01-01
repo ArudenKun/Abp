@@ -9,6 +9,7 @@
     var pageLayout = Html.GetPageLayout();
     var pageTitleText = Html.GetPageLayoutTitle(ViewBag.Title as string);
     var pageTitle = string.IsNullOrWhiteSpace(pageTitleText) ? appName : pageTitleText + " | " + appName;
+    var containerClass = ViewBag.FluidLayout == true ? "container-fluid" : "container";
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -26,7 +27,7 @@
 </head>
 <body class="abp-empty-layout">
     @Html.AbpLayoutHook(LayoutHooks.Body.First, StandardLayouts.Empty)
-    <div class="container">
+    <div class="@containerClass">
         @Html.Partial("_PageAlerts")
         @Html.AbpPageBreadcrumb()
         @Html.AbpLayoutHook(LayoutHooks.PageContent.First, StandardLayouts.Empty)

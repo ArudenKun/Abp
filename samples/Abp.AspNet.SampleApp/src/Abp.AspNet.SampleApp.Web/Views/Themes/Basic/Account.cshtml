@@ -10,6 +10,7 @@
     var pageLayout = Html.GetPageLayout();
     var pageTitleText = Html.GetPageLayoutTitle(ViewBag.Title as string);
     var pageTitle = string.IsNullOrWhiteSpace(pageTitleText) ? appName : pageTitleText;
+    var containerClass = ViewBag.FluidLayout == true ? "container-fluid" : "container";
     var logoUrl = Url.ResolveBrandingUrl(branding.LogoUrl);
     if (string.IsNullOrWhiteSpace(logoUrl))
     {
@@ -34,7 +35,7 @@
     @Html.AbpLayoutHook(LayoutHooks.Body.First, StandardLayouts.Account)
     @Html.Partial("_MainNavbar")
 
-    <div class="container">
+    <div class="@containerClass">
         <div class="row">
             <div class="col mx-auto mb-5" style="max-width: 440px">
                 <div class="brand-container">
