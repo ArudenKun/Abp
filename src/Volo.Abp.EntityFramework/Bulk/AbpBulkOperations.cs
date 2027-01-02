@@ -7,6 +7,7 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Volo.Abp.Domain.Entities;
 
 namespace Volo.Abp.EntityFramework;
 
@@ -180,6 +181,25 @@ internal static class AbpBulkOperations
         Check.NotNull(options, nameof(options));
         ValidateOptions(options);
 
+        context.ChangeTracker.DetectChanges();
+        var entries = context.ChangeTracker
+            .Entries()
+            .Where(e =>
+                e.State == EntityState.Added ||
+                e.State == EntityState.Modified ||
+                e.State == EntityState.Deleted
+            )
+            .ToList();
+
+        // EF6's normal SaveChanges path owns optimistic concurrency checks and
+        // concurrency-stamp rotation for entities implementing IHasConcurrencyStamp.
+        if (entries.Any(e => e.Entity is IHasConcurrencyStamp))
+        {
+            return await context
+                .SaveChangesAsync(cancellationToken)
+                .ConfigureAwait(false);
+        }
+
         if (context is IAbpBulkDbContext abpBulkDbContext)
         {
             abpBulkDbContext.ApplyAbpConceptsForBulkSaveChanges();
@@ -191,7 +211,7 @@ internal static class AbpBulkOperations
 
         context.ChangeTracker.DetectChanges();
 
-        var entries = context.ChangeTracker
+        entries = context.ChangeTracker
             .Entries()
             .Where(e =>
                 e.State == EntityState.Added ||

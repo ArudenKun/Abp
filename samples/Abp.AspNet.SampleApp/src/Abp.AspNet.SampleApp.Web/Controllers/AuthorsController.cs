@@ -50,7 +50,8 @@ public class AuthorsController : AbpController
             {
                 Name = author.Name,
                 BirthDate = author.BirthDate,
-                ShortBio = author.ShortBio
+                ShortBio = author.ShortBio,
+                ConcurrencyStamp = author.ConcurrencyStamp
             }
         };
         foreach (var item in author.ExtraProperties)

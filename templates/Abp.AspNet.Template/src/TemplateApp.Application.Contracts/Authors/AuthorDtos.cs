@@ -4,12 +4,15 @@ using System.Threading.Tasks;
 using TemplateApp.Shared;
 using Validly;
 using Volo.Abp.Application.Dtos;
+using Volo.Abp.Domain.Entities;
 using Volo.Abp.ObjectExtending;
 
 namespace TemplateApp.Authors;
 
-public class AuthorDto : ExtensibleEntityDto<Guid>
+public class AuthorDto : ExtensibleEntityDto<Guid>, IHasConcurrencyStamp
 {
+    public string ConcurrencyStamp { get; set; } = string.Empty;
+
     [Display(Name = "Name")]
     public string Name { get; set; } = string.Empty;
 
@@ -26,8 +29,11 @@ public class AuthorDto : ExtensibleEntityDto<Guid>
 }
 
 [Validatable]
-public partial class CreateUpdateAuthorDto : ExtensibleObject
+public partial class CreateUpdateAuthorDto : ExtensibleObject, IHasConcurrencyStamp
 {
+    [ScaffoldColumn(false)]
+    public string ConcurrencyStamp { get; set; } = string.Empty;
+
     [Required]
     [StringLength(AuthorConsts.MaxNameLength)]
     [Display(Name = "Name")]

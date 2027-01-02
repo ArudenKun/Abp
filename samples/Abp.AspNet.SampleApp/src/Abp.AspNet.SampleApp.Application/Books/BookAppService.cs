@@ -124,6 +124,7 @@ public class BookAppService : ApplicationService, IBookAppService
         book.PublishDate = input.PublishDate;
         book.Price = input.Price;
         book.AuthorId = input.AuthorId;
+        book.ConcurrencyStamp = input.ConcurrencyStamp;
 
         input.MapExtraPropertiesTo(book);
         await _bookRepository.UpdateAsync(book, autoSave: true);

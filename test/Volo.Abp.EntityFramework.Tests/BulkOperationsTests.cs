@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Data.Common;
 using System.Data.Entity;
+using System.Data.Entity.Infrastructure;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Threading;
@@ -9,6 +10,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp;
 using Volo.Abp.Autofac;
+using Volo.Abp.Data;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.EntityFramework.DependencyInjection;
@@ -53,6 +55,21 @@ public class BulkGuidEntity : AggregateRoot<Guid>
     }
 }
 
+public class ConcurrencyEntity : AggregateRoot<Guid>
+{
+    public string? Name { get; set; }
+
+    protected ConcurrencyEntity()
+    {
+    }
+
+    public ConcurrencyEntity(Guid id, string? name)
+        : base(id)
+    {
+        Name = name;
+    }
+}
+
 public class BulkIdentityEntity : Entity<int>
 {
     public string? Name { get; set; }
@@ -81,6 +98,8 @@ public class BulkSqlTestDbContext : AbpDbContext<BulkSqlTestDbContext>
 
     public DbSet<BulkIdentityEntity> IdentityEntities { get; set; } = null!;
 
+    public DbSet<ConcurrencyEntity> ConcurrencyEntities { get; set; } = null!;
+
     public BulkSqlTestDbContext(DbConnection connection)
         : base(connection, contextOwnsConnection: true)
     {
@@ -105,6 +124,11 @@ public class BulkSqlTestDbContext : AbpDbContext<BulkSqlTestDbContext>
         identityEntity.Property(x => x.NameLength).HasDatabaseGeneratedOption(
             System.ComponentModel.DataAnnotations.Schema.DatabaseGeneratedOption.Computed
         );
+
+        var concurrencyEntity = modelBuilder.Entity<ConcurrencyEntity>();
+        concurrencyEntity.ToTable("ConcurrencyEntities");
+        concurrencyEntity.HasKey(x => x.Id);
+        concurrencyEntity.Property(x => x.Name).HasMaxLength(128);
     }
 }
 
@@ -133,6 +157,7 @@ public class BulkOperationsTests
             await TestRepositoryBulkInsertAutoSaveAsync(connectionString);
             await TestBulkSaveChangesAsync(connectionString);
             await TestUnitOfWorkTransactionAsync(connectionString);
+            await TestConcurrencyCheckAsync(connectionString);
         }
         finally
         {
@@ -488,8 +513,10 @@ public class BulkOperationsTests
 
         using (var context = CreateContext(connectionString))
         {
-            var updated = new BulkGuidEntity(addedId, "Save Updated", 9);
-            context.Entry(updated).State = EntityState.Modified;
+            var updated = await context.GuidEntities.FindAsync(addedId);
+            Assert.NotNull(updated);
+            updated!.Name = "Save Updated";
+            updated.Count = 9;
             var affected = await context.BulkSaveChangesAsync();
             Assert.Equal(1, affected);
             Assert.Equal(EntityState.Unchanged, context.Entry(updated).State);
@@ -505,7 +532,9 @@ public class BulkOperationsTests
 
         using (var context = CreateContext(connectionString))
         {
-            context.Entry(new BulkGuidEntity(addedId)).State = EntityState.Deleted;
+            var deleted = await context.GuidEntities.FindAsync(addedId);
+            Assert.NotNull(deleted);
+            context.GuidEntities.Remove(deleted!);
             var affected = await context.BulkSaveChangesAsync();
             Assert.Equal(1, affected);
         }
@@ -514,6 +543,175 @@ public class BulkOperationsTests
             connectionString,
             $"SELECT COUNT(*) FROM [dbo].[BulkGuidEntities] WHERE [Id] = '{addedId}'"
         ));
+    }
+
+    private static async Task TestConcurrencyCheckAsync(string connectionString)
+    {
+        var id = Guid.NewGuid();
+        using (var context = CreateContext(connectionString))
+        {
+            var entity = new ConcurrencyEntity(id, "Initial")
+            {
+                ConcurrencyStamp = string.Empty
+            };
+            context.ConcurrencyEntities.Add(entity);
+            await context.SaveChangesAsync();
+            Assert.False(string.IsNullOrWhiteSpace(entity.ConcurrencyStamp));
+        }
+
+        var bulkInsertedId = Guid.NewGuid();
+        using (var context = CreateContext(connectionString))
+        {
+            var entity = new ConcurrencyEntity(bulkInsertedId, "Bulk inserted")
+            {
+                ConcurrencyStamp = string.Empty
+            };
+            Assert.Equal(1, await context.BulkInsertAsync(new[] { entity }));
+            Assert.False(string.IsNullOrWhiteSpace(entity.ConcurrencyStamp));
+        }
+
+        Assert.False(string.IsNullOrWhiteSpace(
+            await ExecuteScalarAsync<string>(
+                connectionString,
+                $"SELECT [ConcurrencyStamp] FROM [dbo].[ConcurrencyEntities] WHERE [Id] = '{bulkInsertedId}'"
+            )
+        ));
+
+        var initialStamp = await ExecuteScalarAsync<string>(
+            connectionString,
+            $"SELECT [ConcurrencyStamp] FROM [dbo].[ConcurrencyEntities] WHERE [Id] = '{id}'"
+        );
+        Assert.False(string.IsNullOrWhiteSpace(initialStamp));
+
+        string firstStamp;
+        using (var first = CreateContext(connectionString))
+        using (var second = CreateContext(connectionString))
+        {
+            var firstEntity = await first.ConcurrencyEntities.FindAsync(id);
+            var secondEntity = await second.ConcurrencyEntities.FindAsync(id);
+            Assert.NotNull(firstEntity);
+            Assert.NotNull(secondEntity);
+
+            firstEntity!.Name = "Updated by first";
+            await first.SaveChangesAsync();
+            firstStamp = firstEntity.ConcurrencyStamp;
+            Assert.NotEqual(initialStamp, firstStamp);
+
+            secondEntity!.Name = "Stale update";
+            var conflict = await Assert.ThrowsAsync<AbpDbConcurrencyException>(
+                () => second.SaveChangesAsync()
+            );
+            Assert.IsType<DbUpdateConcurrencyException>(conflict.InnerException);
+        }
+
+        Assert.Equal(
+            "Updated by first",
+            await ExecuteScalarAsync<string>(
+                connectionString,
+                $"SELECT [Name] FROM [dbo].[ConcurrencyEntities] WHERE [Id] = '{id}'"
+            )
+        );
+
+        string thirdStamp;
+        using (var third = CreateContext(connectionString))
+        {
+            var entity = await third.ConcurrencyEntities.FindAsync(id);
+            Assert.NotNull(entity);
+            entity!.Name = "Updated synchronously";
+            Assert.Equal(1, third.SaveChanges());
+            thirdStamp = entity.ConcurrencyStamp;
+            Assert.NotEqual(firstStamp, thirdStamp);
+        }
+
+        using (var app = AbpApplicationFactory.Create<BulkTestAppModule>(options =>
+        {
+            options.UseAutofac();
+            options.Services.AddTransient<DbConnection>(
+                _ => new SqlConnection(connectionString)
+            );
+        }))
+        {
+            app.Initialize();
+            var unitOfWorkManager = app.ServiceProvider.GetRequiredService<IUnitOfWorkManager>();
+
+            using (var uow = unitOfWorkManager.Begin(
+                new AbpUnitOfWorkOptions { IsTransactional = true }
+            ))
+            {
+                var repository = app.ServiceProvider.GetRequiredService<
+                    IRepository<ConcurrencyEntity, Guid>
+                >();
+                var entity = await repository.GetAsync(id);
+                entity.Name = "Rolled back";
+                await repository.UpdateAsync(entity, autoSave: true);
+                await uow.RollbackAsync();
+            }
+
+            Assert.Equal(
+                "Updated synchronously",
+                await ExecuteScalarAsync<string>(
+                    connectionString,
+                    $"SELECT [Name] FROM [dbo].[ConcurrencyEntities] WHERE [Id] = '{id}'"
+                )
+            );
+
+            using (var uow = unitOfWorkManager.Begin(
+                new AbpUnitOfWorkOptions { IsTransactional = true }
+            ))
+            {
+                var repository = app.ServiceProvider.GetRequiredService<
+                    IRepository<ConcurrencyEntity, Guid>
+                >();
+                var entity = await repository.GetAsync(id);
+                entity.Name = "Updated in UoW";
+                await repository.UpdateAsync(entity, autoSave: true);
+                await uow.CompleteAsync();
+            }
+
+            Assert.Equal(
+                "Updated in UoW",
+                await ExecuteScalarAsync<string>(
+                    connectionString,
+                    $"SELECT [Name] FROM [dbo].[ConcurrencyEntities] WHERE [Id] = '{id}'"
+                )
+            );
+        }
+
+        using (var fourth = CreateContext(connectionString))
+        using (var fifth = CreateContext(connectionString))
+        {
+            var fourthEntity = await fourth.ConcurrencyEntities.FindAsync(id);
+            var fifthEntity = await fifth.ConcurrencyEntities.FindAsync(id);
+            Assert.NotNull(fourthEntity);
+            Assert.NotNull(fifthEntity);
+
+            fourthEntity!.Name = "Bulk save first";
+            await fourth.SaveChangesAsync();
+            fifthEntity!.Name = "Bulk save stale";
+            await Assert.ThrowsAsync<AbpDbConcurrencyException>(
+                () => fifth.BulkSaveChangesAsync()
+            );
+        }
+
+        using (var sixth = CreateContext(connectionString))
+        {
+            var entity = await sixth.ConcurrencyEntities.FindAsync(id);
+            Assert.NotNull(entity);
+            entity!.Name = "Direct bulk update";
+            var stampBefore = entity.ConcurrencyStamp;
+
+            var updated = await sixth.BulkUpdateAsync(new[] { entity });
+            Assert.Equal(1, updated);
+            Assert.NotEqual(stampBefore, entity.ConcurrencyStamp);
+        }
+
+        Assert.Equal(
+            "Direct bulk update",
+            await ExecuteScalarAsync<string>(
+                connectionString,
+                $"SELECT [Name] FROM [dbo].[ConcurrencyEntities] WHERE [Id] = '{id}'"
+            )
+        );
     }
 
     private static BulkSqlTestDbContext CreateContext(string connectionString)
@@ -581,6 +779,11 @@ CREATE TABLE [dbo].[BulkIdentityEntities] (
     [Id] int IDENTITY(1,1) NOT NULL PRIMARY KEY,
     [Name] nvarchar(128) NULL,
     [NameLength] AS (LEN([Name])) PERSISTED
+);
+CREATE TABLE [dbo].[ConcurrencyEntities] (
+    [Id] uniqueidentifier NOT NULL PRIMARY KEY,
+    [Name] nvarchar(128) NULL,
+    [ConcurrencyStamp] nvarchar(max) NULL
 );";
         await command.ExecuteNonQueryAsync();
     }

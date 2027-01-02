@@ -202,6 +202,12 @@ public static class AbpDynamicFormRenderer
                 continue;
             }
 
+            var scaffoldColumn = property.GetCustomAttribute<ScaffoldColumnAttribute>();
+            if (scaffoldColumn != null && !scaffoldColumn.Scaffold)
+            {
+                continue;
+            }
+
             if (property.Name == nameof(IHasExtraProperties.ExtraProperties))
             {
                 continue;

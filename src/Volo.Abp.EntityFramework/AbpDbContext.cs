@@ -84,6 +84,12 @@ public abstract class AbpDbContext<TDbContext> : DbContext, ITransientDependency
         base.OnModelCreating(modelBuilder);
 
         ConfigureDataFilters(modelBuilder);
+        ConfigureConcurrencyCheck(modelBuilder);
+    }
+
+    protected virtual void ConfigureConcurrencyCheck(DbModelBuilder modelBuilder)
+    {
+        modelBuilder.Conventions.Add(new AbpConcurrencyStampConvention());
     }
 
     protected virtual void ConfigureDataFilters(DbModelBuilder modelBuilder)
@@ -114,7 +120,16 @@ public abstract class AbpDbContext<TDbContext> : DbContext, ITransientDependency
     public override int SaveChanges()
     {
         ApplyAbpConcepts();
-        var affected = base.SaveChanges();
+        int affected;
+        try
+        {
+            affected = base.SaveChanges();
+        }
+        catch (DbUpdateConcurrencyException exception)
+        {
+            throw new AbpDbConcurrencyException(exception.Message, exception);
+        }
+
         if (_bulkOperationQueue.HasItems)
         {
             affected += _bulkOperationQueue.Flush(this, null);
@@ -126,7 +141,16 @@ public abstract class AbpDbContext<TDbContext> : DbContext, ITransientDependency
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken)
     {
         ApplyAbpConcepts();
-        var affected = await base.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        int affected;
+        try
+        {
+            affected = await base.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (DbUpdateConcurrencyException exception)
+        {
+            throw new AbpDbConcurrencyException(exception.Message, exception);
+        }
+
         if (_bulkOperationQueue.HasItems)
         {
             affected += await _bulkOperationQueue
@@ -157,6 +181,7 @@ public abstract class AbpDbContext<TDbContext> : DbContext, ITransientDependency
                     break;
             }
 
+            ApplyAbpConceptsForConcurrencyStamp(entry);
             PublishAbpEntityChangeEvent(entry, originalState);
             AddEntityChangeToAuditLog(entry, originalState);
         }
@@ -371,6 +396,31 @@ public abstract class AbpDbContext<TDbContext> : DbContext, ITransientDependency
         }
     }
 
+    protected virtual void ApplyAbpConceptsForConcurrencyStamp(DbEntityEntry entry)
+    {
+        if (entry.Entity is not IHasConcurrencyStamp entity)
+        {
+            return;
+        }
+
+        if (entry.State == EntityState.Added)
+        {
+            if (string.IsNullOrWhiteSpace(entity.ConcurrencyStamp))
+            {
+                entity.ConcurrencyStamp = CreateConcurrencyStamp();
+            }
+        }
+        else if (entry.State == EntityState.Modified)
+        {
+            entity.ConcurrencyStamp = CreateConcurrencyStamp();
+        }
+    }
+
+    protected virtual string CreateConcurrencyStamp()
+    {
+        return (GuidGenerator?.Create() ?? Guid.NewGuid()).ToString("N");
+    }
+
     protected virtual void ApplyAbpConceptsForAddedEntity(DbEntityEntry entry)
     {
         CheckAndSetId(entry.Entity);
@@ -459,6 +509,12 @@ public abstract class AbpDbContext<TDbContext> : DbContext, ITransientDependency
         CheckAndSetId(entity);
         SetMultiTenantId(entity);
         AuditPropertySetter?.SetCreationProperties(entity);
+        if (entity is IHasConcurrencyStamp concurrencyEntity &&
+            string.IsNullOrWhiteSpace(concurrencyEntity.ConcurrencyStamp))
+        {
+            concurrencyEntity.ConcurrencyStamp = CreateConcurrencyStamp();
+        }
+
         SyncExtraPropertiesForBulkEntity(entity);
     }
 
@@ -470,6 +526,11 @@ public abstract class AbpDbContext<TDbContext> : DbContext, ITransientDependency
             AuditPropertySetter?.SetDeletionProperties(entity);
         }
 
+        if (entity is IHasConcurrencyStamp concurrencyEntity)
+        {
+            concurrencyEntity.ConcurrencyStamp = CreateConcurrencyStamp();
+        }
+
         SyncExtraPropertiesForBulkEntity(entity);
     }
 
@@ -479,6 +540,11 @@ public abstract class AbpDbContext<TDbContext> : DbContext, ITransientDependency
         SetMultiTenantId(entity);
         AuditPropertySetter?.SetCreationProperties(entity);
         AuditPropertySetter?.SetModificationProperties(entity);
+        if (entity is IHasConcurrencyStamp concurrencyEntity)
+        {
+            concurrencyEntity.ConcurrencyStamp = CreateConcurrencyStamp();
+        }
+
         SyncExtraPropertiesForBulkEntity(entity);
     }
 

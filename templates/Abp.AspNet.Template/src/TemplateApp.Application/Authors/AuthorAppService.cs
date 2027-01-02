@@ -86,6 +86,7 @@ public class AuthorAppService : ApplicationService, IAuthorAppService
         author.ChangeName(input.Name);
         author.BirthDate = input.BirthDate;
         author.ShortBio = input.ShortBio ?? string.Empty;
+        author.ConcurrencyStamp = input.ConcurrencyStamp;
         input.MapExtraPropertiesTo(author);
 
         await _authorRepository.UpdateAsync(author, autoSave: true);

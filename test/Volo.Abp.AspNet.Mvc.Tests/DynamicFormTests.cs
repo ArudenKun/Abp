@@ -104,6 +104,9 @@ public class DynamicFormTests
         [DynamicFormIgnore]
         public string Ignored { get; set; } = "hidden";
 
+        [ScaffoldColumn(false)]
+        public string HiddenByScaffold { get; set; } = "hidden";
+
         public List<SelectListItem> OptionList { get; set; } = new()
         {
             new SelectListItem { Text = "Alpha", Value = "a" },
@@ -200,6 +203,7 @@ public class DynamicFormTests
         Assert.Contains("name=\"Tags\"", html);
         Assert.Contains("multiple=\"multiple\"", html);
         Assert.Contains("name=\"Count\"", html);
+        Assert.DoesNotContain("HiddenByScaffold", html);
         Assert.Contains("min=\"1\"", html);
         Assert.Contains("max=\"100\"", html);
         Assert.Contains("<abp-date-picker", html);

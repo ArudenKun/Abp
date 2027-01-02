@@ -63,7 +63,8 @@ public class BooksController : AbpController
                 AuthorId = book.AuthorId,
                 Type = book.Type,
                 PublishDate = book.PublishDate,
-                Price = book.Price
+                Price = book.Price,
+                ConcurrencyStamp = book.ConcurrencyStamp
             }
         };
         foreach (var item in book.ExtraProperties)

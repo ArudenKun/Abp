@@ -20,6 +20,7 @@
             <form id="EditBookForm" action="@Url.Action("EditModal", "Books", new { id = Model.Id })" method="post" data-check-form-on-close="true" novalidate>
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="Id" value="@Model.Id" />
+                <input type="hidden" name="ConcurrencyStamp" value="@Model.Book.ConcurrencyStamp" />
                 <div class="modal-header">
                     <h5 class="modal-title" id="EditBookModalLabel">@L("Edit")</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L("Close")"></button>

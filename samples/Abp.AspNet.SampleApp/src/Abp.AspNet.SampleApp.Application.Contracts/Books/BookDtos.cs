@@ -5,12 +5,15 @@ using Abp.AspNet.SampleApp.Shared;
 using Validly;
 using Volo.Abp;
 using Volo.Abp.Application.Dtos;
+using Volo.Abp.Domain.Entities;
 using Volo.Abp.ObjectExtending;
 
 namespace Abp.AspNet.SampleApp.Books;
 
-public class BookDto : ExtensibleEntityDto<Guid>
+public class BookDto : ExtensibleEntityDto<Guid>, IHasConcurrencyStamp
 {
+    public string ConcurrencyStamp { get; set; } = string.Empty;
+
     [Display(Name = "Name")]
     public string Name { get; set; } = string.Empty;
 
@@ -34,8 +37,11 @@ public class BookDto : ExtensibleEntityDto<Guid>
 }
 
 [Validatable]
-public partial class CreateUpdateBookDto : ExtensibleObject
+public partial class CreateUpdateBookDto : ExtensibleObject, IHasConcurrencyStamp
 {
+    [ScaffoldColumn(false)]
+    public string ConcurrencyStamp { get; set; } = string.Empty;
+
     [Required]
     [StringLength(128)]
     [Validly.Extensions.Validators.Strings.MinLength(3)]
