@@ -1,43 +1,32 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Volo.Abp.Authorization;
 using Volo.Abp.Authorization.Permissions;
-using Volo.Abp.Authorization.Permissions.Resources;
-using Volo.Abp.Caching;
-using Volo.Abp.Domain;
 using Volo.Abp.Identity;
 using Volo.Abp.Modularity;
+using Volo.Abp.PermissionManagement.Identity;
 
 namespace Volo.Abp.PermissionManagement;
 
 [DependsOn(
-    typeof(AbpPermissionManagementDomainSharedModule),
-    typeof(AbpDddDomainModule),
-    typeof(AbpAuthorizationModule),
-    typeof(AbpCachingModule),
+    typeof(AbpPermissionManagementDomainModule),
+    typeof(AbpPermissionManagementDomainIdentityModule),
     typeof(AbpAspNetIdentityModule)
 )]
 public class AbpAspNetPermissionManagementModule : AbpModule
 {
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
-        var services = context.Services;
-
-        services.Replace(
-            ServiceDescriptor.Transient<IPermissionStore, AbpPermissionStore>()
+        // Static permission definitions are defined in code and persisted as grants only.
+        // The net48 EF6 integration does not store dynamic permission definitions, so use the
+        // official no-op dynamic definition store instead of the DB-backed one.
+        context.Services.Replace(
+            ServiceDescriptor.Singleton<IDynamicPermissionDefinitionStore, NullDynamicPermissionDefinitionStore>()
         );
 
         Configure<PermissionManagementOptions>(options =>
         {
-            options.ProviderPolicies[UserResourcePermissionValueProvider.ProviderName] =
-                "AbpIdentity.Users.ManagePermissions";
-            options.ProviderPolicies[RoleResourcePermissionValueProvider.ProviderName] =
-                "AbpIdentity.Roles.ManagePermissions";
-
-            options.ResourceManagementProviders.Add<UserResourcePermissionManagementProvider>();
-            options.ResourceManagementProviders.Add<RoleResourcePermissionManagementProvider>();
-            options.ResourcePermissionProviderKeyLookupServices.Add<UserResourcePermissionProviderKeyLookupService>();
-            options.ResourcePermissionProviderKeyLookupServices.Add<RoleResourcePermissionProviderKeyLookupService>();
+            options.SaveStaticPermissionsToDatabase = false;
+            options.IsDynamicPermissionStoreEnabled = false;
         });
     }
 }

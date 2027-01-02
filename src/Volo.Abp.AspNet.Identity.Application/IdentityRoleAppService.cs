@@ -137,10 +137,14 @@ public class IdentityRoleAppService : IdentityAppServiceBase, IIdentityRoleAppSe
                 );
             }
 
-            await PermissionGrantRepository.DeleteAsync(grant =>
-                grant.ProviderName == RolePermissionValueProvider.ProviderName &&
-                grant.ProviderKey == role.Name
+            var roleGrants = await PermissionGrantRepository.GetListAsync(
+                RolePermissionValueProvider.ProviderName,
+                role.Name
             );
+            foreach (var roleGrant in roleGrants)
+            {
+                await PermissionGrantRepository.DeleteAsync(roleGrant);
+            }
             await ResourcePermissionManager.DeleteAsync(
                 Volo.Abp.Authorization.Permissions.Resources.RoleResourcePermissionValueProvider
                     .ProviderName,

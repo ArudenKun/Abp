@@ -33,7 +33,7 @@ Related reusable packages in the repository (`../../src`):
 - `Volo.Abp.AspNet.Identity.Application` - modern `IdentityUserAppService` / `IdentityRoleAppService` API
 - `Volo.Abp.AspNet.Identity.Owin` - OWIN cookie authentication and `IdentitySignInManager`
 - `Volo.Abp.AspNet.Identity.EntityFramework` - `AbpIdentityDbContext<TDbContext>` and EF6 repositories
-- `Volo.Abp.AspNet.PermissionManagement` - `PermissionGrant`/`ResourcePermissionGrant` entities, stores, resource permission manager and user/role resource permission providers
+- `Volo.Abp.AspNet.PermissionManagement` - net48 adapter module over the official `Volo.Abp.PermissionManagement.Domain` / `.Domain.Identity` packages (official cached stores, managers and user/role resource permission providers; static permissions only)
 - `Volo.Abp.AspNet.PermissionManagement.Application` - modern `IPermissionAppService` implementation (including resource permission management APIs)
 - `Volo.Abp.AspNet.HangFire` - net48/OWIN compatible Hangfire core integration (`AbpHangfireModule`, options, DI job activator, OWIN authorization filter); names prefixed with `AspNet` to distinguish them from the official ASP.NET Core `Volo.Abp.*HangFire` NuGet packages
 - `Volo.Abp.AspNet.BackgroundJobs.HangFire` - `HangfireBackgroundJobManager`, job execution adapter, dashboard options and OWIN `UseAbpHangfireDashboard()` extension
@@ -119,7 +119,7 @@ Or run the built executable:
 DbMigrator:
 
 1. Initializes the ABP application and reads `ConnectionStrings:Default` through `IConnectionStringResolver`
-2. Applies EF6 migrations from `Abp.AspNet.SampleApp.EntityFramework/Migrations` (`InitialCreate`, `AddAuthors`)
+2. Applies EF6 migrations from `Abp.AspNet.SampleApp.EntityFramework/Migrations` (`InitialCreate`, `AddAuthors`, `AddAuditLogsAndSettings`, `AddResourcePermissionGrants`, `DropPermissionGrantAuditColumns`)
 3. Runs `IDataSeeder.SeedAsync(new DataSeedContext())`
 4. Executes `SampleAppDataSeedContributor`, which seeds two authors and two linked books, the `admin` role/user, and grants all defined permissions to `admin`
 
@@ -596,7 +596,7 @@ Package-level integration:
 - `Volo.Abp.AspNet.Identity.Application` implements the modern contracts `IIdentityUserAppService` / `IIdentityRoleAppService` using the official `Volo.Abp.Identity.Application.Contracts` DTOs/permissions (`AbpIdentity.Users*`, `AbpIdentity.Roles*`) and exposes generated proxies `abp.services.app.identityUser` / `abp.services.app.identityRole`.
 - `Volo.Abp.AspNet.Identity.Owin` provides `IdentitySignInManager`, `IdentityLogInManager`, `UseAbpIdentityOwin()` cookie authentication, login redirect and AJAX/API `401` handling.
 - `Volo.Abp.AspNet.Identity.EntityFramework` provides `AbpIdentityDbContext<TDbContext>` and EF6 repositories for users, roles and permission grants.
-- `Volo.Abp.AspNet.PermissionManagement` / `.Application` provide `PermissionGrant`, `AbpPermissionStore : IPermissionStore`, and the modern `IPermissionAppService` contract (`GetAsync`, `GetByGroupAsync`, `UpdateAsync`) with `AbpPermissionStore` replacing ABP's `NullPermissionStore`.
+- `Volo.Abp.AspNet.PermissionManagement` is a net48 adapter over the official `Volo.Abp.PermissionManagement.Domain` / `.Domain.Identity` packages: it uses the official `PermissionGrant` / `ResourcePermissionGrant` entities, cached `PermissionStore` / `ResourcePermissionStore`, managers and Identity providers, disables dynamic permission definition storage and replaces the dynamic definition store with the official `NullDynamicPermissionDefinitionStore`. `Volo.Abp.AspNet.PermissionManagement.Application` preserves the modern `IPermissionAppService` contract (`GetAsync`, `GetByGroupAsync`, `UpdateAsync` and resource permission methods).
 
 Implemented behavior:
 
@@ -692,7 +692,7 @@ Additional client APIs and infrastructure:
 - URL-based request localization is enabled through `Configure<AbpRequestLocalizationOptions>(options => options.UseRouteBasedCulture = true)`. The `{culture}/{controller}/{action}/{id}` route (guarded by `AbpCultureRouteConstraint`), culture-aware `Url.Action`/`Url.RouteUrl`, `/Abp/Languages/Switch`, route-culture cookie persistence and menu/breadcrumb URL prefixes are active; the configured language list only contains `en`, so localized URLs use `/en/...` and the UI remains English-only with no language-switcher UI. Add more `LanguageInfo` entries to `AbpLocalizationOptions.Languages` to support more cultures.
 
 - Dynamic claims are enabled (`AbpClaimsPrincipalFactoryOptions.IsDynamicClaimsEnabled = true`) and `Startup` calls `app.UseAbpDynamicClaims()` after `UseAbp()`. User, role and claim updates clear the identity dynamic claims cache so the authenticated principal is refreshed on the next request.
-- Resource-based authorization is stored in `AbpResourcePermissionGrants` and managed through the resource methods of `PermissionAppService` (`GetResourceDefinitionsAsync`, `GetResourceProviderKeyLookupServicesAsync`, `SearchResourceProviderKeyAsync`, `GetResourceAsync`, `GetResourceByProviderAsync`, `UpdateResourceAsync`, `DeleteResourceAsync`) as well as `IResourcePermissionChecker` / `IResourcePermissionManager`.
+- Resource-based authorization is stored in `AbpResourcePermissionGrants` and managed through the resource methods of `PermissionAppService` (`GetResourceDefinitionsAsync`, `GetResourceProviderKeyLookupServicesAsync`, `SearchResourceProviderKeyAsync`, `GetResourceAsync`, `GetResourceByProviderAsync`, `UpdateResourceAsync`, `DeleteResourceAsync`) as well as `IResourcePermissionChecker` / `IResourcePermissionManager`. Both regular permission and resource permission checks use the official ABP distributed caches and are invalidated when grants change through managers, the application service or EF6 entity change events.
 - `Global.asax.cs` calls `RouteTable.Routes.IgnoreAbpStaticFiles()` so missing source maps (`.map`) and DevTools well-known paths (`/.well-known/...`, `/devtools/...`) are not routed to MVC controllers or rendered as HTML error pages.
 - The FluentValidation metadata contributor is registered for Web API API description models, and the sample uses `AddAbpDbContext<SampleDbContext>(o => o.UseSqlServer())` (which honors `[ConnectionStringName]` if added).
 - The sample is English-only: there is no language switcher UI. `/Abp/ApplicationLocalizationScript` is loaded with the English `SampleApp` resource strings from `Domain.Shared/Localization/SampleApp/en.json` (menus, columns, actions, enum labels, confirmation/success messages) plus the `AbpUi` strings (including `DefaultErrorMessage*`, pager/DataTables labels, dialog buttons, date-picker `Today`/`Clear`/`Apply` and validation messages) so the reused upstream ABP Theme.Shared scripts work unchanged; the localization script builder falls back from the current culture (for example `en-US`) to the available language (`en`).

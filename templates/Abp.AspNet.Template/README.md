@@ -7,7 +7,7 @@ The template keeps the ABP-compatible browser base and client package workflow w
 ## Included features
 
 - Cookie authentication with login and logout, with Dynamic Claims enabled (`IsDynamicClaimsEnabled = true` and `app.UseAbpDynamicClaims()`)
-- Resource-based authorization persistence/API support (`AbpResourcePermissionGrants`, `IResourcePermissionChecker`, `IResourcePermissionManager` and resource methods on `IPermissionAppService`)
+- Permission management and resource-based authorization persistence/API support via official `Volo.Abp.PermissionManagement.Domain` / `.Domain.Identity` packages (cached permission stores, `AbpPermissionGrants` / `AbpResourcePermissionGrants`, `IResourcePermissionChecker`, `IResourcePermissionManager` and resource methods on `IPermissionAppService`)
 - Reference-parity Getting Started Home page and Book Store navigation group (Home, Books, Authors) plus Administration
 - Books and Authors CRUD with a Book-Author relationship, DataTables (Actions column first), reference card headers with Export to Excel and New actions, Bootstrap modals posting to MVC controller actions, Dynamic Forms, ASP.NET MVC validation, FluentValidation and Validly
 - Excel export for Books and Authors using MiniExcel with short-lived download tokens and Web API endpoints
@@ -444,7 +444,7 @@ Then apply migrations and seed the database:
 dotnet run --project src/TemplateApp.DbMigrator/TemplateApp.DbMigrator.csproj -c Release
 ```
 
-The migrator applies the EF6 migrations (`InitialCreate`, `AddAuthors`), creates the schema, seeds two sample authors and two linked books, creates the `admin` role and user, and grants all defined permissions (`TemplatePrefix.Books*`, `TemplatePrefix.Authors*` and Identity permissions) to the `admin` role. The default administrator credentials are:
+The migrator applies the EF6 migrations (`InitialCreate`, `AddAuthors`, `AddAuditLogsAndSettings`, `AddResourcePermissionGrants`, `DropPermissionGrantAuditColumns`), creates the schema, seeds two sample authors and two linked books, creates the `admin` role and user, and grants all defined permissions (`TemplatePrefix.Books*`, `TemplatePrefix.Authors*` and Identity permissions) to the `admin` role. The default administrator credentials are:
 
 ```text
 User name: admin

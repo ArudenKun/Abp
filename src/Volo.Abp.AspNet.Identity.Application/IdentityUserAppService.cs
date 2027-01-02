@@ -142,10 +142,14 @@ public class IdentityUserAppService : IdentityAppServiceBase, IIdentityUserAppSe
         var user = await UserManager.FindByIdAsync(id);
         if (user != null)
         {
-            await PermissionGrantRepository.DeleteAsync(grant =>
-                grant.ProviderName == UserPermissionValueProvider.ProviderName &&
-                grant.ProviderKey == id.ToString()
+            var userGrants = await PermissionGrantRepository.GetListAsync(
+                UserPermissionValueProvider.ProviderName,
+                id.ToString()
             );
+            foreach (var userGrant in userGrants)
+            {
+                await PermissionGrantRepository.DeleteAsync(userGrant);
+            }
             await ResourcePermissionManager.DeleteAsync(
                 Volo.Abp.Authorization.Permissions.Resources.UserResourcePermissionValueProvider
                     .ProviderName,

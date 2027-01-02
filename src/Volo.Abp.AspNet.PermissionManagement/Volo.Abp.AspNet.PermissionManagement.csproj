@@ -5,16 +5,13 @@
     <AssemblyName>Volo.Abp.AspNet.PermissionManagement</AssemblyName>
     <RootNamespace>Volo.Abp.PermissionManagement</RootNamespace>
     <PackageId>Volo.Abp.AspNet.PermissionManagement</PackageId>
-    <Description>Permission management storage integration for ABP Framework on ASP.NET (.NET Framework 4.8).</Description>
+    <Description>Net48 adapter for ABP PermissionManagement official domain packages with EF6 integration on ASP.NET (.NET Framework 4.8).</Description>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Volo.Abp.AspNet.Identity\Volo.Abp.AspNet.Identity.csproj" />
-    <PackageReference Include="Volo.Abp.Ddd.Domain" />
-    <PackageReference Include="Volo.Abp.Authorization" />
-    <PackageReference Include="Volo.Abp.Caching" />
-    <PackageReference Include="Volo.Abp.PermissionManagement.Domain.Shared" />
-    <PackageReference Include="System.ComponentModel.Annotations" />
+    <PackageReference Include="Volo.Abp.PermissionManagement.Domain" />
+    <PackageReference Include="Volo.Abp.PermissionManagement.Domain.Identity" />
   </ItemGroup>
 
 </Project>

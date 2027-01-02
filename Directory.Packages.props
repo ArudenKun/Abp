@@ -64,6 +64,8 @@
     <PackageVersion Include="Volo.Abp.Identity.Domain.Shared" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.Identity.Application.Contracts" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.PermissionManagement.Domain.Shared" Version="11.0.1" />
+    <PackageVersion Include="Volo.Abp.PermissionManagement.Domain" Version="11.0.1" />
+    <PackageVersion Include="Volo.Abp.PermissionManagement.Domain.Identity" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.PermissionManagement.Application.Contracts" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.0" />
     <PackageVersion Include="log4net" Version="3.7.0" />
