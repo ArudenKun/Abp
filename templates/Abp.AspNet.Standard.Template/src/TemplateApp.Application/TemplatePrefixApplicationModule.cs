@@ -7,6 +7,7 @@ using Volo.Abp.Mapperly;
 using Volo.Abp.Modularity;
 using Volo.Abp.PermissionManagement;
 using Volo.Abp.SettingManagement;
+using Volo.Abp.TenantManagement;
 
 namespace TemplateApp;
 
@@ -16,6 +17,7 @@ namespace TemplateApp;
     typeof(AbpAspNetPermissionManagementApplicationModule),
     typeof(AbpAspNetSettingManagementModule),
     typeof(AbpAspNetAuditLoggingModule),
+    typeof(AbpTenantManagementApplicationModule),
     typeof(AbpCachingModule),
     typeof(AbpMapperlyModule),
     typeof(TemplatePrefixDomainModule),

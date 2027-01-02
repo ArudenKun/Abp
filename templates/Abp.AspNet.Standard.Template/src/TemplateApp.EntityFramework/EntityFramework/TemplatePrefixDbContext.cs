@@ -9,7 +9,6 @@ using Volo.Abp.FeatureManagement;
 using Volo.Abp.Identity.EntityFramework;
 using Volo.Abp.OpenIddict;
 using Volo.Abp.SettingManagement;
-using Volo.Abp.TenantManagement;
 
 namespace TemplateApp.EntityFramework;
 
@@ -41,7 +40,6 @@ public class TemplatePrefixDbContext : AbpIdentityDbContext<TemplatePrefixDbCont
         modelBuilder.ConfigureFeatureManagement();
         modelBuilder.ConfigureBlobStoring();
         modelBuilder.ConfigureBackgroundJobs();
-        modelBuilder.ConfigureTenantManagement();
         modelBuilder.ConfigureOpenIddict();
 
         var author = modelBuilder.Entity<Author>();

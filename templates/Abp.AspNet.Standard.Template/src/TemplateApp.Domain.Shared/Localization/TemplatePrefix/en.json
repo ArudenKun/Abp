@@ -176,6 +176,22 @@
     "Errors:InternalServerMessage": "An unexpected error occurred while processing your request. The error has been logged. Please try again later or return to the home page.",
     "Errors:NotFoundTitle": "Page not found",
     "Errors:NotFoundMessage": "The page you are looking for does not exist or may have been moved.",
-    "Errors:BackToHome": "Go to home page"
+    "Errors:BackToHome": "Go to home page",
+    "Menu:Tenants": "Tenants",
+    "Tenants:Title": "Tenants",
+    "Tenants:New": "New tenant",
+    "Tenants:Edit": "Edit tenant",
+    "Tenants:Name": "Tenant name",
+    "Tenants:AdminEmailAddress": "Admin email address",
+    "Tenants:AdminPassword": "Admin password",
+    "Tenants:ConnectionStrings": "Connection strings",
+    "Tenants:DefaultConnectionString": "Default connection string",
+    "Tenants:RemoveConnectionString": "Remove default connection string",
+    "Tenants:ConnectionStringSaved": "Default connection string updated.",
+    "Tenants:ConnectionStringRemoved": "Default connection string removed.",
+    "Tenants:DeleteConfirmation": "Are you sure you want to delete tenant '{0}'?",
+    "Tenants:Created": "Tenant created.",
+    "Tenants:Updated": "Tenant updated.",
+    "Tenants:Deleted": "Tenant deleted."
   }
 }

@@ -1,7 +1,9 @@
 using System.Threading.Tasks;
 using StandardSample.Localization;
+using StandardSample.MultiTenancy;
 using StandardSample.Permissions;
 using Volo.Abp.Authorization.Permissions;
+using Volo.Abp.TenantManagement;
 using Volo.Abp.UI.Navigation;
 
 namespace StandardSample.Menus;
@@ -59,54 +61,66 @@ public class StandardSampleMenuContributor : IMenuContributor
                 )
         );
 
-        context.Menu.AddItem(
-            new ApplicationMenuItem(
-                "StandardSample.Administration",
-                l["Administration"].Value,
-                icon: "fa fa-users",
-                order: 100
+        var administration = new ApplicationMenuItem(
+            "StandardSample.Administration",
+            l["Administration"].Value,
+            icon: "fa fa-users",
+            order: 100
+        )
+            .AddItem(
+                new ApplicationMenuItem(
+                    "StandardSample.Administration.Users",
+                    l["Users"].Value,
+                    "~/Users",
+                    icon: "fa fa-users"
+                ).RequirePermissions("AbpIdentity.Users")
             )
-                .AddItem(
-                    new ApplicationMenuItem(
-                        "StandardSample.Administration.Users",
-                        l["Users"].Value,
-                        "~/Users",
-                        icon: "fa fa-users"
-                    ).RequirePermissions("AbpIdentity.Users")
-                )
-                .AddItem(
-                    new ApplicationMenuItem(
-                        "StandardSample.Administration.Roles",
-                        l["Roles"].Value,
-                        "~/Roles",
-                        icon: "fa fa-user-tag"
-                    ).RequirePermissions("AbpIdentity.Roles")
-                )
-                .AddItem(
-                    new ApplicationMenuItem(
-                        "StandardSample.Administration.Permissions",
-                        l["Permissions"].Value,
-                        "~/Permissions",
-                        icon: "fa fa-key"
-                    ).RequirePermissions("AbpIdentity.Roles.ManagePermissions")
-                )
-                .AddItem(
-                    new ApplicationMenuItem(
-                        "StandardSample.Administration.Settings",
-                        l["Menu:Settings"].Value,
-                        "~/Settings",
-                        icon: "fa fa-key"
-                    ).RequirePermissions("AbpSettingManagement.Settings")
-                )
-                .AddItem(
-                    new ApplicationMenuItem(
-                        "StandardSample.Administration.AuditLogs",
-                        l["Menu:AuditLogs"].Value,
-                        "~/AuditLogs",
-                        icon: "fa fa-gauge"
-                    ).RequirePermissions("AbpAuditLogging")
-                )
-        );
+            .AddItem(
+                new ApplicationMenuItem(
+                    "StandardSample.Administration.Roles",
+                    l["Roles"].Value,
+                    "~/Roles",
+                    icon: "fa fa-user-tag"
+                ).RequirePermissions("AbpIdentity.Roles")
+            )
+            .AddItem(
+                new ApplicationMenuItem(
+                    "StandardSample.Administration.Permissions",
+                    l["Permissions"].Value,
+                    "~/Permissions",
+                    icon: "fa fa-key"
+                ).RequirePermissions("AbpIdentity.Roles.ManagePermissions")
+            )
+            .AddItem(
+                new ApplicationMenuItem(
+                    "StandardSample.Administration.Settings",
+                    l["Menu:Settings"].Value,
+                    "~/Settings",
+                    icon: "fa fa-key"
+                ).RequirePermissions("AbpSettingManagement.Settings")
+            )
+            .AddItem(
+                new ApplicationMenuItem(
+                    "StandardSample.Administration.AuditLogs",
+                    l["Menu:AuditLogs"].Value,
+                    "~/AuditLogs",
+                    icon: "fa fa-gauge"
+                ).RequirePermissions("AbpAuditLogging")
+            );
+
+        if (MultiTenancyConsts.IsEnabled)
+        {
+            administration.AddItem(
+                new ApplicationMenuItem(
+                    "StandardSample.Administration.Tenants",
+                    l["Menu:Tenants"].Value,
+                    "~/Tenants",
+                    icon: "fa fa-building"
+                ).RequirePermissions(TenantManagementPermissions.Tenants.Default)
+            );
+        }
+
+        context.Menu.AddItem(administration);
 
         return Task.CompletedTask;
     }

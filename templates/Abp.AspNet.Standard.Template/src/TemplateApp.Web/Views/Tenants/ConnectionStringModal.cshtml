@@ -1,0 +1,32 @@
+@model TemplateApp.Controllers.TenantConnectionStringModalModel
+@using TemplateApp
+<div class="modal fade" id="TenantConnectionStringModal" tabindex="-1" aria-labelledby="TenantConnectionStringModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="TenantConnectionStringForm" method="post" data-check-form-on-close="true" novalidate>
+                <input type="hidden" name="Id" value="@Model.Id" />
+                <div class="modal-header">
+                    <h5 class="modal-title" id="TenantConnectionStringModalLabel">
+                        @L("Tenants:ConnectionStrings") - @Model.Name
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L("Close")"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="TenantDefaultConnectionString" class="form-label">
+                            @L("Tenants:DefaultConnectionString")
+                        </label>
+                        <textarea id="TenantDefaultConnectionString" name="DefaultConnectionString" class="form-control" rows="3" maxlength="1024">@Model.DefaultConnectionString</textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="DeleteTenantConnectionStringButton" type="button" class="btn btn-outline-danger me-auto">
+                        @L("Tenants:RemoveConnectionString")
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@L("Cancel")</button>
+                    <button type="submit" class="btn btn-primary">@L("Save")</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

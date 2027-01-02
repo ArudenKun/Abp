@@ -1,0 +1,36 @@
+@model Volo.Abp.TenantManagement.TenantCreateDto
+@using TemplateApp
+@using Volo.Abp.AspNet.Mvc.ObjectExtending
+<div class="modal fade" id="CreateTenantModal" tabindex="-1" aria-labelledby="CreateTenantModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="CreateTenantForm" method="post" data-check-form-on-close="true" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="CreateTenantModalLabel">@L("Tenants:New")</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L("Close")"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="CreateTenantName" class="form-label">@L("Tenants:Name")</label>
+                        <input id="CreateTenantName" name="Name" class="form-control" required maxlength="64" autocomplete="off" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="CreateTenantAdminEmail" class="form-label">@L("Tenants:AdminEmailAddress")</label>
+                        <input id="CreateTenantAdminEmail" name="AdminEmailAddress" type="email" class="form-control" required maxlength="256" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="CreateTenantAdminPassword" class="form-label">@L("Tenants:AdminPassword")</label>
+                        <input id="CreateTenantAdminPassword" name="AdminPassword" type="password" class="form-control" required maxlength="128" autocomplete="new-password" />
+                    </div>
+                    <div class="abp-extension-properties">
+                        @Html.AbpExtensionProperties("TenantManagement", "Tenant", editForm: false)
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@L("Cancel")</button>
+                    <button type="submit" class="btn btn-primary">@L("Save")</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

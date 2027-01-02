@@ -50,6 +50,7 @@ public class AbpAspNetIdentityModule : AbpModule
         services.TryAddTransient<IdentityUserTokenManager>();
         services.TryAddTransient<IdentityUserPasskeyManager>();
         services.TryAddTransient<IdentityUserPasswordHistoryManager>();
+        services.TryAddTransient<IIdentityDataSeeder, IdentityDataSeeder>();
         services.Replace(
             ServiceDescriptor.Transient<ISecurityLogStore, IdentitySecurityLogStore>()
         );

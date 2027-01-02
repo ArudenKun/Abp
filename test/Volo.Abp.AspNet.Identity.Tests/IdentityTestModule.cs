@@ -9,6 +9,7 @@ using Volo.Abp.Localization;
 using Volo.Abp.Modularity;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.PermissionManagement;
+using Volo.Abp.TenantManagement;
 
 namespace Volo.Abp.AspNet.Identity.Tests;
 
@@ -56,7 +57,8 @@ public class TestPermissionDefinitionProvider : PermissionDefinitionProvider
     typeof(AbpAspNetIdentityApplicationModule),
     typeof(AbpAspNetIdentityOwinModule),
     typeof(AbpAspNetIdentityEntityFrameworkModule),
-    typeof(AbpAspNetPermissionManagementApplicationModule)
+    typeof(AbpAspNetPermissionManagementApplicationModule),
+    typeof(AbpTenantManagementApplicationModule)
 )]
 public class IdentityTestModule : AbpModule
 {
@@ -92,5 +94,6 @@ public class IdentityTestModule : AbpModule
         context.Services.AddTransient<IResourcePermissionGrantRepository, EfResourcePermissionGrantRepository<TestIdentityDbContext>>();
         context.Services.AddTransient<IPermissionDefinitionRecordRepository, EfPermissionDefinitionRecordRepository<TestIdentityDbContext>>();
         context.Services.AddTransient<IPermissionGroupDefinitionRecordRepository, EfPermissionGroupDefinitionRecordRepository<TestIdentityDbContext>>();
+        context.Services.AddTransient<ITenantRepository, EfTenantRepository<TestIdentityDbContext>>();
     }
 }

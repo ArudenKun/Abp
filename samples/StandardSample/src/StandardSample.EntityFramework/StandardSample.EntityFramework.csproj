@@ -16,6 +16,7 @@
 <ProjectReference Include="..\StandardSample.Domain\StandardSample.Domain.csproj" />
     <ProjectReference Include="..\..\..\..\src\Volo.Abp.EntityFramework\Volo.Abp.EntityFramework.csproj" />
     <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Identity.EntityFramework\Volo.Abp.AspNet.Identity.EntityFramework.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.TenantManagement\Volo.Abp.AspNet.TenantManagement.csproj" />
     <!-- Sample runtime uses SQL Server. Effort is only used by the automated test projects. -->
     <!-- <PackageReference Include="Effort.EF6" /> -->
   </ItemGroup>

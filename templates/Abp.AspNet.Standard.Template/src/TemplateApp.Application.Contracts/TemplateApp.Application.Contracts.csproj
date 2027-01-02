@@ -14,6 +14,7 @@
     <PackageReference Include="Volo.Abp.Authorization" />
     <PackageReference Include="Volo.Abp.Identity.Application.Contracts" />
     <PackageReference Include="Volo.Abp.PermissionManagement.Application.Contracts" />
+    <PackageReference Include="Volo.Abp.TenantManagement.Application.Contracts" />
     <PackageReference Include="System.ComponentModel.Annotations" />
   </ItemGroup>
 

@@ -1,0 +1,30 @@
+@model TemplateApp.Controllers.TenantEditModalModel
+@using TemplateApp
+@using Volo.Abp.AspNet.Mvc.ObjectExtending
+<div class="modal fade" id="EditTenantModal" tabindex="-1" aria-labelledby="EditTenantModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="EditTenantForm" method="post" data-check-form-on-close="true" novalidate>
+                <input type="hidden" name="Id" value="@Model.Id" />
+                <input type="hidden" name="ConcurrencyStamp" value="@Model.ConcurrencyStamp" />
+                <div class="modal-header">
+                    <h5 class="modal-title" id="EditTenantModalLabel">@L("Tenants:Edit")</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L("Close")"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="EditTenantName" class="form-label">@L("Tenants:Name")</label>
+                        <input id="EditTenantName" name="Name" class="form-control" value="@Model.Name" required maxlength="64" autocomplete="off" />
+                    </div>
+                    <div class="abp-extension-properties">
+                        @Html.AbpExtensionProperties("TenantManagement", "Tenant", editForm: true)
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@L("Cancel")</button>
+                    <button type="submit" class="btn btn-primary">@L("Save")</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

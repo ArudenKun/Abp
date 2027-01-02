@@ -2,6 +2,7 @@ using System.Data.Common;
 using System.Data.Entity;
 using Volo.Abp.EntityFramework;
 using Volo.Abp.PermissionManagement;
+using Volo.Abp.TenantManagement;
 
 namespace Volo.Abp.Identity.EntityFramework;
 
@@ -50,6 +51,10 @@ public abstract class AbpIdentityDbContext<TDbContext> : AbpDbContext<TDbContext
 
     public DbSet<PermissionGroupDefinitionRecord> PermissionGroups { get; set; } = null!;
 
+    public DbSet<Tenant> Tenants { get; set; } = null!;
+
+    public DbSet<TenantConnectionString> TenantConnectionStrings { get; set; } = null!;
+
     protected AbpIdentityDbContext()
     {
     }
@@ -70,6 +75,7 @@ public abstract class AbpIdentityDbContext<TDbContext> : AbpDbContext<TDbContext
 
         ConfigureIdentity(modelBuilder);
         ConfigurePermissionManagement(modelBuilder);
+        ConfigureTenantManagement(modelBuilder);
     }
 
     protected virtual void ConfigureIdentity(DbModelBuilder modelBuilder)
@@ -329,5 +335,10 @@ public abstract class AbpIdentityDbContext<TDbContext> : AbpDbContext<TDbContext
         group.Property(x => x.Name).IsRequired().HasMaxLength(128);
         group.Property(x => x.DisplayName).IsRequired().HasMaxLength(256);
         group.HasIndex(x => x.Name).HasName("IX_AbpPermissionGroups_Name").IsUnique();
+    }
+
+    protected virtual void ConfigureTenantManagement(DbModelBuilder modelBuilder)
+    {
+        modelBuilder.ConfigureTenantManagement();
     }
 }

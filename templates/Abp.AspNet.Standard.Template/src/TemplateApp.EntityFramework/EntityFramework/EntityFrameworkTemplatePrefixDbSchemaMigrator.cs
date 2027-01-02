@@ -1,4 +1,6 @@
+using System;
 using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
 using TemplateApp.Data;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.EntityFramework;
@@ -9,15 +11,15 @@ public class EntityFrameworkTemplatePrefixDbSchemaMigrator :
     ITemplatePrefixDbSchemaMigrator,
     ITransientDependency
 {
-    private readonly IAbpDbMigrator _migrator;
+    private readonly IServiceProvider _serviceProvider;
 
-    public EntityFrameworkTemplatePrefixDbSchemaMigrator(IAbpDbMigrator migrator)
+    public EntityFrameworkTemplatePrefixDbSchemaMigrator(IServiceProvider serviceProvider)
     {
-        _migrator = migrator;
+        _serviceProvider = serviceProvider;
     }
 
     public Task MigrateAsync()
     {
-        return _migrator.MigrateAsync();
+        return _serviceProvider.GetRequiredService<IAbpDbMigrator>().MigrateAsync();
     }
 }

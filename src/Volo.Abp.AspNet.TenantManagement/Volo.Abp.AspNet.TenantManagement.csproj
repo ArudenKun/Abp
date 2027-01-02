@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Volo.Abp.AspNet.TenantManagement</AssemblyName>
+    <RootNamespace>Volo.Abp.TenantManagement</RootNamespace>
+    <PackageId>Volo.Abp.AspNet.TenantManagement</PackageId>
+    <Description>Tenant management domain, store and EF6 repositories for ABP Framework on ASP.NET (.NET Framework 4.8).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Volo.Abp.AspNet\Volo.Abp.AspNet.csproj" />
+    <ProjectReference Include="..\Volo.Abp.EntityFramework\Volo.Abp.EntityFramework.csproj" />
+    <PackageReference Include="EntityFramework" />
+    <PackageReference Include="Volo.Abp.Caching" />
+    <PackageReference Include="Volo.Abp.Data" />
+    <PackageReference Include="Volo.Abp.Ddd.Domain" />
+    <PackageReference Include="Volo.Abp.EventBus" />
+    <PackageReference Include="Volo.Abp.Guids" />
+    <PackageReference Include="Volo.Abp.Mapperly" />
+    <PackageReference Include="Riok.Mapperly" />
+    <PackageReference Include="Volo.Abp.MultiTenancy" />
+    <PackageReference Include="Volo.Abp.ObjectExtending" />
+    <PackageReference Include="Volo.Abp.TenantManagement.Domain.Shared" />
+    <PackageReference Include="Volo.Abp.Uow" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+  </ItemGroup>
+
+</Project>

@@ -17,6 +17,7 @@
     <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.FeatureManagement\Volo.Abp.AspNet.FeatureManagement.csproj" />
     <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.BlobStoring.Database\Volo.Abp.AspNet.BlobStoring.Database.csproj" />
     <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.BackgroundJobs\Volo.Abp.AspNet.BackgroundJobs.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.TenantManagement\Volo.Abp.AspNet.TenantManagement.csproj" />
     <PackageReference Include="Volo.Abp.Ddd.Domain" />
     <PackageReference Include="Volo.Abp.Caching" />
     <PackageReference Include="Volo.Abp.Emailing" />

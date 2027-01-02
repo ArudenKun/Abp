@@ -1,18 +1,12 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.AspNet.Identity;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using StandardSample.Authors;
 using StandardSample.Books;
-using Volo.Abp;
 using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.Data;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Domain.Repositories;
-using Volo.Abp.Identity;
 using Volo.Abp.PermissionManagement;
 
 namespace StandardSample;
@@ -21,38 +15,26 @@ public class StandardSampleDataSeederContributor : IDataSeedContributor, ITransi
 {
     private readonly IRepository<Book, Guid> _bookRepository;
     private readonly IRepository<Author, Guid> _authorRepository;
-    private readonly IdentityRoleManager _roleManager;
-    private readonly IdentityUserManager _userManager;
     private readonly IPermissionDefinitionManager _permissionDefinitionManager;
-    private readonly IPermissionGrantRepository _permissionGrantRepository;
-    private readonly AbpIdentityOptions _identityOptions;
-    private readonly ILogger<StandardSampleDataSeederContributor> _logger;
+    private readonly IPermissionDataSeeder _permissionDataSeeder;
 
     public StandardSampleDataSeederContributor(
         IRepository<Book, Guid> bookRepository,
         IRepository<Author, Guid> authorRepository,
-        IdentityRoleManager roleManager,
-        IdentityUserManager userManager,
         IPermissionDefinitionManager permissionDefinitionManager,
-        IPermissionGrantRepository permissionGrantRepository,
-        IOptions<AbpIdentityOptions> identityOptions,
-        ILogger<StandardSampleDataSeederContributor> logger
+        IPermissionDataSeeder permissionDataSeeder
     )
     {
         _bookRepository = bookRepository;
         _authorRepository = authorRepository;
-        _roleManager = roleManager;
-        _userManager = userManager;
         _permissionDefinitionManager = permissionDefinitionManager;
-        _permissionGrantRepository = permissionGrantRepository;
-        _identityOptions = identityOptions.Value;
-        _logger = logger;
+        _permissionDataSeeder = permissionDataSeeder;
     }
 
     public virtual async Task SeedAsync(DataSeedContext context)
     {
         await SeedBooksAsync();
-        await SeedIdentityAsync();
+        await SeedPermissionsAsync(context);
     }
 
     protected virtual async Task SeedBooksAsync()
@@ -111,93 +93,14 @@ public class StandardSampleDataSeederContributor : IDataSeedContributor, ITransi
         );
     }
 
-    protected virtual async Task SeedIdentityAsync()
+    protected virtual async Task SeedPermissionsAsync(DataSeedContext context)
     {
-        const string adminRoleName = "admin";
-        const string adminPassword = "1q2w3E*";
-
-        var adminRole = await _roleManager.FindByNameAsync(adminRoleName);
-        if (adminRole == null)
-        {
-            adminRole = new IdentityRole(Guid.NewGuid(), adminRoleName)
-            {
-                IsStatic = true
-            };
-
-            EnsureSucceeded(
-                await _roleManager.CreateAsync(adminRole),
-                "create admin role"
-            );
-            _logger.LogInformation("Seeded admin role.");
-        }
-
-        var adminUser = await _userManager.FindByNameAsync(_identityOptions.AdminUserName);
-        if (adminUser == null)
-        {
-            adminUser = new IdentityUser(
-                Guid.NewGuid(),
-                _identityOptions.AdminUserName,
-                _identityOptions.AdminEmail
-            )
-            {
-                Name = "System",
-                Surname = "Administrator"
-            };
-
-            EnsureSucceeded(
-                await _userManager.CreateAsync(adminUser, adminPassword),
-                "create admin user"
-            );
-            EnsureSucceeded(
-                await _userManager.SetLockoutEnabledAsync(adminUser.Id, true),
-                "enable lockout for admin user"
-            );
-            _logger.LogInformation("Seeded default admin user '{UserName}'.", adminUser.UserName);
-        }
-
-        if (!await _userManager.IsInRoleAsync(adminUser.Id, adminRoleName))
-        {
-            EnsureSucceeded(
-                await _userManager.AddToRoleAsync(adminUser.Id, adminRoleName),
-                "assign admin role"
-            );
-        }
-
         var permissions = await _permissionDefinitionManager.GetPermissionsAsync();
-        var existingGrants = await _permissionGrantRepository.GetListAsync("R", adminRoleName);
-        var existingNames = new HashSet<string>(
-            existingGrants.Select(grant => grant.Name),
-            StringComparer.Ordinal
+        await _permissionDataSeeder.SeedAsync(
+            RolePermissionValueProvider.ProviderName,
+            "admin",
+            permissions.Select(permission => permission.Name),
+            context?.TenantId
         );
-
-        foreach (var permission in permissions)
-        {
-            if (existingNames.Contains(permission.Name))
-            {
-                continue;
-            }
-
-            await _permissionGrantRepository.InsertAsync(
-                new PermissionGrant(
-                    Guid.NewGuid(),
-                    permission.Name,
-                    "R",
-                    adminRoleName
-                )
-            );
-        }
-
-        _logger.LogInformation("Granted all defined permissions to the admin role.");
-    }
-
-    private static void EnsureSucceeded(IdentityResult result, string operation)
-    {
-        if (!result.Succeeded)
-        {
-            var errors = result.Errors != null && result.Errors.Any()
-                ? string.Join(" ", result.Errors)
-                : "Unknown identity error.";
-            throw new AbpException($"Failed to {operation}: {errors}");
-        }
     }
 }

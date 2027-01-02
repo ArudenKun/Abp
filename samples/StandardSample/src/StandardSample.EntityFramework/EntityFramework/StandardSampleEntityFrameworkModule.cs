@@ -10,6 +10,7 @@ using Volo.Abp.Identity.EntityFramework;
 using Volo.Abp.Modularity;
 using Volo.Abp.PermissionManagement;
 using Volo.Abp.SettingManagement;
+using Volo.Abp.TenantManagement;
 
 namespace StandardSample.EntityFramework;
 
@@ -55,6 +56,7 @@ public class StandardSampleEntityFrameworkModule : AbpModule
         context.Services.AddTransient<IFeatureValueRepository, EfFeatureValueRepository<StandardSampleDbContext>>();
         context.Services.AddTransient<IDatabaseBlobContainerRepository, EfDatabaseBlobContainerRepository<StandardSampleDbContext>>();
         context.Services.AddTransient<IDatabaseBlobRepository, EfDatabaseBlobRepository<StandardSampleDbContext>>();
+        context.Services.AddTransient<ITenantRepository, EfTenantRepository<StandardSampleDbContext>>();
         context.Services.Replace(ServiceDescriptor.Transient<IBackgroundJobStore, EfBackgroundJobStore<StandardSampleDbContext>>());
     }
 }

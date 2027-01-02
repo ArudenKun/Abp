@@ -85,6 +85,12 @@ try {
             Assert-PathExists (Join-Path $srcRoot "$name.Domain.Shared\Authors\AuthorConsts.cs")
             Assert-PathExists (Join-Path $srcRoot "$name.Domain\Data\I${safeName}DbSchemaMigrator.cs")
             Assert-PathExists (Join-Path $srcRoot "$name.Domain\Data\${safeName}DbMigrationService.cs")
+            Assert-PathExists (Join-Path $srcRoot "$name.Web\Controllers\TenantsController.cs")
+            Assert-PathExists (Join-Path $srcRoot "$name.Web\Views\Tenants\Index.cshtml")
+            Assert-PathExists (Join-Path $srcRoot "$name.Web\Views\Tenants\Index.cshtml.js")
+            Assert-PathExists (Join-Path $srcRoot "$name.Web\Views\Tenants\CreateModal.cshtml")
+            Assert-PathExists (Join-Path $srcRoot "$name.Web\Views\Tenants\EditModal.cshtml")
+            Assert-PathExists (Join-Path $srcRoot "$name.Web\Views\Tenants\ConnectionStringModal.cshtml")
             Assert-PathExists (Join-Path $srcRoot "$name.Domain\Identity\ChangeIdentityPasswordPolicySettingDefinitionProvider.cs")
             Assert-PathExists (Join-Path $srcRoot "$name.Application\${safeName}AppService.cs")
             Assert-PathExists (Join-Path $srcRoot "$name.HttpApi\Controllers\${safeName}Controller.cs")
@@ -149,6 +155,7 @@ try {
             Assert-Contains $domainSharedModule 'AbpIdentityDomainSharedModule' 'DomainSharedModule does not depend on AbpIdentityDomainSharedModule.'
             Assert-Contains $domainSharedModule 'AbpPermissionManagementDomainSharedModule' 'DomainSharedModule does not depend on AbpPermissionManagementDomainSharedModule.'
             Assert-Contains $domainSharedModule 'AbpSettingManagementDomainSharedModule' 'DomainSharedModule does not depend on AbpSettingManagementDomainSharedModule.'
+            Assert-Contains $domainSharedModule 'AbpTenantManagementDomainSharedModule' 'DomainSharedModule does not depend on AbpTenantManagementDomainSharedModule.'
             Assert-Contains $domainSharedModule 'AbpExceptionLocalizationOptions' 'DomainSharedModule does not configure exception localization.'
             Assert-Contains $domainSharedModule 'new LanguageInfo\("de-DE"' 'DomainSharedModule does not register standard CLI languages.'
 
@@ -157,12 +164,22 @@ try {
             Assert-Contains $domainModule 'AbpAspNetPermissionManagementModule' 'DomainModule does not depend on AbpAspNetPermissionManagementModule.'
             Assert-Contains $domainModule 'AbpAspNetSettingManagementModule' 'DomainModule does not depend on AbpAspNetSettingManagementModule.'
             Assert-Contains $domainModule 'AbpAspNetAuditLoggingModule' 'DomainModule does not depend on AbpAspNetAuditLoggingModule.'
+            Assert-Contains $domainModule 'AbpTenantManagementDomainModule' 'DomainModule does not depend on AbpTenantManagementDomainModule.'
             Assert-Contains $domainModule 'MultiTenancyConsts.IsEnabled' 'DomainModule does not configure multi-tenancy.'
+
+            $migrationService = Get-Content (Join-Path $srcRoot "$name.Domain\Data\${safeName}DbMigrationService.cs") -Raw
+            Assert-Contains $migrationService 'ITenantRepository' 'DbMigrationService does not load tenants for per-tenant migrations.'
+            Assert-Contains $migrationService 'IdentityDataSeedContributor.AdminEmailPropertyName' 'DbMigrationService does not seed tenant admin email.'
+            Assert-Contains $migrationService 'migratedDatabaseSchemas' 'DbMigrationService does not track migrated tenant databases.'
 
             $contractsModule = Get-Content (Join-Path $srcRoot "$name.Application.Contracts\${safeName}ApplicationContractsModule.cs") -Raw
             Assert-Contains $contractsModule 'AbpIdentityApplicationContractsModule' 'ApplicationContractsModule does not depend on AbpIdentityApplicationContractsModule.'
             Assert-Contains $contractsModule 'AbpPermissionManagementApplicationContractsModule' 'ApplicationContractsModule does not depend on AbpPermissionManagementApplicationContractsModule.'
+            Assert-Contains $contractsModule 'AbpTenantManagementApplicationContractsModule' 'ApplicationContractsModule does not depend on AbpTenantManagementApplicationContractsModule.'
             Assert-Contains $contractsModule 'DtoExtensions.Configure\(\)' 'ApplicationContractsModule does not configure DTO extensions.'
+
+            $applicationModule = Get-Content (Join-Path $srcRoot "$name.Application\${safeName}ApplicationModule.cs") -Raw
+            Assert-Contains $applicationModule 'AbpTenantManagementApplicationModule' 'ApplicationModule does not depend on AbpTenantManagementApplicationModule.'
 
             $efModule = Get-Content (Join-Path $srcRoot "$name.EntityFramework\EntityFramework\${safeName}EntityFrameworkModule.cs") -Raw
             Assert-Contains $efModule 'AddAbpDbContext<' 'EntityFrameworkModule does not register the DbContext.'
@@ -173,10 +190,12 @@ try {
             Assert-Contains $efModule 'EfOrganizationUnitRepository<' 'EntityFrameworkModule does not register the organization unit repository.'
             Assert-Contains $efModule 'EfIdentitySecurityLogRepository<' 'EntityFrameworkModule does not register the security log repository.'
             Assert-Contains $efModule 'EfIdentitySessionRepository<' 'EntityFrameworkModule does not register the session repository.'
+            Assert-Contains $efModule 'EfTenantRepository<' 'EntityFrameworkModule does not register the tenant repository.'
 
             $httpApiModule = Get-Content (Join-Path $srcRoot "$name.HttpApi\${safeName}HttpApiModule.cs") -Raw
             Assert-Contains $httpApiModule 'ConfigureLocalization\(\)' 'HttpApiModule does not configure localization.'
             Assert-Contains $httpApiModule 'AbpUiResource' 'HttpApiModule does not inherit the standard AbpUiResource localization base type.'
+            Assert-Contains $httpApiModule 'TenantAppService' 'HttpApiModule does not register the tenant conventional controller.'
 
             $httpApiClientModule = Get-Content (Join-Path $srcRoot "$name.HttpApi.Client\${safeName}HttpApiClientModule.cs") -Raw
             Assert-Contains $httpApiClientModule 'RemoteServiceName = "Default"' 'HttpApiClientModule does not define the standard remote service name.'
@@ -188,6 +207,15 @@ try {
             Assert-Contains $webModule 'global-styles.css' 'WebModule does not include the standard global-styles.css bundle file.'
             Assert-Contains $webModule 'dev-login-helper.js' 'WebModule does not include the standard dev-login-helper.js bundle file.'
             Assert-Contains $webModule 'Configure<AbpThemingOptions>' 'WebModule does not configure UI themes.'
+
+            $menuContributor = Get-Content (Join-Path $webRoot "Menus\${safeName}MenuContributor.cs") -Raw
+            Assert-Contains $menuContributor 'AbpTenantManagement\.Tenants\.Create|TenantManagementPermissions\.Tenants\.Default' 'Menu contributor does not define the Tenants administration menu.'
+            Assert-Contains $menuContributor 'MultiTenancyConsts\.IsEnabled' 'Menu contributor does not gate the Tenants menu on multi-tenancy.'
+            $tenantsIndex = Get-Content (Join-Path $webRoot 'Views\Tenants\Index.cshtml') -Raw
+            Assert-Contains $tenantsIndex 'TenantsTable' 'Tenants page does not include the standard TenantsTable.'
+            Assert-Contains $tenantsIndex 'AbpTenantManagement\.Tenants\.Create' 'Tenants page does not check the create permission.'
+            $tenantsScript = Get-Content (Join-Path $webRoot 'Views\Tenants\Index.cshtml.js') -Raw
+            Assert-Contains $tenantsScript 'abp\.services\.app\.tenant' 'Tenants script does not use the tenant application service proxy.'
 
             $seedContributor = Get-Content (Join-Path $srcRoot "$name.Domain\${safeName}DataSeederContributor.cs") -Raw
             Assert-Contains $seedContributor 'George Orwell' 'Data seeder contributor does not seed the standard George Orwell author.'

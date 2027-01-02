@@ -12,6 +12,7 @@
     <ProjectReference Include="..\StandardSample.Domain\StandardSample.Domain.csproj" />
     <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Identity.Application\Volo.Abp.AspNet.Identity.Application.csproj" />
     <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.PermissionManagement.Application\Volo.Abp.AspNet.PermissionManagement.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.TenantManagement.Application\Volo.Abp.AspNet.TenantManagement.Application.csproj" />
     <PackageReference Include="Volo.Abp.Ddd.Application" />
     <PackageReference Include="Volo.Abp.ObjectExtending" />
     <PackageReference Include="Volo.Abp.Mapperly" />

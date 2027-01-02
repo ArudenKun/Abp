@@ -13,6 +13,7 @@ using Volo.Abp.Modularity;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.PermissionManagement;
 using Volo.Abp.SettingManagement;
+using Volo.Abp.TenantManagement;
 
 namespace StandardSample;
 
@@ -27,7 +28,8 @@ namespace StandardSample;
     typeof(AbpAspNetAuditLoggingModule),
     typeof(AbpAspNetFeatureManagementModule),
     typeof(AbpAspNetBlobStoringDatabaseModule),
-    typeof(AbpAspNetBackgroundJobsModule)
+    typeof(AbpAspNetBackgroundJobsModule),
+    typeof(AbpTenantManagementDomainModule)
 )]
 public class StandardSampleDomainModule : AbpModule
 {

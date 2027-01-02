@@ -28,6 +28,8 @@
     <Project Path="src/Volo.Abp.AspNet.FeatureManagement/Volo.Abp.AspNet.FeatureManagement.csproj" />
     <Project Path="src/Volo.Abp.AspNet.BlobStoring.Database/Volo.Abp.AspNet.BlobStoring.Database.csproj" />
     <Project Path="src/Volo.Abp.AspNet.BackgroundJobs/Volo.Abp.AspNet.BackgroundJobs.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.TenantManagement/Volo.Abp.AspNet.TenantManagement.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.TenantManagement.Application/Volo.Abp.AspNet.TenantManagement.Application.csproj" />
   </Folder>
   <Folder Name="/test/">
     <Project Path="test/Volo.Abp.AspNet.Tests/Volo.Abp.AspNet.Tests.csproj" />

@@ -7,6 +7,7 @@ using Volo.Abp.Localization;
 using Volo.Abp.Modularity;
 using Volo.Abp.PermissionManagement;
 using Volo.Abp.SettingManagement;
+using Volo.Abp.TenantManagement;
 
 namespace StandardSample;
 
@@ -28,6 +29,7 @@ public class StandardSampleHttpApiModule : AbpModule
             options.ConventionalControllers.Create(typeof(PermissionAppService).Assembly);
             options.ConventionalControllers.Create(typeof(AuditLogAppService).Assembly);
             options.ConventionalControllers.Create(typeof(SettingAppService).Assembly);
+            options.ConventionalControllers.Create(typeof(TenantAppService).Assembly);
         });
     }
 
