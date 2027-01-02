@@ -51,6 +51,9 @@
     <EmbeddedResource Update="Migrations\202701021320369_AddRemainingStandardTables.resx">
       <LogicalName>TemplateApp.Migrations.AddRemainingStandardTables.resources</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Update="Migrations\202701021345251_AlignStandardSchemaParity.resx">
+      <LogicalName>TemplateApp.Migrations.AlignStandardSchemaParity.resources</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
 
 </Project>

@@ -4,7 +4,7 @@ using Volo.Abp.MultiTenancy;
 
 namespace Volo.Abp.Identity;
 
-public class IdentityUserRole : Entity<Guid>, IMultiTenant
+public class IdentityUserRole : Entity, IMultiTenant
 {
     public virtual Guid? TenantId { get; protected set; }
 
@@ -18,9 +18,13 @@ public class IdentityUserRole : Entity<Guid>, IMultiTenant
 
     public IdentityUserRole(Guid userId, Guid roleId, Guid? tenantId = null)
     {
-        Id = Guid.NewGuid();
         UserId = userId;
         RoleId = roleId;
         TenantId = tenantId;
+    }
+
+    public override object[] GetKeys()
+    {
+        return new object[] { UserId, RoleId };
     }
 }

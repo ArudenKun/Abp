@@ -327,19 +327,38 @@ public abstract class AbpDbContext<TDbContext> : DbContext, ITransientDependency
 
             if (entry.State == EntityState.Added)
             {
-                property.SetValue(entry.Entity, json);
-                dbProperty.CurrentValue = json;
+                dbProperty.CurrentValue = SetNormalizedExtraPropertiesJson(entry.Entity, property, entity, json);
                 continue;
             }
 
             var originalJson = dbProperty.OriginalValue as string;
             if (!string.Equals(originalJson, json, StringComparison.Ordinal))
             {
-                property.SetValue(entry.Entity, json);
-                dbProperty.CurrentValue = json;
+                dbProperty.CurrentValue = SetNormalizedExtraPropertiesJson(entry.Entity, property, entity, json);
                 dbProperty.IsModified = true;
             }
         }
+    }
+
+    private static string SetNormalizedExtraPropertiesJson(
+        object target,
+        PropertyInfo property,
+        IHasExtraProperties entity,
+        string json
+    )
+    {
+        property.SetValue(target, json);
+
+        // Property setters hydrate extra properties from JSON and may add configured
+        // extension defaults, so serialize once more to persist the normalized value.
+        var normalizedJson = ExtraPropertiesJsonHelper.Serialize(entity);
+        if (!string.Equals(json, normalizedJson, StringComparison.Ordinal))
+        {
+            property.SetValue(target, normalizedJson);
+            normalizedJson = ExtraPropertiesJsonHelper.Serialize(entity);
+        }
+
+        return normalizedJson ?? "{}";
     }
 
     protected virtual PropertyInfo? GetExtraPropertiesJsonProperty(Type entityType)
@@ -484,7 +503,9 @@ public abstract class AbpDbContext<TDbContext> : DbContext, ITransientDependency
             return;
         }
 
-        property.SetValue(entity, ExtraPropertiesJsonHelper.Serialize((IHasExtraProperties)entity));
+        var extraEntity = (IHasExtraProperties)entity;
+        var json = ExtraPropertiesJsonHelper.Serialize(extraEntity);
+        SetNormalizedExtraPropertiesJson(entity, property, extraEntity, json);
     }
 
     bool IAbpBulkDbContext.HasPendingBulkOperations => _bulkOperationQueue.HasItems;

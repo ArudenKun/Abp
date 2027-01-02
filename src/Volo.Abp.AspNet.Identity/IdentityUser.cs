@@ -67,6 +67,10 @@ public class IdentityUser : FullAuditedAggregateRoot<Guid>, Volo.Abp.Users.IUser
 
     public virtual int AccessFailedCount { get; protected internal set; }
 
+    public virtual int EntityVersion { get; set; }
+
+    public virtual bool Leaved { get; set; }
+
     public virtual bool ShouldChangePasswordOnNextLogin { get; protected internal set; }
 
     public virtual DateTimeOffset? LastPasswordChangeTime { get; protected internal set; }

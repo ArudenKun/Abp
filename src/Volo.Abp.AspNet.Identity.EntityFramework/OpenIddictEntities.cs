@@ -4,7 +4,7 @@ using Volo.Abp.Domain.Entities;
 
 namespace Volo.Abp.OpenIddict;
 
-public class OpenIddictApplication : Entity<Guid>
+public class OpenIddictApplication : Entity<Guid>, IHasConcurrencyStamp
 {
     public virtual string? ApplicationType { get; set; }
     public virtual string? ClientId { get; set; }
@@ -23,8 +23,8 @@ public class OpenIddictApplication : Entity<Guid>
     public virtual string? FrontChannelLogoutUri { get; set; }
     public virtual string? ClientUri { get; set; }
     public virtual string? LogoUri { get; set; }
-    public virtual string? ExtraPropertiesJson { get; set; }
-    public virtual string? ConcurrencyStamp { get; set; }
+    public virtual string? ExtraPropertiesJson { get; set; } = "{}";
+    public virtual string ConcurrencyStamp { get; set; } = string.Empty;
     public virtual DateTime CreationTime { get; set; }
     public virtual Guid? CreatorId { get; set; }
     public virtual DateTime? LastModificationTime { get; set; }
@@ -34,7 +34,7 @@ public class OpenIddictApplication : Entity<Guid>
     public virtual DateTime? DeletionTime { get; set; }
 }
 
-public class OpenIddictAuthorization : Entity<Guid>
+public class OpenIddictAuthorization : Entity<Guid>, IHasConcurrencyStamp
 {
     public virtual Guid? ApplicationId { get; set; }
     public virtual DateTime? CreationDate { get; set; }
@@ -43,11 +43,11 @@ public class OpenIddictAuthorization : Entity<Guid>
     public virtual string? Status { get; set; }
     public virtual string? Subject { get; set; }
     public virtual string? Type { get; set; }
-    public virtual string? ExtraPropertiesJson { get; set; }
-    public virtual string? ConcurrencyStamp { get; set; }
+    public virtual string? ExtraPropertiesJson { get; set; } = "{}";
+    public virtual string ConcurrencyStamp { get; set; } = string.Empty;
 }
 
-public class OpenIddictScope : Entity<Guid>
+public class OpenIddictScope : Entity<Guid>, IHasConcurrencyStamp
 {
     public virtual string? Description { get; set; }
     public virtual string? Descriptions { get; set; }
@@ -56,8 +56,8 @@ public class OpenIddictScope : Entity<Guid>
     public virtual string? Name { get; set; }
     public virtual string? Properties { get; set; }
     public virtual string? Resources { get; set; }
-    public virtual string? ExtraPropertiesJson { get; set; }
-    public virtual string? ConcurrencyStamp { get; set; }
+    public virtual string? ExtraPropertiesJson { get; set; } = "{}";
+    public virtual string ConcurrencyStamp { get; set; } = string.Empty;
     public virtual DateTime CreationTime { get; set; }
     public virtual Guid? CreatorId { get; set; }
     public virtual DateTime? LastModificationTime { get; set; }
@@ -67,7 +67,7 @@ public class OpenIddictScope : Entity<Guid>
     public virtual DateTime? DeletionTime { get; set; }
 }
 
-public class OpenIddictToken : Entity<Guid>
+public class OpenIddictToken : Entity<Guid>, IHasConcurrencyStamp
 {
     public virtual Guid? ApplicationId { get; set; }
     public virtual Guid? AuthorizationId { get; set; }
@@ -80,8 +80,8 @@ public class OpenIddictToken : Entity<Guid>
     public virtual string? Status { get; set; }
     public virtual string? Subject { get; set; }
     public virtual string? Type { get; set; }
-    public virtual string? ExtraPropertiesJson { get; set; }
-    public virtual string? ConcurrencyStamp { get; set; }
+    public virtual string? ExtraPropertiesJson { get; set; } = "{}";
+    public virtual string ConcurrencyStamp { get; set; } = string.Empty;
 }
 
 public static class AbpOpenIddictModelBuilderExtensions
@@ -97,8 +97,9 @@ public static class AbpOpenIddictModelBuilderExtensions
         application.Property(x => x.ClientId).HasMaxLength(100);
         application.Property(x => x.ClientType).HasMaxLength(50);
         application.Property(x => x.ConsentType).HasMaxLength(50);
-        application.Property(x => x.ExtraPropertiesJson).HasColumnName("ExtraProperties");
-        application.Property(x => x.ConcurrencyStamp).HasMaxLength(40);
+        application.Property(x => x.ExtraPropertiesJson).IsRequired().HasColumnName("ExtraProperties");
+        application.Property(x => x.ConcurrencyStamp).IsRequired().HasMaxLength(40);
+        application.HasIndex(x => x.ClientId).HasName("IX_OpenIddictApplications_ClientId");
 
         var authorization = modelBuilder.Entity<OpenIddictAuthorization>();
         authorization.ToTable("OpenIddictAuthorizations");
@@ -106,15 +107,17 @@ public static class AbpOpenIddictModelBuilderExtensions
         authorization.Property(x => x.Status).HasMaxLength(50);
         authorization.Property(x => x.Subject).HasMaxLength(400);
         authorization.Property(x => x.Type).HasMaxLength(50);
-        authorization.Property(x => x.ExtraPropertiesJson).HasColumnName("ExtraProperties");
-        authorization.Property(x => x.ConcurrencyStamp).HasMaxLength(40);
+        authorization.Property(x => x.ExtraPropertiesJson).IsRequired().HasColumnName("ExtraProperties");
+        authorization.Property(x => x.ConcurrencyStamp).IsRequired().HasMaxLength(40);
+        authorization.HasIndex(x => new { x.ApplicationId, x.Status, x.Subject, x.Type }).HasName("IX_OpenIddictAuthorizations_ApplicationId_Status_Subject_Type");
 
         var scope = modelBuilder.Entity<OpenIddictScope>();
         scope.ToTable("OpenIddictScopes");
         scope.HasKey(x => x.Id);
         scope.Property(x => x.Name).HasMaxLength(200);
-        scope.Property(x => x.ExtraPropertiesJson).HasColumnName("ExtraProperties");
-        scope.Property(x => x.ConcurrencyStamp).HasMaxLength(40);
+        scope.Property(x => x.ExtraPropertiesJson).IsRequired().HasColumnName("ExtraProperties");
+        scope.Property(x => x.ConcurrencyStamp).IsRequired().HasMaxLength(40);
+        scope.HasIndex(x => x.Name).HasName("IX_OpenIddictScopes_Name");
 
         var token = modelBuilder.Entity<OpenIddictToken>();
         token.ToTable("OpenIddictTokens");
@@ -123,7 +126,10 @@ public static class AbpOpenIddictModelBuilderExtensions
         token.Property(x => x.Status).HasMaxLength(50);
         token.Property(x => x.Subject).HasMaxLength(400);
         token.Property(x => x.Type).HasMaxLength(150);
-        token.Property(x => x.ExtraPropertiesJson).HasColumnName("ExtraProperties");
-        token.Property(x => x.ConcurrencyStamp).HasMaxLength(40);
+        token.Property(x => x.ExtraPropertiesJson).IsRequired().HasColumnName("ExtraProperties");
+        token.Property(x => x.ConcurrencyStamp).IsRequired().HasMaxLength(40);
+        token.HasIndex(x => new { x.ApplicationId, x.Status, x.Subject, x.Type }).HasName("IX_OpenIddictTokens_ApplicationId_Status_Subject_Type");
+        token.HasIndex(x => x.AuthorizationId).HasName("IX_OpenIddictTokens_AuthorizationId");
+        token.HasIndex(x => x.ReferenceId).HasName("IX_OpenIddictTokens_ReferenceId");
     }
 }

@@ -1,11 +1,10 @@
 using System;
 using Volo.Abp.AspNet.ObjectExtending;
 using Volo.Abp.Domain.Entities.Auditing;
-using Volo.Abp.MultiTenancy;
 
 namespace StandardSample.Books;
 
-public class Book : FullAuditedAggregateRoot<Guid>, IMultiTenant
+public class Book : AuditedAggregateRoot<Guid>
 {
     private string? _extraPropertiesJson;
 
@@ -27,8 +26,6 @@ public class Book : FullAuditedAggregateRoot<Guid>, IMultiTenant
         }
     }
 
-    public Guid? TenantId { get; set; }
-
     public string Name { get; set; } = string.Empty;
 
     public BookType Type { get; set; }
@@ -49,8 +46,7 @@ public class Book : FullAuditedAggregateRoot<Guid>, IMultiTenant
         BookType type,
         DateTime publishDate,
         float price,
-        Guid authorId,
-        Guid? tenantId = null)
+        Guid authorId)
         : base(id)
     {
         Name = name;
@@ -58,6 +54,5 @@ public class Book : FullAuditedAggregateRoot<Guid>, IMultiTenant
         PublishDate = publishDate;
         Price = price;
         AuthorId = authorId;
-        TenantId = tenantId;
     }
 }

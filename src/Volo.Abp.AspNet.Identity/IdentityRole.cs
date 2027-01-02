@@ -43,6 +43,8 @@ public class IdentityRole : CreationAuditedAggregateRoot<Guid>, IRole<Guid>, IMu
 
     public virtual bool IsPublic { get; set; }
 
+    public virtual int EntityVersion { get; set; }
+
     public virtual ICollection<IdentityRoleClaim> Claims { get; protected set; }
 
     protected IdentityRole()

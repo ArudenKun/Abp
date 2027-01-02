@@ -40,6 +40,6 @@ public class IdentityUserLogin : Entity, IMultiTenant
 
     public override object[] GetKeys()
     {
-        return new object[] { UserId, LoginProvider, ProviderKey };
+        return new object[] { UserId, LoginProvider };
     }
 }

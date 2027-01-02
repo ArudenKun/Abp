@@ -27,7 +27,7 @@ public class IdentityUserStore :
 {
     private readonly IIdentityUserRepository _userRepository;
     private readonly IIdentityRoleRepository _roleRepository;
-    private readonly IRepository<IdentityUserRole, Guid> _userRoleRepository;
+    private readonly IRepository<IdentityUserRole> _userRoleRepository;
     private readonly IRepository<IdentityUserClaim, Guid> _userClaimRepository;
     private readonly IRepository<IdentityUserLogin> _userLoginRepository;
     private readonly IUnitOfWorkManager _unitOfWorkManager;
@@ -37,7 +37,7 @@ public class IdentityUserStore :
     public IdentityUserStore(
         IIdentityUserRepository userRepository,
         IIdentityRoleRepository roleRepository,
-        IRepository<IdentityUserRole, Guid> userRoleRepository,
+        IRepository<IdentityUserRole> userRoleRepository,
         IRepository<IdentityUserClaim, Guid> userClaimRepository,
         IRepository<IdentityUserLogin> userLoginRepository,
         IUnitOfWorkManager unitOfWorkManager,

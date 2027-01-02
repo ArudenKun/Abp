@@ -34,7 +34,7 @@ Because `StandardSample` has no namespace dots, the generated class prefix is `S
   - corresponding `/api/app/author` endpoints
 - Localization resource `StandardSample` with English plus the standard language list from the template.
 - EF6 Code First migrations and `StandardSample.DbMigrator`, including optional SQL script generation (`--script`).
-- Standard-template persistence parity: EF-backed background jobs (`AbpBackgroundJobs`) and worker infrastructure, permission/setting/feature definition tables with EF6 stores, dynamic permission definitions in the Web host, database blob storing (`AbpBlobContainers`/`AbpBlobs`), `AbpAuditLogExcelFiles`, standard `AppAuthors`/`AppBooks` and `AbpSettingDefinitions` names, `ExtraProperties` columns, plus Phase 2 extended Identity, Tenant, and OpenIddict schema tables.
+- Standard-template persistence parity: EF-backed background jobs (`AbpBackgroundJobs`) and worker infrastructure, permission/setting/feature definition stores, dynamic permission definitions in the Web host, database blob storing (`AbpBlobContainers`/`AbpBlobs`), `AbpAuditLogExcelFiles`, standard `AppAuthors`/`AppBooks` and `AbpSettingDefinitions` names, `ExtraProperties` columns, plus Phase 2 extended Identity, Tenant, and OpenIddict schema tables. `AlignStandardSchemaParity` aligns all 42 tables with the reference migration (columns, types, lengths, nullability, composite primary keys, index names, foreign keys, and module extra/concurrency columns); `Author` and `Book` use the standard non-multi-tenant audited aggregate bases.
 
 ## Run locally
 

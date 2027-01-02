@@ -2,11 +2,10 @@ using System;
 using Volo.Abp;
 using Volo.Abp.AspNet.ObjectExtending;
 using Volo.Abp.Domain.Entities.Auditing;
-using Volo.Abp.MultiTenancy;
 
 namespace TemplateApp.Authors;
 
-public class Author : FullAuditedAggregateRoot<Guid>, IMultiTenant
+public class Author : FullAuditedAggregateRoot<Guid>
 {
     private string? _extraPropertiesJson;
 
@@ -28,8 +27,6 @@ public class Author : FullAuditedAggregateRoot<Guid>, IMultiTenant
         }
     }
 
-    public Guid? TenantId { get; set; }
-
     public string Name { get; private set; } = string.Empty;
 
     public DateTime BirthDate { get; set; }
@@ -44,14 +41,12 @@ public class Author : FullAuditedAggregateRoot<Guid>, IMultiTenant
         Guid id,
         string name,
         DateTime birthDate,
-        string? shortBio = null,
-        Guid? tenantId = null)
+        string? shortBio = null)
         : base(id)
     {
         SetName(name);
         BirthDate = birthDate;
         ShortBio = shortBio ?? string.Empty;
-        TenantId = tenantId;
     }
 
     public Author ChangeName(string name)

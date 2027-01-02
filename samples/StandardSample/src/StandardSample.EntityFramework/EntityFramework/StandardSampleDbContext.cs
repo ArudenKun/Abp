@@ -49,15 +49,17 @@ public class StandardSampleDbContext : AbpIdentityDbContext<StandardSampleDbCont
         author.HasKey(x => x.Id);
         author.Property(x => x.Name).IsRequired().HasMaxLength(AuthorConsts.MaxNameLength);
         author.Property(x => x.ShortBio).HasMaxLength(AuthorConsts.MaxShortBioLength);
-        author.Property(x => x.ExtraPropertiesJson).HasColumnName("ExtraProperties");
+        author.Property(x => x.ExtraPropertiesJson).IsRequired().HasColumnName("ExtraProperties");
+        author.Property(x => x.ConcurrencyStamp).IsRequired().HasMaxLength(40);
 
         var book = modelBuilder.Entity<Book>();
         book.ToTable(StandardSampleConsts.DbTablePrefix + "Books", StandardSampleConsts.DbSchema);
         book.HasKey(x => x.Id);
         book.Property(x => x.Name).IsRequired().HasMaxLength(128);
         book.Property(x => x.AuthorId).IsRequired();
-        book.Property(x => x.ExtraPropertiesJson).HasColumnName("ExtraProperties");
-        book.HasIndex(x => x.AuthorId);
+        book.Property(x => x.ExtraPropertiesJson).IsRequired().HasColumnName("ExtraProperties");
+        book.Property(x => x.ConcurrencyStamp).IsRequired().HasMaxLength(40);
+        book.HasIndex(x => x.AuthorId).HasName("IX_AppBooks_AuthorId");
     }
 
     public StandardSampleDbContext()

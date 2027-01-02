@@ -89,8 +89,7 @@ public class BookAppService : StandardSampleAppService, IBookAppService
             input.Type,
             input.PublishDate,
             input.Price,
-            input.AuthorId,
-            CurrentTenant.Id
+            input.AuthorId
         );
 
         await _bookRepository.InsertAsync(book, autoSave: true);

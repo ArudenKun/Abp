@@ -10,13 +10,13 @@ namespace Volo.Abp.Identity;
 public class IdentityRoleStore : IRoleStore<IdentityRole, Guid>, IQueryableRoleStore<IdentityRole, Guid>
 {
     private readonly IIdentityRoleRepository _roleRepository;
-    private readonly IRepository<IdentityUserRole, Guid> _userRoleRepository;
+    private readonly IRepository<IdentityUserRole> _userRoleRepository;
     private readonly IRepository<IdentityRoleClaim, Guid> _roleClaimRepository;
     private readonly IUnitOfWorkManager _unitOfWorkManager;
 
     public IdentityRoleStore(
         IIdentityRoleRepository roleRepository,
-        IRepository<IdentityUserRole, Guid> userRoleRepository,
+        IRepository<IdentityUserRole> userRoleRepository,
         IRepository<IdentityRoleClaim, Guid> roleClaimRepository,
         IUnitOfWorkManager unitOfWorkManager
     )

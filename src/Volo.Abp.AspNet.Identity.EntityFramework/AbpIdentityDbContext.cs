@@ -58,7 +58,8 @@ public abstract class AbpIdentityDbContext<TDbContext> : AbpDbContext<TDbContext
         user.Ignore(x => x.Roles);
         user.Ignore(x => x.Claims);
         user.Ignore(x => x.Logins);
-        user.Property(x => x.ExtraPropertiesJson).HasColumnName("ExtraProperties");
+        user.Property(x => x.ExtraPropertiesJson).IsRequired().HasColumnName("ExtraProperties");
+        user.Property(x => x.ConcurrencyStamp).IsRequired().HasMaxLength(40);
         user.Property(x => x.UserName).IsRequired().HasMaxLength(256);
         user.Property(x => x.NormalizedUserName).IsRequired().HasMaxLength(256);
         user.Property(x => x.Email).IsRequired().HasMaxLength(256);
@@ -66,44 +67,52 @@ public abstract class AbpIdentityDbContext<TDbContext> : AbpDbContext<TDbContext
         user.Property(x => x.Name).HasMaxLength(64);
         user.Property(x => x.Surname).HasMaxLength(64);
         user.Property(x => x.PasswordHash).HasMaxLength(256);
-        user.Property(x => x.SecurityStamp).HasMaxLength(128);
-        user.Property(x => x.PhoneNumber).HasMaxLength(32);
-        user.HasIndex(x => x.NormalizedUserName).IsUnique();
-        user.HasIndex(x => x.NormalizedEmail).IsUnique();
+        user.Property(x => x.SecurityStamp).IsRequired().HasMaxLength(256);
+        user.Property(x => x.PhoneNumber).HasMaxLength(16);
+        user.HasIndex(x => x.Email).HasName("IX_AbpUsers_Email");
+        user.HasIndex(x => x.NormalizedEmail).HasName("IX_AbpUsers_NormalizedEmail");
+        user.HasIndex(x => x.NormalizedUserName).HasName("IX_AbpUsers_NormalizedUserName");
+        user.HasIndex(x => x.UserName).HasName("IX_AbpUsers_UserName");
 
         var role = modelBuilder.Entity<IdentityRole>();
         role.ToTable("AbpRoles");
         role.HasKey(x => x.Id);
         role.Ignore(x => x.Claims);
-        role.Property(x => x.ExtraPropertiesJson).HasColumnName("ExtraProperties");
+        role.Ignore(x => x.CreatorId);
+        role.Property(x => x.ExtraPropertiesJson).IsRequired().HasColumnName("ExtraProperties");
+        role.Property(x => x.ConcurrencyStamp).IsRequired().HasMaxLength(40);
         role.Property(x => x.Name).IsRequired().HasMaxLength(256);
         role.Property(x => x.NormalizedName).IsRequired().HasMaxLength(256);
-        role.HasIndex(x => x.NormalizedName).IsUnique();
+        role.HasIndex(x => x.NormalizedName).HasName("IX_AbpRoles_NormalizedName");
 
         var userRole = modelBuilder.Entity<IdentityUserRole>();
         userRole.ToTable("AbpUserRoles");
-        userRole.HasKey(x => x.Id);
-        userRole.HasIndex(x => new { x.UserId, x.RoleId }).IsUnique();
+        userRole.HasKey(x => new { x.UserId, x.RoleId });
+        userRole.HasIndex(x => new { x.RoleId, x.UserId }).HasName("IX_AbpUserRoles_RoleId_UserId");
 
         var userClaim = modelBuilder.Entity<IdentityUserClaim>();
         userClaim.ToTable("AbpUserClaims");
         userClaim.HasKey(x => x.Id);
         userClaim.Property(x => x.ClaimType).IsRequired().HasMaxLength(256);
         userClaim.Property(x => x.ClaimValue).HasMaxLength(1024);
+        userClaim.HasIndex(x => x.UserId).HasName("IX_AbpUserClaims_UserId");
 
         var roleClaim = modelBuilder.Entity<IdentityRoleClaim>();
         roleClaim.ToTable("AbpRoleClaims");
         roleClaim.HasKey(x => x.Id);
         roleClaim.Property(x => x.ClaimType).IsRequired().HasMaxLength(256);
         roleClaim.Property(x => x.ClaimValue).HasMaxLength(1024);
+        roleClaim.HasIndex(x => x.RoleId).HasName("IX_AbpRoleClaims_RoleId");
 
         var userLogin = modelBuilder.Entity<IdentityUserLogin>();
         userLogin.ToTable("AbpUserLogins");
-        userLogin.HasKey(x => new { x.UserId, x.LoginProvider, x.ProviderKey });
-        userLogin.Property(x => x.LoginProvider).IsRequired().HasMaxLength(96);
+        userLogin.HasKey(x => new { x.UserId, x.LoginProvider });
+        userLogin.Property(x => x.LoginProvider).IsRequired().HasMaxLength(64);
         userLogin.Property(x => x.ProviderKey).IsRequired().HasMaxLength(196);
         userLogin.Property(x => x.ProviderDisplayName).HasMaxLength(128);
-        userLogin.HasIndex(x => new { x.LoginProvider, x.ProviderKey });
+        userLogin
+            .HasIndex(x => new { x.LoginProvider, x.ProviderKey })
+            .HasName("IX_AbpUserLogins_LoginProvider_ProviderKey");
 
         ConfigureExtendedIdentity(modelBuilder);
     }
@@ -117,24 +126,32 @@ public abstract class AbpIdentityDbContext<TDbContext> : AbpDbContext<TDbContext
         claimType.Property(x => x.Regex).HasMaxLength(512);
         claimType.Property(x => x.RegexDescription).HasMaxLength(128);
         claimType.Property(x => x.Description).HasMaxLength(256);
-        claimType.Property(x => x.ExtraPropertiesJson).HasColumnName("ExtraProperties");
-        claimType.Property(x => x.ConcurrencyStamp).HasMaxLength(40);
+        claimType.Property(x => x.ExtraPropertiesJson).IsRequired().HasColumnName("ExtraProperties");
+        claimType.Property(x => x.ConcurrencyStamp).IsRequired().HasMaxLength(40);
 
         var organizationUnit = modelBuilder.Entity<OrganizationUnit>();
         organizationUnit.ToTable("AbpOrganizationUnits");
         organizationUnit.HasKey(x => x.Id);
         organizationUnit.Property(x => x.Code).IsRequired().HasMaxLength(95);
         organizationUnit.Property(x => x.DisplayName).IsRequired().HasMaxLength(128);
-        organizationUnit.Property(x => x.ExtraPropertiesJson).HasColumnName("ExtraProperties");
-        organizationUnit.Property(x => x.ConcurrencyStamp).HasMaxLength(40);
+        organizationUnit.Property(x => x.ExtraPropertiesJson).IsRequired().HasColumnName("ExtraProperties");
+        organizationUnit.Property(x => x.ConcurrencyStamp).IsRequired().HasMaxLength(40);
+        organizationUnit.HasIndex(x => x.Code).HasName("IX_AbpOrganizationUnits_Code");
+        organizationUnit.HasIndex(x => x.ParentId).HasName("IX_AbpOrganizationUnits_ParentId");
 
         var organizationUnitRole = modelBuilder.Entity<OrganizationUnitRole>();
         organizationUnitRole.ToTable("AbpOrganizationUnitRoles");
-        organizationUnitRole.HasKey(x => x.Id);
+        organizationUnitRole.HasKey(x => new { x.OrganizationUnitId, x.RoleId });
+        organizationUnitRole
+            .HasIndex(x => new { x.RoleId, x.OrganizationUnitId })
+            .HasName("IX_AbpOrganizationUnitRoles_RoleId_OrganizationUnitId");
 
         var userOrganizationUnit = modelBuilder.Entity<IdentityUserOrganizationUnit>();
         userOrganizationUnit.ToTable("AbpUserOrganizationUnits");
-        userOrganizationUnit.HasKey(x => x.Id);
+        userOrganizationUnit.HasKey(x => new { x.OrganizationUnitId, x.UserId });
+        userOrganizationUnit
+            .HasIndex(x => new { x.UserId, x.OrganizationUnitId })
+            .HasName("IX_AbpUserOrganizationUnits_UserId_OrganizationUnitId");
 
         var securityLog = modelBuilder.Entity<IdentitySecurityLog>();
         securityLog.ToTable("AbpSecurityLogs");
@@ -148,12 +165,34 @@ public abstract class AbpIdentityDbContext<TDbContext> : AbpDbContext<TDbContext
         securityLog.Property(x => x.CorrelationId).HasMaxLength(64);
         securityLog.Property(x => x.ClientIpAddress).HasMaxLength(64);
         securityLog.Property(x => x.BrowserInfo).HasMaxLength(512);
-        securityLog.Property(x => x.ExtraPropertiesJson).HasColumnName("ExtraProperties");
-        securityLog.Property(x => x.ConcurrencyStamp).HasMaxLength(40);
+        securityLog.Property(x => x.ExtraPropertiesJson).IsRequired().HasColumnName("ExtraProperties");
+        securityLog.Property(x => x.ConcurrencyStamp).IsRequired().HasMaxLength(40);
+        securityLog
+            .HasIndex(x => new { x.TenantId, x.Action })
+            .HasName("IX_AbpSecurityLogs_TenantId_Action");
+        securityLog
+            .HasIndex(x => new { x.TenantId, x.ApplicationName })
+            .HasName("IX_AbpSecurityLogs_TenantId_ApplicationName");
+        securityLog
+            .HasIndex(x => new { x.TenantId, x.Identity })
+            .HasName("IX_AbpSecurityLogs_TenantId_Identity");
+        securityLog
+            .HasIndex(x => new { x.TenantId, x.UserId })
+            .HasName("IX_AbpSecurityLogs_TenantId_UserId");
 
         var linkUser = modelBuilder.Entity<IdentityLinkUser>();
         linkUser.ToTable("AbpLinkUsers");
         linkUser.HasKey(x => x.Id);
+        linkUser
+            .HasIndex(x => new
+            {
+                x.SourceUserId,
+                x.SourceTenantId,
+                x.TargetUserId,
+                x.TargetTenantId
+            })
+            .HasName("IX_AbpLinkUsers_SourceUserId_SourceTenantId_TargetUserId_TargetTenantId")
+            .IsUnique();
 
         var delegation = modelBuilder.Entity<IdentityUserDelegation>();
         delegation.ToTable("AbpUserDelegations");
@@ -168,20 +207,24 @@ public abstract class AbpIdentityDbContext<TDbContext> : AbpDbContext<TDbContext
         session.Property(x => x.ClientId).HasMaxLength(64);
         session.Property(x => x.IpAddresses).HasMaxLength(2048);
         session.Property(x => x.ExtraPropertiesJson).HasColumnName("ExtraProperties");
+        session.HasIndex(x => x.Device).HasName("IX_AbpSessions_Device");
+        session.HasIndex(x => x.SessionId).HasName("IX_AbpSessions_SessionId");
+        session.HasIndex(x => new { x.TenantId, x.UserId }).HasName("IX_AbpSessions_TenantId_UserId");
 
         var passkey = modelBuilder.Entity<IdentityUserPasskey>();
         passkey.ToTable("AbpUserPasskeys");
-        passkey.HasKey(x => x.Id);
+        passkey.HasKey(x => x.CredentialId);
         passkey.Property(x => x.CredentialId).IsRequired().HasMaxLength(1024);
+        passkey.HasIndex(x => x.UserId).HasName("IX_AbpUserPasskeys_UserId");
 
         var passwordHistory = modelBuilder.Entity<IdentityUserPasswordHistory>();
         passwordHistory.ToTable("AbpUserPasswordHistories");
-        passwordHistory.HasKey(x => x.Id);
+        passwordHistory.HasKey(x => new { x.UserId, x.Password });
         passwordHistory.Property(x => x.Password).IsRequired().HasMaxLength(256);
 
         var token = modelBuilder.Entity<IdentityUserToken>();
         token.ToTable("AbpUserTokens");
-        token.HasKey(x => x.Id);
+        token.HasKey(x => new { x.UserId, x.LoginProvider, x.Name });
         token.Property(x => x.LoginProvider).IsRequired().HasMaxLength(64);
         token.Property(x => x.Name).IsRequired().HasMaxLength(128);
     }
@@ -193,8 +236,11 @@ public abstract class AbpIdentityDbContext<TDbContext> : AbpDbContext<TDbContext
         grant.HasKey(x => x.Id);
         grant.Property(x => x.Name).IsRequired().HasMaxLength(128);
         grant.Property(x => x.ProviderName).IsRequired().HasMaxLength(64);
-        grant.Property(x => x.ProviderKey).IsRequired().HasMaxLength(256);
-        grant.HasIndex(x => new { x.Name, x.ProviderName, x.ProviderKey }).IsUnique();
+        grant.Property(x => x.ProviderKey).IsRequired().HasMaxLength(64);
+        grant
+            .HasIndex(x => new { x.TenantId, x.Name, x.ProviderName, x.ProviderKey })
+            .HasName("IX_AbpPermissionGrants_TenantId_Name_ProviderName_ProviderKey")
+            .IsUnique();
 
         var resourceGrant = modelBuilder.Entity<ResourcePermissionGrant>();
         resourceGrant.ToTable("AbpResourcePermissionGrants");
@@ -226,28 +272,35 @@ public abstract class AbpIdentityDbContext<TDbContext> : AbpDbContext<TDbContext
                 x.ProviderName,
                 x.ProviderKey
             })
+            .HasName(
+                "IX_AbpResourcePermissionGrants_TenantId_Name_ResourceName_ResourceKey_ProviderName_ProviderKey"
+            )
             .IsUnique();
 
         var definition = modelBuilder.Entity<PermissionDefinitionRecord>();
         definition.ToTable("AbpPermissions");
         definition.HasKey(x => x.Id);
         definition.Ignore(x => x.ExtraProperties);
-        definition.Property(x => x.GroupName).IsRequired().HasMaxLength(128);
+        definition.Property(x => x.GroupName).HasMaxLength(128);
         definition.Property(x => x.Name).IsRequired().HasMaxLength(128);
         definition.Property(x => x.ResourceName).HasMaxLength(256);
         definition.Property(x => x.ManagementPermissionName).HasMaxLength(128);
         definition.Property(x => x.ParentName).HasMaxLength(128);
-        definition.Property(x => x.DisplayName).HasMaxLength(256);
-        definition.Property(x => x.Providers).HasMaxLength(1024);
-        definition.Property(x => x.StateCheckers).HasMaxLength(1024);
-        definition.HasIndex(x => x.Name).IsUnique();
+        definition.Property(x => x.DisplayName).IsRequired().HasMaxLength(256);
+        definition.Property(x => x.Providers).HasMaxLength(128);
+        definition.Property(x => x.StateCheckers).HasMaxLength(256);
+        definition.HasIndex(x => x.GroupName).HasName("IX_AbpPermissions_GroupName");
+        definition
+            .HasIndex(x => new { x.ResourceName, x.Name })
+            .HasName("IX_AbpPermissions_ResourceName_Name")
+            .IsUnique();
 
         var group = modelBuilder.Entity<PermissionGroupDefinitionRecord>();
         group.ToTable("AbpPermissionGroups");
         group.HasKey(x => x.Id);
         group.Ignore(x => x.ExtraProperties);
         group.Property(x => x.Name).IsRequired().HasMaxLength(128);
-        group.Property(x => x.DisplayName).HasMaxLength(256);
-        group.HasIndex(x => x.Name).IsUnique();
+        group.Property(x => x.DisplayName).IsRequired().HasMaxLength(256);
+        group.HasIndex(x => x.Name).HasName("IX_AbpPermissionGroups_Name").IsUnique();
     }
 }

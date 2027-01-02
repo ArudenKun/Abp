@@ -62,8 +62,7 @@ public class AuthorAppService : TemplatePrefixAppService, IAuthorAppService
             GuidGenerator.Create(),
             input.Name,
             input.BirthDate,
-            input.ShortBio,
-            CurrentTenant.Id
+            input.ShortBio
         );
 
         await _authorRepository.InsertAsync(author, autoSave: true);

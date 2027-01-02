@@ -119,12 +119,17 @@ try {
             Assert-Condition (-not (Test-Path (Join-Path $srcRoot "$name.HttpApi\Controllers\ExcelDownloadControllers.cs"))) 'Generated app still contains the legacy ExcelDownloadController.'
 
             $bookEntity = Get-Content (Join-Path $srcRoot "$name.Domain\Books\Book.cs") -Raw
-            Assert-Contains $bookEntity 'FullAuditedAggregateRoot<Guid>' 'Book entity does not retain the net48 full-audited aggregate root.'
+            Assert-Contains $bookEntity 'class Book : AuditedAggregateRoot<Guid>' 'Book entity does not use the standard audited aggregate root.'
+            Assert-Condition ($bookEntity -notmatch 'IMultiTenant') 'Book entity should not implement IMultiTenant like the standard template.'
+            $authorEntity = Get-Content (Join-Path $srcRoot "$name.Domain\Authors\Author.cs") -Raw
+            Assert-Contains $authorEntity 'class Author : FullAuditedAggregateRoot<Guid>' 'Author entity does not use the standard full-audited aggregate root.'
+            Assert-Condition ($authorEntity -notmatch 'IMultiTenant') 'Author entity should not implement IMultiTenant like the standard template.'
 
             $dbContext = Get-Content (Join-Path $srcRoot "$name.EntityFramework\EntityFramework\${safeName}DbContext.cs") -Raw
             Assert-Contains $dbContext 'DbTablePrefix \+ "Authors"' 'DbContext does not use Consts.DbTablePrefix for Authors.'
             Assert-Contains $dbContext 'DbTablePrefix \+ "Books"' 'DbContext does not use Consts.DbTablePrefix for Books.'
             Assert-Contains $dbContext 'HasColumnName\("ExtraProperties"\)' 'DbContext does not map the ExtraProperties column name.'
+            Assert-Contains $dbContext 'HasName\("IX_AppBooks_AuthorId"\)' 'DbContext does not use the standard AppBooks AuthorId index name.'
 
             $alignMigration = Get-Content (Join-Path $srcRoot "$name.EntityFramework\Migrations\202701021307363_AlignStandardSchemaNames.cs") -Raw
             Assert-Contains $alignMigration 'newName: "AppAuthors"' 'Align migration does not rename Authors to AppAuthors.'
@@ -132,6 +137,12 @@ try {
             Assert-Contains $alignMigration 'newName: "AbpSettingDefinitions"' 'Align migration does not rename setting definitions to AbpSettingDefinitions.'
             Assert-Contains $alignMigration 'newName: "ExtraProperties"' 'Align migration does not rename ExtraPropertiesJson to ExtraProperties.'
             Assert-PathExists (Join-Path $srcRoot "$name.EntityFramework\Migrations\202701021310198_AddAuditLogExcelFiles.cs")
+            $alignParityMigration = Get-Content (Join-Path $srcRoot "$name.EntityFramework\Migrations\202701021345251_AlignStandardSchemaParity.cs") -Raw
+            Assert-Contains $alignParityMigration 'AddColumn\("dbo\.AbpAuditLogs", "ExtraProperties"' 'Schema parity migration does not add the standard module ExtraProperties columns.'
+            Assert-Contains $alignParityMigration 'AddColumn\("dbo\.AbpBackgroundJobs", "ConcurrencyStamp"' 'Schema parity migration does not add the standard BackgroundJobs ConcurrencyStamp column.'
+            Assert-Contains $alignParityMigration 'FK_AbpUserRoles_AbpUsers_UserId' 'Schema parity migration does not align standard foreign keys.'
+            Assert-Contains $alignParityMigration 'IX_AbpUsers_NormalizedUserName' 'Schema parity migration does not align standard index names.'
+            Assert-Contains $alignParityMigration 'DropColumn\("dbo\.AbpUserRoles", "Id"\)' 'Schema parity migration does not remove the non-standard composite-key Id columns.'
 
             $domainSharedModule = Get-Content (Join-Path $srcRoot "$name.Domain.Shared\${safeName}DomainSharedModule.cs") -Raw
             Assert-Contains $domainSharedModule 'AbpAuditLoggingDomainSharedModule' 'DomainSharedModule does not depend on AbpAuditLoggingDomainSharedModule.'

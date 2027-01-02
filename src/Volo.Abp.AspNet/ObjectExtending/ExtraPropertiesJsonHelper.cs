@@ -12,11 +12,11 @@ namespace Volo.Abp.AspNet.ObjectExtending;
 
 public static class ExtraPropertiesJsonHelper
 {
-    public static string? Serialize(IHasExtraProperties entity)
+    public static string Serialize(IHasExtraProperties entity)
     {
         if (entity.ExtraProperties.Count == 0)
         {
-            return null;
+            return "{}";
         }
 
         var dictionary = new Dictionary<string, object?>();
