@@ -23,7 +23,7 @@ public class AbpHangfireOptions
     /// </summary>
     public int MaxQueueNameLength { get; set; } = 50;
 
-    public string DefaultQueue { get; set; } = "default";
+    public string DefaultQueue { get; set; } = EnqueuedState.DefaultQueue;
 
     public BackgroundJobServerOptions? ServerOptions { get; set; }
 

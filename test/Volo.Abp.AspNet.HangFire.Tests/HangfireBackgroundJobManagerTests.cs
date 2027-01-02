@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using Volo.Abp.BackgroundJobs;
 using Volo.Abp.AspNet.BackgroundJobs.Hangfire;
 using Volo.Abp.AspNet.Hangfire;
+using Volo.Abp.DependencyInjection;
 using Xunit;
 using MicrosoftOptions = Microsoft.Extensions.Options.Options;
 
@@ -33,6 +34,7 @@ public class HangfireBackgroundJobManagerTests
         public Task ExecuteAsync(DefaultQueueJobArgs args) => Task.CompletedTask;
     }
 
+    [DisableConventionalRegistration]
     private sealed class TestManager : HangfireBackgroundJobManager
     {
         public TestManager(

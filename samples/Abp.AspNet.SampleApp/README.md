@@ -773,7 +773,7 @@ Configure<AbpLog4NetOptions>(options =>
 
 ## Hangfire background jobs and workers
 
-The repository provides net48/OWIN ports of ABP's Hangfire integration using `Hangfire.Core` and `Hangfire.SqlServer` 1.8.25 (the official `Volo.Abp.*.HangFire` NuGet packages depend on `Hangfire.AspNetCore` and cannot run on System.Web/OWIN):
+The repository provides net48/OWIN ports of ABP's Hangfire integration using `Hangfire.Core` and `Hangfire.SqlServer` 1.8.25 (the official `Volo.Abp.*.HangFire` NuGet packages depend on `Hangfire.AspNetCore` and cannot run on System.Web/OWIN). The port uses `Hangfire.Core`'s OWIN dashboard middleware and ABP-managed `BackgroundJobServer` lifecycle. The official `Hangfire.AspNet` package is not referenced because it is an IIS always-running/preload helper (`IRegisteredObject` / `IProcessHostPreloadClient`), not an ABP integration; it would duplicate server lifecycle handling and lacks ABP DI/options, job/worker adapters and permission/tenant-aware dashboard authorization. Hosts that need IIS always-running preloading can opt into `Hangfire.AspNet` separately while keeping this port.
 
 | Package / project | Key types | Purpose |
 | --- | --- | --- |

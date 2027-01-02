@@ -1,5 +1,4 @@
-using System.Collections.Generic;
-using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using Hangfire.Dashboard;
 using Microsoft.AspNetCore.Authorization;
@@ -62,7 +61,7 @@ public class AbpHangfireAuthorizationFilter : IDashboardAsyncAuthorizationFilter
             return false;
         }
 
-        var user = owinContext.Request.User;
+        var user = owinContext.Request.User as ClaimsPrincipal;
         if (user?.Identity?.IsAuthenticated != true)
         {
             return false;
@@ -70,7 +69,7 @@ public class AbpHangfireAuthorizationFilter : IDashboardAsyncAuthorizationFilter
 
         var authorizationService = services.GetRequiredService<IAuthorizationService>();
         var result = await authorizationService
-            .AuthorizeAsync(user, _policyBuilder.Build())
+            .AuthorizeAsync(user, resource: null, _policyBuilder.Build().Requirements)
             .ConfigureAwait(false);
 
         return result.Succeeded;

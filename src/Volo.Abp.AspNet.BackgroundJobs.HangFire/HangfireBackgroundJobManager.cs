@@ -1,6 +1,5 @@
 using Volo.Abp.BackgroundJobs;
 using System;
-using System.Linq.Expressions;
 using System.Reflection;
 using System.Threading.Tasks;
 using Hangfire;
@@ -32,13 +31,15 @@ public class HangfireBackgroundJobManager : IBackgroundJobManager, ITransientDep
         TimeSpan? delay = null
     )
     {
-        Expression<Func<HangfireJobExecutionAdapter<TArgs>, Task>> expression = adapter =>
-            adapter.ExecuteAsync(GetQueueName(typeof(TArgs)), args);
-
         return Task.FromResult(
             delay.HasValue
-                ? BackgroundJob.Schedule(expression, delay.Value)
-                : BackgroundJob.Enqueue(expression)
+                ? BackgroundJob.Schedule<HangfireJobExecutionAdapter<TArgs>>(
+                    adapter => adapter.ExecuteAsync(GetQueueName(typeof(TArgs)), args, default),
+                    delay.Value
+                )
+                : BackgroundJob.Enqueue<HangfireJobExecutionAdapter<TArgs>>(
+                    adapter => adapter.ExecuteAsync(GetQueueName(typeof(TArgs)), args, default)
+                )
         );
     }
 

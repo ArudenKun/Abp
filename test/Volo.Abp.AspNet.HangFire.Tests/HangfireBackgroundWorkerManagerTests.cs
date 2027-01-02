@@ -1,10 +1,12 @@
 using Volo.Abp.AspNet.BackgroundWorkers.Hangfire;
+using Volo.Abp.DependencyInjection;
 using Xunit;
 
 namespace Volo.Abp.AspNet.HangFire.Tests;
 
 public class HangfireBackgroundWorkerManagerTests
 {
+    [DisableConventionalRegistration]
     private sealed class TestManager : HangfireBackgroundWorkerManager
     {
         public TestManager()
