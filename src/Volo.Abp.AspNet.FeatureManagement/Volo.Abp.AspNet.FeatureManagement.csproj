@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Volo.Abp.AspNet.FeatureManagement</AssemblyName>
+    <RootNamespace>Volo.Abp.FeatureManagement</RootNamespace>
+    <PackageId>Volo.Abp.AspNet.FeatureManagement</PackageId>
+    <Description>Feature management persistence for ABP on ASP.NET (.NET Framework 4.8).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Volo.Abp.EntityFramework\Volo.Abp.EntityFramework.csproj" />
+    <PackageReference Include="EntityFramework" />
+    <PackageReference Include="Volo.Abp.FeatureManagement.Domain" />
+  </ItemGroup>
+
+</Project>

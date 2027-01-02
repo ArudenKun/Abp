@@ -2,9 +2,12 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using StandardSample.MultiTenancy;
 using Volo.Abp.AuditLogging;
+using Volo.Abp.BackgroundJobs;
+using Volo.Abp.BlobStoring.Database;
 using Volo.Abp.Caching;
 using Volo.Abp.Domain;
 using Volo.Abp.Emailing;
+using Volo.Abp.FeatureManagement;
 using Volo.Abp.Identity;
 using Volo.Abp.Modularity;
 using Volo.Abp.MultiTenancy;
@@ -21,7 +24,10 @@ namespace StandardSample;
     typeof(AbpAspNetIdentityModule),
     typeof(AbpAspNetPermissionManagementModule),
     typeof(AbpAspNetSettingManagementModule),
-    typeof(AbpAspNetAuditLoggingModule)
+    typeof(AbpAspNetAuditLoggingModule),
+    typeof(AbpAspNetFeatureManagementModule),
+    typeof(AbpAspNetBlobStoringDatabaseModule),
+    typeof(AbpAspNetBackgroundJobsModule)
 )]
 public class StandardSampleDomainModule : AbpModule
 {

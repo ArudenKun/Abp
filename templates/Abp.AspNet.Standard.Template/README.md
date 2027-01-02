@@ -27,7 +27,7 @@ The template mirrors the standard module composition and registrations:
 - `TemplatePrefixDomainModule`: multi-tenancy toggle (`MultiTenancyConsts`), caching/emailing, identity/permission/setting/audit adapter modules, `DEBUG` null email sender.
 - `TemplatePrefixApplicationContractsModule`: standard `DtoExtensions.Configure()` plus identity/permission contracts.
 - `TemplatePrefixApplicationModule`: DDD application, identity/permission/setting/audit adapters, Mapperly, in-memory distributed cache for Excel download tokens.
-- `TemplatePrefixEntityFrameworkModule`: EF6 `AddAbpDbContext<TemplatePrefixDbContext>(UseSqlServer())` with `AddDefaultRepositories(includeAllEntities: true)`, extension-mapping preconfiguration, and explicit adapter repositories for Identity, PermissionManagement, SettingManagement and AuditLogging.
+- `TemplatePrefixEntityFrameworkModule`: EF6 `AddAbpDbContext<TemplatePrefixDbContext>(UseSqlServer())` with `AddDefaultRepositories(includeAllEntities: true)`, extension-mapping preconfiguration, and explicit adapter repositories for Identity, PermissionManagement, SettingManagement, AuditLogging, FeatureManagement, BackgroundJobs, and database BlobStoring.
 - `TemplatePrefixHttpApiModule`: standard `ConfigureLocalization()` adding `AbpUiResource` as a base type, plus conventional controllers for the application, identity, permission, audit and setting services.
 - `TemplatePrefixHttpApiClientModule`: `RemoteServiceName = "Default"` and `AddHttpClientProxies(...)`.
 - `TemplatePrefixWebModule` / `Startup`: OWIN composition, cookie authentication, Dynamic Claims, route-based localization, bundling, theming, menus/toolbars and MVC + Web API 2 hosting.

@@ -1,6 +1,8 @@
 using StandardSample.Localization;
 using Volo.Abp.AuditLogging;
 using Volo.Abp.Authorization.Permissions;
+using Volo.Abp.BlobStoring.Database;
+using Volo.Abp.FeatureManagement;
 using Volo.Abp.Identity;
 using Volo.Abp.Localization;
 using Volo.Abp.Localization.ExceptionHandling;
@@ -17,7 +19,9 @@ namespace StandardSample;
     typeof(AbpAuditLoggingDomainSharedModule),
     typeof(AbpIdentityDomainSharedModule),
     typeof(AbpPermissionManagementDomainSharedModule),
-    typeof(AbpSettingManagementDomainSharedModule)
+    typeof(AbpSettingManagementDomainSharedModule),
+    typeof(AbpFeatureManagementDomainSharedModule),
+    typeof(BlobStoringDatabaseDomainSharedModule)
 )]
 public class StandardSampleDomainSharedModule : AbpModule
 {

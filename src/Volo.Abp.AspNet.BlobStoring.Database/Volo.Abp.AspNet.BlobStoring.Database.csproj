@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Volo.Abp.AspNet.BlobStoring.Database</AssemblyName>
+    <RootNamespace>Volo.Abp.BlobStoring.Database</RootNamespace>
+    <PackageId>Volo.Abp.AspNet.BlobStoring.Database</PackageId>
+    <Description>Database blob storing persistence for ABP on ASP.NET (.NET Framework 4.8).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Volo.Abp.EntityFramework\Volo.Abp.EntityFramework.csproj" />
+    <PackageReference Include="EntityFramework" />
+    <PackageReference Include="Volo.Abp.BlobStoring.Database.Domain" />
+  </ItemGroup>
+
+</Project>

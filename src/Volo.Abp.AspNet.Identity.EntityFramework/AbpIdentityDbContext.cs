@@ -24,6 +24,10 @@ public abstract class AbpIdentityDbContext<TDbContext> : AbpDbContext<TDbContext
 
     public DbSet<ResourcePermissionGrant> ResourcePermissionGrants { get; set; } = null!;
 
+    public DbSet<PermissionDefinitionRecord> PermissionDefinitions { get; set; } = null!;
+
+    public DbSet<PermissionGroupDefinitionRecord> PermissionGroups { get; set; } = null!;
+
     protected AbpIdentityDbContext()
     {
     }
@@ -141,5 +145,27 @@ public abstract class AbpIdentityDbContext<TDbContext> : AbpDbContext<TDbContext
                 x.ProviderKey
             })
             .IsUnique();
+
+        var definition = modelBuilder.Entity<PermissionDefinitionRecord>();
+        definition.ToTable("AbpPermissions");
+        definition.HasKey(x => x.Id);
+        definition.Ignore(x => x.ExtraProperties);
+        definition.Property(x => x.GroupName).IsRequired().HasMaxLength(128);
+        definition.Property(x => x.Name).IsRequired().HasMaxLength(128);
+        definition.Property(x => x.ResourceName).HasMaxLength(256);
+        definition.Property(x => x.ManagementPermissionName).HasMaxLength(128);
+        definition.Property(x => x.ParentName).HasMaxLength(128);
+        definition.Property(x => x.DisplayName).HasMaxLength(256);
+        definition.Property(x => x.Providers).HasMaxLength(1024);
+        definition.Property(x => x.StateCheckers).HasMaxLength(1024);
+        definition.HasIndex(x => x.Name).IsUnique();
+
+        var group = modelBuilder.Entity<PermissionGroupDefinitionRecord>();
+        group.ToTable("AbpPermissionGroups");
+        group.HasKey(x => x.Id);
+        group.Ignore(x => x.ExtraProperties);
+        group.Property(x => x.Name).IsRequired().HasMaxLength(128);
+        group.Property(x => x.DisplayName).HasMaxLength(256);
+        group.HasIndex(x => x.Name).IsUnique();
     }
 }

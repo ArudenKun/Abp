@@ -34,6 +34,7 @@ Because `StandardSample` has no namespace dots, the generated class prefix is `S
   - corresponding `/api/app/author` endpoints
 - Localization resource `StandardSample` with English plus the standard language list from the template.
 - EF6 Code First migrations and `StandardSample.DbMigrator`, including optional SQL script generation (`--script`).
+- Standard-template persistence parity: EF-backed background jobs (`AbpBackgroundJobs`) and worker infrastructure, permission/setting/feature definition tables with EF6 stores, dynamic permission definitions in the Web host, and database blob storing (`AbpBlobContainers`/`AbpBlobs`).
 
 ## Run locally
 

@@ -96,6 +96,10 @@ public class SettingManagementTestModule : AbpModule
             ISettingRepository,
             EfSettingRepository<TestSettingManagementDbContext>
         >();
+        context.Services.AddTransient<
+            ISettingDefinitionRecordRepository,
+            EfSettingDefinitionRecordRepository<TestSettingManagementDbContext>
+        >();
 
         context.Services.Replace(
             ServiceDescriptor.Singleton<IPermissionChecker, AlwaysAllowPermissionChecker>()

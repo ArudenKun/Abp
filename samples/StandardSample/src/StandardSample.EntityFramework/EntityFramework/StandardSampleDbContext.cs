@@ -3,6 +3,9 @@ using StandardSample.Authors;
 using StandardSample.Books;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.AuditLogging;
+using Volo.Abp.BackgroundJobs;
+using Volo.Abp.BlobStoring.Database;
+using Volo.Abp.FeatureManagement;
 using Volo.Abp.Identity.EntityFramework;
 using Volo.Abp.SettingManagement;
 
@@ -31,6 +34,9 @@ public class StandardSampleDbContext : AbpIdentityDbContext<StandardSampleDbCont
 
         modelBuilder.ConfigureAuditLogging();
         modelBuilder.ConfigureSettingManagement();
+        modelBuilder.ConfigureFeatureManagement();
+        modelBuilder.ConfigureBlobStoring();
+        modelBuilder.ConfigureBackgroundJobs();
 
         var author = modelBuilder.Entity<Author>();
         author.ToTable("Authors");

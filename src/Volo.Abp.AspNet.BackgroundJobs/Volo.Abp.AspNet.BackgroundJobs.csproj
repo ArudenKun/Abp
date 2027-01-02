@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Volo.Abp.AspNet.BackgroundJobs</AssemblyName>
+    <RootNamespace>Volo.Abp.BackgroundJobs</RootNamespace>
+    <PackageId>Volo.Abp.AspNet.BackgroundJobs</PackageId>
+    <Description>EF6-backed background job storage and worker integration for ABP on ASP.NET (.NET Framework 4.8).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Volo.Abp.EntityFramework\Volo.Abp.EntityFramework.csproj" />
+    <PackageReference Include="EntityFramework" />
+    <PackageReference Include="Volo.Abp.BackgroundJobs" />
+  </ItemGroup>
+
+</Project>

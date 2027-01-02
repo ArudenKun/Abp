@@ -43,8 +43,13 @@
     <PackageVersion Include="Volo.Abp.DistributedLocking" Version="11.0.1" />
     <PackageVersion Include="DistributedLock.Core" Version="1.0.8" />
     <PackageVersion Include="Volo.Abp.Imaging.Abstractions" Version="11.0.1" />
+    <PackageVersion Include="Volo.Abp.BackgroundJobs" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.BackgroundJobs.Abstractions" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.BackgroundWorkers" Version="11.0.1" />
+    <PackageVersion Include="Volo.Abp.FeatureManagement.Domain" Version="11.0.1" />
+    <PackageVersion Include="Volo.Abp.FeatureManagement.Domain.Shared" Version="11.0.1" />
+    <PackageVersion Include="Volo.Abp.BlobStoring.Database.Domain" Version="11.0.1" />
+    <PackageVersion Include="Volo.Abp.BlobStoring.Database.Domain.Shared" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.Authorization.Abstractions" Version="11.0.1" />
     <PackageVersion Include="Riok.Mapperly" Version="4.3.1" />
     <PackageVersion Include="Hangfire.Core" Version="1.8.25" />

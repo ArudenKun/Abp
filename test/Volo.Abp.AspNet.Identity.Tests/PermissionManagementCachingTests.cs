@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.Authorization.Permissions.Resources;
+using Volo.Abp.DynamicProxy;
 using Volo.Abp.Identity;
 using Volo.Abp.PermissionManagement;
 using Volo.Abp.PermissionManagement.Identity;
@@ -57,8 +58,11 @@ public class PermissionManagementCachingTests
         Assert.IsType<ResourcePermissionStore>(
             services.GetRequiredService<IResourcePermissionStore>()
         );
-        Assert.IsType<NullDynamicPermissionDefinitionStore>(
-            services.GetRequiredService<IDynamicPermissionDefinitionStore>()
+        Assert.Equal(
+            typeof(DynamicPermissionDefinitionStore),
+            ProxyHelper.GetUnProxiedType(
+                services.GetRequiredService<IDynamicPermissionDefinitionStore>()
+            )
         );
 
         var options = services.GetRequiredService<IOptions<PermissionManagementOptions>>().Value;

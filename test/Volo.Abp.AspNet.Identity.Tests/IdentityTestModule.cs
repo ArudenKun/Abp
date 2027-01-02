@@ -62,6 +62,12 @@ public class IdentityTestModule : AbpModule
 {
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
+        Configure<PermissionManagementOptions>(options =>
+        {
+            options.SaveStaticPermissionsToDatabase = false;
+            options.IsDynamicPermissionStoreEnabled = false;
+        });
+
         context.Services.AddSingleton<DbConnection>(_ =>
             Effort.DbConnectionFactory.CreateTransient()
         );
@@ -75,5 +81,7 @@ public class IdentityTestModule : AbpModule
         context.Services.AddTransient<IIdentityRoleRepository, EfIdentityRoleRepository<TestIdentityDbContext>>();
         context.Services.AddTransient<IPermissionGrantRepository, EfPermissionGrantRepository<TestIdentityDbContext>>();
         context.Services.AddTransient<IResourcePermissionGrantRepository, EfResourcePermissionGrantRepository<TestIdentityDbContext>>();
+        context.Services.AddTransient<IPermissionDefinitionRecordRepository, EfPermissionDefinitionRecordRepository<TestIdentityDbContext>>();
+        context.Services.AddTransient<IPermissionGroupDefinitionRecordRepository, EfPermissionGroupDefinitionRecordRepository<TestIdentityDbContext>>();
     }
 }

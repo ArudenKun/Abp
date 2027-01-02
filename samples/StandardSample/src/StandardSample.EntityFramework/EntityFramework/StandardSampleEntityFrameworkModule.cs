@@ -1,6 +1,10 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Volo.Abp.BackgroundJobs;
+using Volo.Abp.BlobStoring.Database;
 using Volo.Abp.EntityFramework;
 using Volo.Abp.EntityFramework.DependencyInjection;
+using Volo.Abp.FeatureManagement;
 using Volo.Abp.Identity;
 using Volo.Abp.Identity.EntityFramework;
 using Volo.Abp.Modularity;
@@ -33,6 +37,15 @@ public class StandardSampleEntityFrameworkModule : AbpModule
         context.Services.AddTransient<IIdentityRoleRepository, EfIdentityRoleRepository<StandardSampleDbContext>>();
         context.Services.AddTransient<IPermissionGrantRepository, EfPermissionGrantRepository<StandardSampleDbContext>>();
         context.Services.AddTransient<IResourcePermissionGrantRepository, EfResourcePermissionGrantRepository<StandardSampleDbContext>>();
+        context.Services.AddTransient<IPermissionDefinitionRecordRepository, EfPermissionDefinitionRecordRepository<StandardSampleDbContext>>();
+        context.Services.AddTransient<IPermissionGroupDefinitionRecordRepository, EfPermissionGroupDefinitionRecordRepository<StandardSampleDbContext>>();
         context.Services.AddTransient<ISettingRepository, EfSettingRepository<StandardSampleDbContext>>();
+        context.Services.AddTransient<ISettingDefinitionRecordRepository, EfSettingDefinitionRecordRepository<StandardSampleDbContext>>();
+        context.Services.AddTransient<IFeatureDefinitionRecordRepository, EfFeatureDefinitionRecordRepository<StandardSampleDbContext>>();
+        context.Services.AddTransient<IFeatureGroupDefinitionRecordRepository, EfFeatureGroupDefinitionRecordRepository<StandardSampleDbContext>>();
+        context.Services.AddTransient<IFeatureValueRepository, EfFeatureValueRepository<StandardSampleDbContext>>();
+        context.Services.AddTransient<IDatabaseBlobContainerRepository, EfDatabaseBlobContainerRepository<StandardSampleDbContext>>();
+        context.Services.AddTransient<IDatabaseBlobRepository, EfDatabaseBlobRepository<StandardSampleDbContext>>();
+        context.Services.Replace(ServiceDescriptor.Transient<IBackgroundJobStore, EfBackgroundJobStore<StandardSampleDbContext>>());
     }
 }

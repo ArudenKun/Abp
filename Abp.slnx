@@ -25,6 +25,9 @@
     <Project Path="src/Volo.Abp.AspNet.RealTime/Volo.Abp.AspNet.RealTime.csproj" />
     <Project Path="src/Volo.Abp.AspNet.AuditLogging/Volo.Abp.AspNet.AuditLogging.csproj" />
     <Project Path="src/Volo.Abp.AspNet.SettingManagement/Volo.Abp.AspNet.SettingManagement.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.FeatureManagement/Volo.Abp.AspNet.FeatureManagement.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.BlobStoring.Database/Volo.Abp.AspNet.BlobStoring.Database.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.BackgroundJobs/Volo.Abp.AspNet.BackgroundJobs.csproj" />
   </Folder>
   <Folder Name="/test/">
     <Project Path="test/Volo.Abp.AspNet.Tests/Volo.Abp.AspNet.Tests.csproj" />
@@ -43,6 +46,7 @@
     <Project Path="test/Volo.Abp.AspNet.Validly.Tests/Volo.Abp.AspNet.Validly.Tests.csproj" />
     <Project Path="test/Volo.Abp.AspNet.BlobStoring.Tests/Volo.Abp.AspNet.BlobStoring.Tests.csproj" />
     <Project Path="test/Volo.Abp.AspNet.RealTime.Tests/Volo.Abp.AspNet.RealTime.Tests.csproj" />
+    <Project Path="test/Volo.Abp.AspNet.StandardParity.Tests/Volo.Abp.AspNet.StandardParity.Tests.csproj" />
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/Abp.AspNet.SampleApp/src/Abp.AspNet.SampleApp.Domain.Shared/Abp.AspNet.SampleApp.Domain.Shared.csproj" />

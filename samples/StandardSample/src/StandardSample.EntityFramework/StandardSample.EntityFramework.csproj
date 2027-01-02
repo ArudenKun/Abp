@@ -10,6 +10,9 @@
   <ItemGroup>
         <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.AuditLogging\Volo.Abp.AspNet.AuditLogging.csproj" />
     <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.SettingManagement\Volo.Abp.AspNet.SettingManagement.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.FeatureManagement\Volo.Abp.AspNet.FeatureManagement.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.BlobStoring.Database\Volo.Abp.AspNet.BlobStoring.Database.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.BackgroundJobs\Volo.Abp.AspNet.BackgroundJobs.csproj" />
 <ProjectReference Include="..\StandardSample.Domain\StandardSample.Domain.csproj" />
     <ProjectReference Include="..\..\..\..\src\Volo.Abp.EntityFramework\Volo.Abp.EntityFramework.csproj" />
     <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Identity.EntityFramework\Volo.Abp.AspNet.Identity.EntityFramework.csproj" />
@@ -35,6 +38,9 @@
     </EmbeddedResource>
     <EmbeddedResource Update="Migrations\202701021140150_AddUserLogins.resx">
       <LogicalName>StandardSample.Migrations.AddUserLogins.resources</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Migrations\202701021221361_AddStandardParityTables.resx">
+      <LogicalName>StandardSample.Migrations.AddStandardParityTables.resources</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
 

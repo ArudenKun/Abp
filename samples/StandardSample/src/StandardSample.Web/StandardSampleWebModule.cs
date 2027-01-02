@@ -17,6 +17,7 @@ using Volo.Abp.AspNet.Security;
 using Volo.Abp.AspNetCore.Serilog;
 using Volo.Abp.Identity.Owin;
 using Volo.Abp.Modularity;
+using Volo.Abp.PermissionManagement;
 using Volo.Abp.Security.Claims;
 using Volo.Abp.UI.Navigation;
 using Volo.Abp.Ui.Branding;
@@ -65,6 +66,11 @@ public class StandardSampleWebModule : AbpModule
         Configure<AbpClaimsPrincipalFactoryOptions>(options =>
         {
             options.IsDynamicClaimsEnabled = true;
+        });
+
+        Configure<PermissionManagementOptions>(options =>
+        {
+            options.IsDynamicPermissionStoreEnabled = true;
         });
 
         Configure<AbpAspNetMvcOptions>(options =>

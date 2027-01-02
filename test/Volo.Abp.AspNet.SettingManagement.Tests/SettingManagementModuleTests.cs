@@ -15,13 +15,16 @@ namespace Volo.Abp.AspNet.SettingManagement.Tests;
 public class SettingManagementModuleTests
 {
     [Fact]
-    public async Task Module_Should_Use_Official_Domain_Services_And_Disable_Dynamic_Definitions()
+    public async Task Module_Should_Use_Official_Domain_Services_And_Definition_Persistence()
     {
         using var app = SettingManagementTestHelper.CreateApp();
         var services = app.ServiceProvider;
 
-        Assert.IsType<NullDynamicSettingDefinitionStore>(
-            services.GetRequiredService<IDynamicSettingDefinitionStore>()
+        Assert.Equal(
+            typeof(DynamicSettingDefinitionStore),
+            ProxyHelper.GetUnProxiedType(
+                services.GetRequiredService<IDynamicSettingDefinitionStore>()
+            )
         );
         Assert.Equal(
             typeof(SettingManagementStore),
@@ -43,7 +46,7 @@ public class SettingManagementModuleTests
         );
 
         var options = services.GetRequiredService<IOptions<SettingManagementOptions>>().Value;
-        Assert.False(options.SaveStaticSettingsToDatabase);
+        Assert.True(options.SaveStaticSettingsToDatabase);
         Assert.False(options.IsDynamicSettingStoreEnabled);
 
         var permissionManager = services.GetRequiredService<IPermissionDefinitionManager>();
