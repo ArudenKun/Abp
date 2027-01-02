@@ -34,7 +34,7 @@ Because `StandardSample` has no namespace dots, the generated class prefix is `S
   - corresponding `/api/app/author` endpoints
 - Localization resource `StandardSample` with English plus the standard language list from the template.
 - EF6 Code First migrations and `StandardSample.DbMigrator`, including optional SQL script generation (`--script`).
-- Standard-template persistence parity: EF-backed background jobs (`AbpBackgroundJobs`) and worker infrastructure, permission/setting/feature definition tables with EF6 stores, dynamic permission definitions in the Web host, database blob storing (`AbpBlobContainers`/`AbpBlobs`), `AbpAuditLogExcelFiles`, standard `AppAuthors`/`AppBooks` and `AbpSettingDefinitions` names, and `ExtraProperties` columns.
+- Standard-template persistence parity: EF-backed background jobs (`AbpBackgroundJobs`) and worker infrastructure, permission/setting/feature definition tables with EF6 stores, dynamic permission definitions in the Web host, database blob storing (`AbpBlobContainers`/`AbpBlobs`), `AbpAuditLogExcelFiles`, standard `AppAuthors`/`AppBooks` and `AbpSettingDefinitions` names, `ExtraProperties` columns, plus Phase 2 extended Identity, Tenant, and OpenIddict schema tables.
 
 ## Run locally
 

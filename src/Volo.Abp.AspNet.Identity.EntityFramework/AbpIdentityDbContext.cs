@@ -104,6 +104,86 @@ public abstract class AbpIdentityDbContext<TDbContext> : AbpDbContext<TDbContext
         userLogin.Property(x => x.ProviderKey).IsRequired().HasMaxLength(196);
         userLogin.Property(x => x.ProviderDisplayName).HasMaxLength(128);
         userLogin.HasIndex(x => new { x.LoginProvider, x.ProviderKey });
+
+        ConfigureExtendedIdentity(modelBuilder);
+    }
+
+    protected virtual void ConfigureExtendedIdentity(DbModelBuilder modelBuilder)
+    {
+        var claimType = modelBuilder.Entity<IdentityClaimType>();
+        claimType.ToTable("AbpClaimTypes");
+        claimType.HasKey(x => x.Id);
+        claimType.Property(x => x.Name).IsRequired().HasMaxLength(256);
+        claimType.Property(x => x.Regex).HasMaxLength(512);
+        claimType.Property(x => x.RegexDescription).HasMaxLength(128);
+        claimType.Property(x => x.Description).HasMaxLength(256);
+        claimType.Property(x => x.ExtraPropertiesJson).HasColumnName("ExtraProperties");
+        claimType.Property(x => x.ConcurrencyStamp).HasMaxLength(40);
+
+        var organizationUnit = modelBuilder.Entity<OrganizationUnit>();
+        organizationUnit.ToTable("AbpOrganizationUnits");
+        organizationUnit.HasKey(x => x.Id);
+        organizationUnit.Property(x => x.Code).IsRequired().HasMaxLength(95);
+        organizationUnit.Property(x => x.DisplayName).IsRequired().HasMaxLength(128);
+        organizationUnit.Property(x => x.ExtraPropertiesJson).HasColumnName("ExtraProperties");
+        organizationUnit.Property(x => x.ConcurrencyStamp).HasMaxLength(40);
+
+        var organizationUnitRole = modelBuilder.Entity<OrganizationUnitRole>();
+        organizationUnitRole.ToTable("AbpOrganizationUnitRoles");
+        organizationUnitRole.HasKey(x => x.Id);
+
+        var userOrganizationUnit = modelBuilder.Entity<IdentityUserOrganizationUnit>();
+        userOrganizationUnit.ToTable("AbpUserOrganizationUnits");
+        userOrganizationUnit.HasKey(x => x.Id);
+
+        var securityLog = modelBuilder.Entity<IdentitySecurityLog>();
+        securityLog.ToTable("AbpSecurityLogs");
+        securityLog.HasKey(x => x.Id);
+        securityLog.Property(x => x.ApplicationName).HasMaxLength(96);
+        securityLog.Property(x => x.Identity).HasMaxLength(96);
+        securityLog.Property(x => x.Action).HasMaxLength(96);
+        securityLog.Property(x => x.UserName).HasMaxLength(256);
+        securityLog.Property(x => x.TenantName).HasMaxLength(64);
+        securityLog.Property(x => x.ClientId).HasMaxLength(64);
+        securityLog.Property(x => x.CorrelationId).HasMaxLength(64);
+        securityLog.Property(x => x.ClientIpAddress).HasMaxLength(64);
+        securityLog.Property(x => x.BrowserInfo).HasMaxLength(512);
+        securityLog.Property(x => x.ExtraPropertiesJson).HasColumnName("ExtraProperties");
+        securityLog.Property(x => x.ConcurrencyStamp).HasMaxLength(40);
+
+        var linkUser = modelBuilder.Entity<IdentityLinkUser>();
+        linkUser.ToTable("AbpLinkUsers");
+        linkUser.HasKey(x => x.Id);
+
+        var delegation = modelBuilder.Entity<IdentityUserDelegation>();
+        delegation.ToTable("AbpUserDelegations");
+        delegation.HasKey(x => x.Id);
+
+        var session = modelBuilder.Entity<IdentitySession>();
+        session.ToTable("AbpSessions");
+        session.HasKey(x => x.Id);
+        session.Property(x => x.SessionId).IsRequired().HasMaxLength(128);
+        session.Property(x => x.Device).IsRequired().HasMaxLength(64);
+        session.Property(x => x.DeviceInfo).HasMaxLength(256);
+        session.Property(x => x.ClientId).HasMaxLength(64);
+        session.Property(x => x.IpAddresses).HasMaxLength(2048);
+        session.Property(x => x.ExtraPropertiesJson).HasColumnName("ExtraProperties");
+
+        var passkey = modelBuilder.Entity<IdentityUserPasskey>();
+        passkey.ToTable("AbpUserPasskeys");
+        passkey.HasKey(x => x.Id);
+        passkey.Property(x => x.CredentialId).IsRequired().HasMaxLength(1024);
+
+        var passwordHistory = modelBuilder.Entity<IdentityUserPasswordHistory>();
+        passwordHistory.ToTable("AbpUserPasswordHistories");
+        passwordHistory.HasKey(x => x.Id);
+        passwordHistory.Property(x => x.Password).IsRequired().HasMaxLength(256);
+
+        var token = modelBuilder.Entity<IdentityUserToken>();
+        token.ToTable("AbpUserTokens");
+        token.HasKey(x => x.Id);
+        token.Property(x => x.LoginProvider).IsRequired().HasMaxLength(64);
+        token.Property(x => x.Name).IsRequired().HasMaxLength(128);
     }
 
     protected virtual void ConfigurePermissionManagement(DbModelBuilder modelBuilder)

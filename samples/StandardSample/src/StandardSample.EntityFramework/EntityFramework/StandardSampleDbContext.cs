@@ -7,7 +7,9 @@ using Volo.Abp.BackgroundJobs;
 using Volo.Abp.BlobStoring.Database;
 using Volo.Abp.FeatureManagement;
 using Volo.Abp.Identity.EntityFramework;
+using Volo.Abp.OpenIddict;
 using Volo.Abp.SettingManagement;
+using Volo.Abp.TenantManagement;
 
 namespace StandardSample.EntityFramework;
 
@@ -39,6 +41,8 @@ public class StandardSampleDbContext : AbpIdentityDbContext<StandardSampleDbCont
         modelBuilder.ConfigureFeatureManagement();
         modelBuilder.ConfigureBlobStoring();
         modelBuilder.ConfigureBackgroundJobs();
+        modelBuilder.ConfigureTenantManagement();
+        modelBuilder.ConfigureOpenIddict();
 
         var author = modelBuilder.Entity<Author>();
         author.ToTable(StandardSampleConsts.DbTablePrefix + "Authors", StandardSampleConsts.DbSchema);
