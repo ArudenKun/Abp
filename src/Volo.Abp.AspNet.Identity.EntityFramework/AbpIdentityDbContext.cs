@@ -16,6 +16,8 @@ public abstract class AbpIdentityDbContext<TDbContext> : AbpDbContext<TDbContext
 
     public DbSet<IdentityUserClaim> UserClaims { get; set; } = null!;
 
+    public DbSet<IdentityUserLogin> UserLogins { get; set; } = null!;
+
     public DbSet<IdentityRoleClaim> RoleClaims { get; set; } = null!;
 
     public DbSet<PermissionGrant> PermissionGrants { get; set; } = null!;
@@ -51,6 +53,7 @@ public abstract class AbpIdentityDbContext<TDbContext> : AbpDbContext<TDbContext
         user.HasKey(x => x.Id);
         user.Ignore(x => x.Roles);
         user.Ignore(x => x.Claims);
+        user.Ignore(x => x.Logins);
         user.Property(x => x.UserName).IsRequired().HasMaxLength(256);
         user.Property(x => x.NormalizedUserName).IsRequired().HasMaxLength(256);
         user.Property(x => x.Email).IsRequired().HasMaxLength(256);
@@ -87,6 +90,14 @@ public abstract class AbpIdentityDbContext<TDbContext> : AbpDbContext<TDbContext
         roleClaim.HasKey(x => x.Id);
         roleClaim.Property(x => x.ClaimType).IsRequired().HasMaxLength(256);
         roleClaim.Property(x => x.ClaimValue).HasMaxLength(1024);
+
+        var userLogin = modelBuilder.Entity<IdentityUserLogin>();
+        userLogin.ToTable("AbpUserLogins");
+        userLogin.HasKey(x => new { x.UserId, x.LoginProvider, x.ProviderKey });
+        userLogin.Property(x => x.LoginProvider).IsRequired().HasMaxLength(96);
+        userLogin.Property(x => x.ProviderKey).IsRequired().HasMaxLength(196);
+        userLogin.Property(x => x.ProviderDisplayName).HasMaxLength(128);
+        userLogin.HasIndex(x => new { x.LoginProvider, x.ProviderKey });
     }
 
     protected virtual void ConfigurePermissionManagement(DbModelBuilder modelBuilder)

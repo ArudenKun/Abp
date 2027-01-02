@@ -33,6 +33,9 @@
     <EmbeddedResource Update="Migrations\202701020534551_DropPermissionGrantAuditColumns.resx">
       <LogicalName>StandardSample.Migrations.DropPermissionGrantAuditColumns.resources</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Update="Migrations\202701021140150_AddUserLogins.resx">
+      <LogicalName>StandardSample.Migrations.AddUserLogins.resources</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
 
 </Project>

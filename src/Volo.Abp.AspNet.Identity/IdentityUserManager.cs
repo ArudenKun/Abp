@@ -50,6 +50,29 @@ public class IdentityUserManager : UserManager<IdentityUser, Guid>
         return _store.FindByNameOrEmailAsync(userNameOrEmailAddress);
     }
 
+    public virtual Task<IdentityUser?> FindByLoginAsync(string loginProvider, string providerKey)
+    {
+        return _store.FindByLoginAsync(loginProvider, providerKey);
+    }
+
+    public virtual Task<IdentityResult> AddLoginAsync(IdentityUser user, UserLoginInfo login)
+    {
+        Check.NotNull(user, nameof(user));
+        return base.AddLoginAsync(user.Id, login);
+    }
+
+    public virtual Task<IdentityResult> RemoveLoginAsync(IdentityUser user, UserLoginInfo login)
+    {
+        Check.NotNull(user, nameof(user));
+        return base.RemoveLoginAsync(user.Id, login);
+    }
+
+    public virtual Task<IList<UserLoginInfo>> GetLoginsAsync(IdentityUser user)
+    {
+        Check.NotNull(user, nameof(user));
+        return base.GetLoginsAsync(user.Id);
+    }
+
     public override async Task<IdentityResult> CreateAsync(IdentityUser user)
     {
         user.SetNormalizedNames();

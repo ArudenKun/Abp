@@ -77,10 +77,13 @@ public class IdentityUser : FullAuditedAggregateRoot<Guid>, Volo.Abp.Users.IUser
 
     public virtual ICollection<IdentityUserClaim> Claims { get; protected set; }
 
+    public virtual ICollection<IdentityUserLogin> Logins { get; protected set; }
+
     protected IdentityUser()
     {
         Roles = new Collection<IdentityUserRole>();
         Claims = new Collection<IdentityUserClaim>();
+        Logins = new Collection<IdentityUserLogin>();
     }
 
     public IdentityUser(Guid id, string userName, string email, Guid? tenantId = null)
@@ -98,6 +101,7 @@ public class IdentityUser : FullAuditedAggregateRoot<Guid>, Volo.Abp.Users.IUser
         IsActive = true;
         Roles = new Collection<IdentityUserRole>();
         Claims = new Collection<IdentityUserClaim>();
+        Logins = new Collection<IdentityUserLogin>();
     }
 
     public virtual void AddRole(Guid roleId)
@@ -154,6 +158,48 @@ public class IdentityUser : FullAuditedAggregateRoot<Guid>, Volo.Abp.Users.IUser
                 Claims.Remove(item);
             }
         }
+    }
+
+    public virtual void AddLogin(UserLoginInfo login)
+    {
+        Check.NotNull(login, nameof(login));
+        if (FindLogin(login.LoginProvider, login.ProviderKey) != null)
+        {
+            return;
+        }
+
+        Logins.Add(
+            new IdentityUserLogin(
+                Id,
+                login.LoginProvider,
+                login.ProviderKey,
+                login.LoginProvider,
+                TenantId
+            )
+        );
+    }
+
+    public virtual void RemoveLogin(string loginProvider, string providerKey)
+    {
+        var login = FindLogin(loginProvider, providerKey);
+        if (login != null)
+        {
+            Logins.Remove(login);
+        }
+    }
+
+    public virtual IdentityUserLogin? FindLogin(string loginProvider, string providerKey)
+    {
+        foreach (var login in Logins)
+        {
+            if (string.Equals(login.LoginProvider, loginProvider, StringComparison.Ordinal) &&
+                string.Equals(login.ProviderKey, providerKey, StringComparison.Ordinal))
+            {
+                return login;
+            }
+        }
+
+        return null;
     }
 
     public virtual void SetIsActive(bool isActive)

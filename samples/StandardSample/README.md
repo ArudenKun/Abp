@@ -23,7 +23,7 @@ Because `StandardSample` has no namespace dots, the generated class prefix is `S
 
 ## Included behavior
 
-- OWIN cookie authentication with login/logout, registration, forgot/reset password, email confirmation, profile, change password and two-factor flows; Dynamic Claims enabled.
+- OWIN cookie authentication with login/logout, registration, forgot/reset password, email confirmation, profile, change password and two-factor flows; Dynamic Claims enabled. External login storage is available through `IdentityUserLogin` / `AbpUserLogins`; provider UI and custom SSO remain application-level.
 - Standard `Book Store` menu group with `Books` and `Authors` CRUD, plus Administration pages for Users, Roles, Permissions, Settings and Audit Logs.
 - Books/Authors tables with Actions first, localized labels, permission filters, Bootstrap modals, Dynamic Forms, anti-forgery validation and Excel export.
 - Standard seed data: George Orwell, Douglas Adams, `1984` and `The Hitchhiker's Guide to the Galaxy`; the net48 data seeder also creates the admin role/user and grants.

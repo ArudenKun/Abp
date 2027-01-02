@@ -22,12 +22,14 @@ public class IdentityUserStore :
     IUserSecurityStampStore<IdentityUser, Guid>,
     IUserTwoFactorStore<IdentityUser, Guid>,
     IUserClaimStore<IdentityUser, Guid>,
+    IUserLoginStore<IdentityUser, Guid>,
     IQueryableUserStore<IdentityUser, Guid>
 {
     private readonly IIdentityUserRepository _userRepository;
     private readonly IIdentityRoleRepository _roleRepository;
     private readonly IRepository<IdentityUserRole, Guid> _userRoleRepository;
     private readonly IRepository<IdentityUserClaim, Guid> _userClaimRepository;
+    private readonly IRepository<IdentityUserLogin> _userLoginRepository;
     private readonly IUnitOfWorkManager _unitOfWorkManager;
     private readonly IDistributedCache<AbpDynamicClaimCacheItem> _dynamicClaimCache;
     private readonly ICurrentTenant _currentTenant;
@@ -37,6 +39,7 @@ public class IdentityUserStore :
         IIdentityRoleRepository roleRepository,
         IRepository<IdentityUserRole, Guid> userRoleRepository,
         IRepository<IdentityUserClaim, Guid> userClaimRepository,
+        IRepository<IdentityUserLogin> userLoginRepository,
         IUnitOfWorkManager unitOfWorkManager,
         IDistributedCache<AbpDynamicClaimCacheItem> dynamicClaimCache,
         ICurrentTenant currentTenant
@@ -46,6 +49,7 @@ public class IdentityUserStore :
         _roleRepository = Check.NotNull(roleRepository, nameof(roleRepository));
         _userRoleRepository = Check.NotNull(userRoleRepository, nameof(userRoleRepository));
         _userClaimRepository = Check.NotNull(userClaimRepository, nameof(userClaimRepository));
+        _userLoginRepository = Check.NotNull(userLoginRepository, nameof(userLoginRepository));
         _unitOfWorkManager = Check.NotNull(unitOfWorkManager, nameof(unitOfWorkManager));
         _dynamicClaimCache = Check.NotNull(dynamicClaimCache, nameof(dynamicClaimCache));
         _currentTenant = Check.NotNull(currentTenant, nameof(currentTenant));
@@ -88,6 +92,7 @@ public class IdentityUserStore :
         {
             await _userRoleRepository.DeleteAsync(ur => ur.UserId == user.Id);
             await _userClaimRepository.DeleteAsync(uc => uc.UserId == user.Id);
+            await _userLoginRepository.DeleteAsync(ul => ul.UserId == user.Id);
             await _userRepository.DeleteAsync(user);
             await _unitOfWorkManager.Current!.SaveChangesAsync();
             await RemoveDynamicClaimCacheAsync(user.Id, user.TenantId);
@@ -225,22 +230,99 @@ public class IdentityUserStore :
 
     public virtual Task AddLoginAsync(IdentityUser user, UserLoginInfo login)
     {
-        return Task.CompletedTask;
+        Check.NotNull(user, nameof(user));
+        Check.NotNull(login, nameof(login));
+
+        return _unitOfWorkManager.WithUnitOfWorkAsync(async () =>
+        {
+            var existing = await _userLoginRepository.FirstOrDefaultAsync(
+                ul => ul.LoginProvider == login.LoginProvider &&
+                      ul.ProviderKey == login.ProviderKey
+            );
+
+            if (existing != null)
+            {
+                if (existing.UserId != user.Id)
+                {
+                    throw new AbpException(
+                        $"The external login '{login.LoginProvider}' with provider key '{login.ProviderKey}' is already linked to another user."
+                    );
+                }
+
+                return;
+            }
+
+            await _userLoginRepository.InsertAsync(
+                new IdentityUserLogin(
+                    user.Id,
+                    login.LoginProvider,
+                    login.ProviderKey,
+                    login.LoginProvider,
+                    user.TenantId
+                )
+            );
+            await _unitOfWorkManager.Current!.SaveChangesAsync();
+        });
     }
 
     public virtual Task RemoveLoginAsync(IdentityUser user, UserLoginInfo login)
     {
-        return Task.CompletedTask;
+        Check.NotNull(user, nameof(user));
+        Check.NotNull(login, nameof(login));
+
+        return _unitOfWorkManager.WithUnitOfWorkAsync(async () =>
+        {
+            await _userLoginRepository.DeleteAsync(
+                ul => ul.UserId == user.Id &&
+                      ul.LoginProvider == login.LoginProvider &&
+                      ul.ProviderKey == login.ProviderKey
+            );
+            await _unitOfWorkManager.Current!.SaveChangesAsync();
+        });
     }
 
     public virtual Task<IList<UserLoginInfo>> GetLoginsAsync(IdentityUser user)
     {
-        return Task.FromResult<IList<UserLoginInfo>>(new List<UserLoginInfo>());
+        Check.NotNull(user, nameof(user));
+
+        return _unitOfWorkManager.WithUnitOfWorkAsync(async () =>
+        {
+            var logins = await _userLoginRepository.GetListAsync(ul => ul.UserId == user.Id);
+            return (IList<UserLoginInfo>)logins
+                .Select(ul => new UserLoginInfo(ul.LoginProvider, ul.ProviderKey))
+                .ToList();
+        });
     }
 
-    public virtual Task<IdentityUser?> FindAsync(UserLoginInfo login)
+    public virtual async Task<IdentityUser> FindAsync(UserLoginInfo login)
     {
-        return Task.FromResult<IdentityUser?>(null);
+        Check.NotNull(login, nameof(login));
+
+        return await _unitOfWorkManager.WithUnitOfWorkAsync(async () =>
+        {
+            var userLogin = await _userLoginRepository.FirstOrDefaultAsync(
+                ul => ul.LoginProvider == login.LoginProvider &&
+                      ul.ProviderKey == login.ProviderKey
+            );
+
+            if (userLogin == null)
+            {
+                return null!;
+            }
+
+            return (await _userRepository.FindAsync(userLogin.UserId))!;
+        });
+    }
+
+    public virtual async Task<IdentityUser?> FindByLoginAsync(
+        string loginProvider,
+        string providerKey
+    )
+    {
+        Check.NotNullOrWhiteSpace(loginProvider, nameof(loginProvider));
+        Check.NotNullOrWhiteSpace(providerKey, nameof(providerKey));
+
+        return await FindAsync(new UserLoginInfo(loginProvider, providerKey));
     }
 
     public virtual Task<DateTimeOffset> GetLockoutEndDateAsync(IdentityUser user)
