@@ -200,6 +200,118 @@ public class SerilogMiddlewareTests
         }
     }
 
+    [Fact]
+    public async Task Serilog_Enrichers_Should_Add_Partial_Context_Without_Blank_Client()
+    {
+        var sink = new CollectingSink();
+        var previousLogger = Log.Logger;
+        Log.Logger = new LoggerConfiguration()
+            .MinimumLevel.Verbose()
+            .Enrich.FromLogContext()
+            .WriteTo.Sink(sink)
+            .CreateLogger();
+
+        try
+        {
+            var userId = Guid.NewGuid();
+            var user = new ClaimsPrincipal(
+                new ClaimsIdentity(
+                    new[]
+                    {
+                        new Claim(AbpClaimTypes.UserId, userId.ToString()),
+                        new Claim(AbpClaimTypes.ClientId, "   ")
+                    },
+                    "Test"
+                )
+            );
+
+            using var host = OwinTestHost.Create(configurePipeline: app =>
+            {
+                app.UseAbpSerilogEnrichers();
+                app.Run(_ =>
+                {
+                    Log.Information("partial event");
+                    return Task.CompletedTask;
+                });
+            });
+
+            await host.InvokeAsync(OwinTestHelper.CreateContext(user: user));
+
+            var logEvent = Assert.Single(sink.Events);
+            Assert.Contains(userId.ToString(), logEvent.Properties["UserId"].ToString());
+            Assert.False(logEvent.Properties.ContainsKey("TenantId"));
+            Assert.False(logEvent.Properties.ContainsKey("ClientId"));
+            Assert.True(logEvent.Properties.ContainsKey("CorrelationId"));
+        }
+        finally
+        {
+            Log.Logger = previousLogger;
+        }
+    }
+
+    [Fact]
+    public async Task Serilog_Enrichers_Should_Dispose_Log_Context_When_Request_Throws()
+    {
+        var sink = new CollectingSink();
+        var previousLogger = Log.Logger;
+        Log.Logger = new LoggerConfiguration()
+            .MinimumLevel.Verbose()
+            .Enrich.FromLogContext()
+            .WriteTo.Sink(sink)
+            .CreateLogger();
+
+        try
+        {
+            var user = CreatePrincipal(Guid.NewGuid().ToString(), "client-42");
+            using var host = OwinTestHost.Create(configurePipeline: app =>
+            {
+                app.UseAbpSerilogEnrichers();
+                app.Run(_ => throw new InvalidOperationException("boom"));
+            });
+
+            var context = OwinTestHelper.CreateContext(user: user);
+            context.Request.Headers.Set("X-Correlation-Id", "corr-error");
+
+            var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+                () => host.InvokeAsync(context)
+            );
+            Assert.Equal("boom", exception.Message);
+
+            Log.Information("outside request");
+            var logEvent = Assert.Single(sink.Events);
+            Assert.Equal("outside request", logEvent.RenderMessage());
+            Assert.False(logEvent.Properties.ContainsKey("TenantId"));
+            Assert.False(logEvent.Properties.ContainsKey("UserId"));
+            Assert.False(logEvent.Properties.ContainsKey("ClientId"));
+            Assert.False(logEvent.Properties.ContainsKey("CorrelationId"));
+        }
+        finally
+        {
+            Log.Logger = previousLogger;
+        }
+    }
+
+    [Fact]
+    public void Module_Should_Register_Transient_Serilog_Middleware()
+    {
+        using var host = OwinTestHost.Create();
+        var services = host.Bootstrapper.ServiceProvider;
+
+        var first = services.GetRequiredService<AbpSerilogMiddleware>();
+        var second = services.GetRequiredService<AbpSerilogMiddleware>();
+
+        Assert.IsType<AbpSerilogMiddleware>(first);
+        Assert.NotSame(first, second);
+    }
+
+    [Fact]
+    public void UseAbpSerilogEnrichers_Should_Validate_AppBuilder()
+    {
+        Assert.Throws<ArgumentNullException>(() =>
+            AbpSerilogApplicationBuilderExtensions.UseAbpSerilogEnrichers(null!)
+        );
+    }
+
     private static ClaimsPrincipal CreatePrincipal(string userId, string clientId)
     {
         return new ClaimsPrincipal(

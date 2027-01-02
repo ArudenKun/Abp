@@ -572,14 +572,14 @@ The Web project follows ASP.NET Core's `wwwroot` convention: files under `wwwroo
 ## Persistent audit logs
 
 - `Volo.Abp.AspNet.AuditLogging` implements ABP's `IAuditingStore` using the official `Volo.Abp.AuditLogging.Domain` entities mapped through EF6 (`AbpAuditLogs`, `AbpAuditLogActions`, `AbpEntityChanges`, `AbpEntityPropertyChanges`).
-- Audit logs are saved in a dedicated unit of work. Sensitive action parameters and entity properties (password/secret/token/hash/stamp values) are redacted before persisting.
+- Audit logs are saved in a dedicated unit of work. Sensitive action parameter values (`password`/`secret`/`token`/`code` JSON keys) are redacted, and sensitive entity properties (`password`/`secret`/`token`/stamp property names) are omitted before persisting. Tests are in `test/Volo.Abp.AspNet.AuditLogging.Tests`.
 - EF6 DbContext saves also record entity created/updated/deleted changes and property diffs; they are available in the audit log details page.
 - Administrators with the `AbpAuditLogging` permission can browse `/AuditLogs`, filter by user/method/URL/exception, and inspect action parameters, entity changes and exception details.
 
 ## Setting management
 
 - `Volo.Abp.AspNet.SettingManagement` implements `ISettingRepository` for the official setting-management domain store and maps `AbpSettings` through EF6.
-- Administrators with `AbpSettingManagement.Settings` can manage global and per-user overrides at `/Settings`; setting values update `ISettingProvider` and the client application-configuration script. Static definitions are code/config based; dynamic database setting definitions are not enabled.
+- Administrators with `AbpSettingManagement.Settings` can manage global and per-user overrides at `/Settings`; setting values update `ISettingProvider` and the client application-configuration script. Static definitions are code/config based; dynamic database setting definitions are not enabled. Tests are in `test/Volo.Abp.AspNet.SettingManagement.Tests`.
 
 ## Event bus and entity change events
 

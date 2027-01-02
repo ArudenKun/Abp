@@ -46,9 +46,9 @@ public class AbpBundleHttpHandler : IHttpHandler
         var bytes = Encoding.UTF8.GetBytes(content);
         var etag = "\"" + ComputeHash(bytes) + "\"";
 
-        context.Response.Headers["ETag"] = etag;
         context.Response.Cache.SetCacheability(HttpCacheability.Public);
         context.Response.Cache.SetMaxAge(TimeSpan.FromDays(365));
+        context.Response.Cache.SetETag(etag);
 
         var ifNoneMatch = context.Request.Headers["If-None-Match"];
         if (string.Equals(ifNoneMatch, etag, StringComparison.OrdinalIgnoreCase))
@@ -62,7 +62,7 @@ public class AbpBundleHttpHandler : IHttpHandler
             ? "text/css; charset=utf-8"
             : "application/javascript; charset=utf-8";
         context.Response.ContentEncoding = Encoding.UTF8;
-        context.Response.Headers["Content-Length"] = bytes.Length.ToString();
+        context.Response.AppendHeader("Content-Length", bytes.Length.ToString());
 
         if (!string.Equals(context.Request.HttpMethod, "HEAD", StringComparison.OrdinalIgnoreCase))
         {

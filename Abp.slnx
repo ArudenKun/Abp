@@ -35,6 +35,8 @@
     <Project Path="test/Volo.Abp.EntityFramework.Tests/Volo.Abp.EntityFramework.Tests.csproj" />
     <Project Path="test/Volo.Abp.DistributedLocking.SystemSqlServer.Tests/Volo.Abp.DistributedLocking.SystemSqlServer.Tests.csproj" />
     <Project Path="test/Volo.Abp.AspNet.Identity.Tests/Volo.Abp.AspNet.Identity.Tests.csproj" />
+    <Project Path="test/Volo.Abp.AspNet.AuditLogging.Tests/Volo.Abp.AspNet.AuditLogging.Tests.csproj" />
+    <Project Path="test/Volo.Abp.AspNet.SettingManagement.Tests/Volo.Abp.AspNet.SettingManagement.Tests.csproj" />
     <Project Path="test/Volo.Abp.Log4Net.Tests/Volo.Abp.Log4Net.Tests.csproj" />
     <Project Path="test/Volo.Abp.AspNet.HangFire.Tests/Volo.Abp.AspNet.HangFire.Tests.csproj" />
     <Project Path="test/Volo.Abp.AspNet.FluentValidation.Tests/Volo.Abp.AspNet.FluentValidation.Tests.csproj" />
