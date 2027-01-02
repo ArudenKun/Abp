@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Volo.Abp.AspNet.Cache.Method</AssemblyName>
+    <RootNamespace>Volo.Abp.AspNet.Cache.Method</RootNamespace>
+    <PackageId>Volo.Abp.AspNet.Cache.Method</PackageId>
+    <Description>Optional attribute-based method-level caching for ABP Framework on ASP.NET (.NET Framework 4.8).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Volo.Abp.AspNet\Volo.Abp.AspNet.csproj" />
+    <PackageReference Include="Volo.Abp.Caching" />
+    <PackageReference Include="Volo.Abp.Ddd.Domain" />
+    <PackageReference Include="Volo.Abp.Users.Domain" />
+  </ItemGroup>
+
+</Project>

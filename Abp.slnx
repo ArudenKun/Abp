@@ -31,6 +31,7 @@
     <Project Path="src/Volo.Abp.AspNet.BackgroundJobs/Volo.Abp.AspNet.BackgroundJobs.csproj" />
     <Project Path="src/Volo.Abp.AspNet.TenantManagement/Volo.Abp.AspNet.TenantManagement.csproj" />
     <Project Path="src/Volo.Abp.AspNet.TenantManagement.Application/Volo.Abp.AspNet.TenantManagement.Application.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.Cache.Method/Volo.Abp.AspNet.Cache.Method.csproj" />
   </Folder>
   <Folder Name="/test/">
     <Project Path="test/Volo.Abp.AspNet.Tests/Volo.Abp.AspNet.Tests.csproj" />
@@ -50,6 +51,7 @@
     <Project Path="test/Volo.Abp.AspNet.BlobStoring.Tests/Volo.Abp.AspNet.BlobStoring.Tests.csproj" />
     <Project Path="test/Volo.Abp.AspNet.RealTime.Tests/Volo.Abp.AspNet.RealTime.Tests.csproj" />
     <Project Path="test/Volo.Abp.AspNet.StandardParity.Tests/Volo.Abp.AspNet.StandardParity.Tests.csproj" />
+    <Project Path="test/Volo.Abp.AspNet.Cache.Method.Tests/Volo.Abp.AspNet.Cache.Method.Tests.csproj" />
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/Abp.AspNet.SampleApp/src/Abp.AspNet.SampleApp.Domain.Shared/Abp.AspNet.SampleApp.Domain.Shared.csproj" />
