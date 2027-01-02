@@ -18,15 +18,6 @@ public class TenantEditModalModel
     public string ConcurrencyStamp { get; set; } = string.Empty;
 }
 
-public class TenantConnectionStringModalModel
-{
-    public Guid Id { get; set; }
-
-    public string Name { get; set; } = string.Empty;
-
-    public string DefaultConnectionString { get; set; } = string.Empty;
-}
-
 [AbpMvcAuthorize(TenantManagementPermissions.Tenants.Default)]
 public class TenantsController : AbpController
 {
@@ -63,23 +54,6 @@ public class TenantsController : AbpController
                 Id = tenant.Id,
                 Name = tenant.Name,
                 ConcurrencyStamp = tenant.ConcurrencyStamp
-            }
-        );
-    }
-
-    [HttpGet]
-    [AbpMvcAuthorize(TenantManagementPermissions.Tenants.ManageConnectionStrings)]
-    public virtual async Task<ActionResult> ConnectionStringModal(Guid id)
-    {
-        var tenant = await _tenantAppService.GetAsync(id);
-        return PartialView(
-            "ConnectionStringModal",
-            new TenantConnectionStringModalModel
-            {
-                Id = tenant.Id,
-                Name = tenant.Name,
-                DefaultConnectionString =
-                    await _tenantAppService.GetDefaultConnectionStringAsync(id)
             }
         );
     }

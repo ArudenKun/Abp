@@ -158,6 +158,13 @@ try {
     Assert-Condition ($serviceProxy.StatusCode -eq 200) "/Abp/ServiceProxyScript returned $($serviceProxy.StatusCode)."
     Assert-Condition ((Get-ResponseText $serviceProxy) -match 'abp\.services\.app\.feature') "Service proxy script does not include the feature application service."
 
+    $tenants = Invoke-SmokeRequest -Uri "$baseUrl/Tenants" -Session $session
+    $tenantsHtml = Get-ResponseText $tenants
+    Assert-Condition ($tenants.StatusCode -eq 200) "/Tenants returned $($tenants.StatusCode)."
+    Assert-Condition ($tenantsHtml -match 'TenantsTable') "/Tenants does not render the tenants table."
+    Assert-Condition ($tenantsHtml -match 'Views/Tenants/Index\.cshtml\.js') "/Tenants does not load its page script."
+    Assert-Condition ($tenantsHtml -notmatch 'connection-string-modal-url') "/Tenants still renders the non-modern connection strings action."
+
     $books = Invoke-SmokeRequest -Uri "$baseUrl/Books" -Session $session
     $booksHtml = Get-ResponseText $books
     Assert-Condition ($books.StatusCode -eq 200) "/Books returned $($books.StatusCode)."

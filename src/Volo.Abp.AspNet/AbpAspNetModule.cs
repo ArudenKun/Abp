@@ -77,7 +77,10 @@ public class AbpAspNetModule : AbpModule
         Configure<AbpTenantResolveOptions>(options =>
         {
             // AbpMultiTenancyModule inserts CurrentUserTenantResolveContributor at index 0.
-            // Web resolvers are appended so an authenticated user's tenant keeps precedence.
+            // Web resolvers are appended in the modern ASP.NET Core order so an authenticated
+            // user's tenant keeps precedence and query string/route values override headers/cookies.
+            AddTenantResolverIfNotExists(options, new QueryStringTenantResolveContributor());
+            AddTenantResolverIfNotExists(options, new RouteTenantResolveContributor());
             AddTenantResolverIfNotExists(options, new HttpHeaderTenantResolveContributor());
             AddTenantResolverIfNotExists(options, new HttpCookieTenantResolveContributor());
             AddTenantResolverIfNotExists(options, new DomainTenantResolveContributor());

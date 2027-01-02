@@ -94,7 +94,8 @@ try {
             Assert-PathExists (Join-Path $srcRoot "$name.Web\Views\Tenants\Index.cshtml.js")
             Assert-PathExists (Join-Path $srcRoot "$name.Web\Views\Tenants\CreateModal.cshtml")
             Assert-PathExists (Join-Path $srcRoot "$name.Web\Views\Tenants\EditModal.cshtml")
-            Assert-PathExists (Join-Path $srcRoot "$name.Web\Views\Tenants\ConnectionStringModal.cshtml")
+            Assert-Condition (-not (Test-Path (Join-Path $srcRoot "$name.Web\Views\Tenants\ConnectionStringModal.cshtml"))) 'Generated app still contains the non-modern tenant connection strings modal.'
+            Assert-Condition (-not (Test-Path (Join-Path $srcRoot "$name.Web\Views\Tenants\ConnectionStringModal.cshtml.js"))) 'Generated app still contains the non-modern tenant connection strings modal script.'
             Assert-PathExists (Join-Path $srcRoot "$name.Domain\Identity\ChangeIdentityPasswordPolicySettingDefinitionProvider.cs")
             Assert-PathExists (Join-Path $srcRoot "$name.Application\${safeName}AppService.cs")
             Assert-PathExists (Join-Path $srcRoot "$name.HttpApi\Controllers\${safeName}Controller.cs")
@@ -175,6 +176,8 @@ try {
             Assert-Contains $migrationService 'ITenantRepository' 'DbMigrationService does not load tenants for per-tenant migrations.'
             Assert-Contains $migrationService 'IdentityDataSeedContributor.AdminEmailPropertyName' 'DbMigrationService does not seed tenant admin email.'
             Assert-Contains $migrationService 'migratedDatabaseSchemas' 'DbMigrationService does not track migrated tenant databases.'
+            $multiTenancyConsts = Get-Content (Join-Path $srcRoot "$name.Domain.Shared\MultiTenancy\MultiTenancyConsts.cs") -Raw
+            Assert-Contains $multiTenancyConsts 'IsEnabled = true' 'Strict template should enable single-database multi-tenancy like the modern standard template.'
 
             $contractsModule = Get-Content (Join-Path $srcRoot "$name.Application.Contracts\${safeName}ApplicationContractsModule.cs") -Raw
             Assert-Contains $contractsModule 'AbpFeatureManagementApplicationContractsModule' 'ApplicationContractsModule does not depend on AbpFeatureManagementApplicationContractsModule.'
@@ -222,10 +225,14 @@ try {
             Assert-Contains $tenantsIndex 'TenantsTable' 'Tenants page does not include the standard TenantsTable.'
             Assert-Contains $tenantsIndex 'AbpTenantManagement\.Tenants\.Create' 'Tenants page does not check the create permission.'
             Assert-Contains $tenantsIndex 'FeatureManagementModal' 'Tenants page does not wire the feature management modal.'
+            Assert-Condition ($tenantsIndex -notmatch 'connection-string-modal-url') 'Tenants page still wires the non-modern connection strings modal.'
             $tenantsScript = Get-Content (Join-Path $webRoot 'Views\Tenants\Index.cshtml.js') -Raw
             Assert-Contains $tenantsScript 'abp\.services\.app\.tenant' 'Tenants script does not use the tenant application service proxy.'
             Assert-Contains $tenantsScript 'AbpTenantManagement\.Tenants\.ManageFeatures' 'Tenants script does not gate feature management on ManageFeatures.'
             Assert-Contains $tenantsScript 'FeatureManagementModal' 'Tenants script does not open the feature management modal.'
+            Assert-Condition ($tenantsScript -notmatch 'connectionStringModal|ManageConnectionStrings') 'Tenants script still exposes the non-modern tenant connection strings UI.'
+            $tenantsController = Get-Content (Join-Path $webRoot 'Controllers\TenantsController.cs') -Raw
+            Assert-Condition ($tenantsController -notmatch 'ConnectionStringModal') 'Tenants controller still exposes the non-modern connection strings modal.'
 
             $settingsIndex = Get-Content (Join-Path $webRoot 'Views\Settings\Index.cshtml') -Raw
             Assert-Contains $settingsIndex 'FeatureManagementSettings' 'Settings page does not render the feature management section.'
@@ -242,6 +249,9 @@ try {
             Assert-Contains $seedContributor 'George Orwell' 'Data seeder contributor does not seed the standard George Orwell author.'
             Assert-Contains $seedContributor 'Douglas Adams' 'Data seeder contributor does not seed the standard Douglas Adams author.'
             Assert-Contains $seedContributor '"1984"' 'Data seeder contributor does not seed the standard 1984 book.'
+            Assert-Condition ($seedContributor -notmatch 'IPermissionDataSeeder|SeedPermissionsAsync') 'Data seeder contributor duplicates the official permission data seeding.'
+            $localization = Get-Content (Join-Path $srcRoot "$name.Domain.Shared\Localization\$safeName\en.json") -Raw
+            Assert-Condition ($localization -notmatch 'Tenants:ConnectionString|Tenants:DefaultConnectionString|Tenants:RemoveConnectionString') 'Localization still exposes the non-modern tenant connection strings UI text.'
 
             Assert-PathExists (Join-Path $webRoot 'Views\Books\Index.cshtml.js')
             Assert-PathExists (Join-Path $webRoot 'Views\Authors\Index.cshtml.js')

@@ -18,12 +18,6 @@
             modalClass: 'TenantEditModal'
         });
 
-        var connectionStringModal = new abp.ModalManager({
-            viewUrl: $page.data('connectionStringModalUrl'),
-            scriptUrl: $page.data('connectionStringScriptUrl'),
-            modalClass: 'TenantConnectionStringModal'
-        });
-
         var featuresModal = new abp.ModalManager({
             viewUrl: $page.data('featureManagementModalUrl'),
             scriptUrl: $page.data('featureManagementScriptUrl'),
@@ -32,9 +26,6 @@
 
         var canUpdate = abp.auth.isGranted('AbpTenantManagement.Tenants.Update');
         var canDelete = abp.auth.isGranted('AbpTenantManagement.Tenants.Delete');
-        var canManageConnectionStrings = abp.auth.isGranted(
-            'AbpTenantManagement.Tenants.ManageConnectionStrings'
-        );
         var canManageFeatures = abp.auth.isGranted(
             'AbpTenantManagement.Tenants.ManageFeatures'
         );
@@ -59,15 +50,6 @@
                                         iconClass: window.appIcons.edit,
                                         action: function (data) {
                                             editModal.open({ id: data.record.id });
-                                        }
-                                    });
-                                }
-                                if (canManageConnectionStrings) {
-                                    items.push({
-                                        text: l('Tenants:ConnectionStrings'),
-                                        iconClass: 'fa fa-database',
-                                        action: function (data) {
-                                            connectionStringModal.open({ id: data.record.id });
                                         }
                                     });
                                 }

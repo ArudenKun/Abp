@@ -7,7 +7,7 @@ using Volo.Abp.MultiTenancy;
 namespace Volo.Abp.AspNet.MultiTenancy;
 
 /// <summary>
-/// Resolves the tenant identifier or name from an HTTP header (default header: <c>Abp.TenantId</c>).
+/// Resolves the tenant identifier or name from an HTTP header (default header: <c>__tenant</c>).
 /// </summary>
 public class HttpHeaderTenantResolveContributor : TenantResolveContributorBase
 {

@@ -6,8 +6,8 @@ namespace Volo.Abp.AspNet;
 public class AbpAspNetMultiTenancyOptions
 {
     /// <summary>
-    /// Header and cookie name used to resolve the tenant identifier or name.
-    /// Default: "Abp.TenantId" (legacy ABP default).
+    /// Query string, route, header and cookie key used to resolve the tenant identifier or name.
+    /// Default: "__tenant" (modern ABP default).
     /// </summary>
     public string TenantIdResolveKey { get; set; } = AbpAspNetConsts.DefaultTenantIdResolveKey;
 
@@ -17,6 +17,12 @@ public class AbpAspNetMultiTenancyOptions
     /// <para>Example: <c>{0}.example.com;{0}.example.org</c></para>
     /// </summary>
     public string? DomainFormat { get; set; }
+
+    /// <summary>Default: true.</summary>
+    public bool EnableQueryStringResolution { get; set; } = true;
+
+    /// <summary>Default: true.</summary>
+    public bool EnableRouteResolution { get; set; } = true;
 
     /// <summary>Default: true.</summary>
     public bool EnableHeaderResolution { get; set; } = true;

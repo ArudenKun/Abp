@@ -16,7 +16,11 @@ public static class AbpAspNetConsts
     /// </summary>
     public const string RequestServicesKey = "abp.RequestServices";
 
-    public const string DefaultTenantIdResolveKey = "Abp.TenantId";
+    /// <summary>
+    /// Default query string, route, header and cookie key used to resolve the tenant identifier
+    /// or name, matching modern ABP (<c>__tenant</c>).
+    /// </summary>
+    public const string DefaultTenantIdResolveKey = "__tenant";
 
     public const string DefaultCultureNameKey = "Abp.Localization.CultureName";
 

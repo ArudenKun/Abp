@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using System.Web;
+using System.Web.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Owin;
 using Volo.Abp.MultiTenancy;
@@ -66,6 +67,57 @@ public class OwinMultiTenancyMiddlewareTests
 
         using var scope = host.Bootstrapper.ServiceProvider.CreateScope();
         Assert.Null(scope.ServiceProvider.GetRequiredService<ICurrentTenant>().Id);
+    }
+
+    [Fact]
+    public async Task Should_Resolve_Tenant_From_QueryString_And_Change_Current_Tenant()
+    {
+        Guid? observedTenantId = null;
+
+        using var host = OwinTestHost.Create(
+            configureServices: ConfigureMultiTenancy,
+            configurePipeline: app => app.Run(context =>
+            {
+                observedTenantId = context.GetAbpRequestServices()
+                    .GetRequiredService<ICurrentTenant>()
+                    .Id;
+                return Task.CompletedTask;
+            })
+        );
+
+        var owinContext = OwinTestHelper.CreateContext(
+            queryString: AbpAspNetConsts.DefaultTenantIdResolveKey + "=acme"
+        );
+
+        await host.InvokeAsync(owinContext);
+
+        Assert.Equal(AcmeTenantId, observedTenantId);
+    }
+
+    [Fact]
+    public async Task Should_Resolve_Tenant_From_Route_And_Change_Current_Tenant()
+    {
+        Guid? observedTenantId = null;
+
+        using var host = OwinTestHost.Create(
+            configureServices: ConfigureMultiTenancy,
+            configurePipeline: app => app.Run(context =>
+            {
+                observedTenantId = context.GetAbpRequestServices()
+                    .GetRequiredService<ICurrentTenant>()
+                    .Id;
+                return Task.CompletedTask;
+            })
+        );
+
+        var owinContext = OwinTestHelper.CreateContext();
+        var routeData = new RouteData();
+        routeData.Values[AbpAspNetConsts.DefaultTenantIdResolveKey] = "acme";
+        owinContext.Environment["System.Web.Routing.RouteData"] = routeData;
+
+        await host.InvokeAsync(owinContext);
+
+        Assert.Equal(AcmeTenantId, observedTenantId);
     }
 
     [Fact]

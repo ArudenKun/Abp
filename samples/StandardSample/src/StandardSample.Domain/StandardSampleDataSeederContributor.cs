@@ -1,13 +1,10 @@
 using System;
-using System.Linq;
 using System.Threading.Tasks;
 using StandardSample.Authors;
 using StandardSample.Books;
-using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.Data;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Domain.Repositories;
-using Volo.Abp.PermissionManagement;
 
 namespace StandardSample;
 
@@ -15,26 +12,19 @@ public class StandardSampleDataSeederContributor : IDataSeedContributor, ITransi
 {
     private readonly IRepository<Book, Guid> _bookRepository;
     private readonly IRepository<Author, Guid> _authorRepository;
-    private readonly IPermissionDefinitionManager _permissionDefinitionManager;
-    private readonly IPermissionDataSeeder _permissionDataSeeder;
 
     public StandardSampleDataSeederContributor(
         IRepository<Book, Guid> bookRepository,
-        IRepository<Author, Guid> authorRepository,
-        IPermissionDefinitionManager permissionDefinitionManager,
-        IPermissionDataSeeder permissionDataSeeder
+        IRepository<Author, Guid> authorRepository
     )
     {
         _bookRepository = bookRepository;
         _authorRepository = authorRepository;
-        _permissionDefinitionManager = permissionDefinitionManager;
-        _permissionDataSeeder = permissionDataSeeder;
     }
 
     public virtual async Task SeedAsync(DataSeedContext context)
     {
         await SeedBooksAsync();
-        await SeedPermissionsAsync(context);
     }
 
     protected virtual async Task SeedBooksAsync()
@@ -90,17 +80,6 @@ public class StandardSampleDataSeederContributor : IDataSeedContributor, ITransi
         return await _authorRepository.InsertAsync(
             new Author(Guid.NewGuid(), name, birthDate, shortBio),
             autoSave: true
-        );
-    }
-
-    protected virtual async Task SeedPermissionsAsync(DataSeedContext context)
-    {
-        var permissions = await _permissionDefinitionManager.GetPermissionsAsync();
-        await _permissionDataSeeder.SeedAsync(
-            RolePermissionValueProvider.ProviderName,
-            "admin",
-            permissions.Select(permission => permission.Name),
-            context?.TenantId
         );
     }
 }

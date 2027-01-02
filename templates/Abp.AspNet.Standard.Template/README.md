@@ -35,7 +35,7 @@ The template mirrors the standard module composition and registrations:
 ## Standard sample CRUD and UI
 
 - Home page mirrors the standard Getting Started page (header, hero, support/blog/community cards and links).
-- `Book Store` menu group with `Books` and `Authors`; `Administration` provides Users, Roles, Permissions, Settings, Audit Logs and Tenants backed by the net48 adapters. Settings includes a host Feature Management section, and Tenants rows expose a Features action for tenant feature values.
+- `Book Store` menu group with `Books` and `Authors`; `Administration` provides Users, Roles, Permissions, Settings, Audit Logs and Tenants backed by the net48 adapters. Settings includes a host Feature Management section, and Tenants rows expose a Features action for tenant feature values. The Tenants UI matches modern ABP 11 (list/create/edit/delete and Features, no connection-string modal) and uses the single-database multi-tenant architecture (`__tenant` query string/route/header/cookie, domain and current-user resolution).
 - Books and Authors CRUD with DataTables (Actions column first), Bootstrap modals posting to MVC controller actions, Dynamic Forms, server-side validation, localized messages/enum labels and permission checks.
 - `BookDto`/`AuthorDto` mirror the standard fields, with the standard route-permission names (`TemplatePrefix.Books.*`, `TemplatePrefix.Authors.*`).
 - Permissions are defined in `TemplateApp.Application.Contracts/Permissions` and grouped under `TemplatePrefix`.

@@ -7,7 +7,7 @@ using Volo.Abp.MultiTenancy;
 namespace Volo.Abp.AspNet.MultiTenancy;
 
 /// <summary>
-/// Resolves the tenant identifier or name from a cookie (default cookie: <c>Abp.TenantId</c>).
+/// Resolves the tenant identifier or name from a cookie (default cookie: <c>__tenant</c>).
 /// </summary>
 public class HttpCookieTenantResolveContributor : TenantResolveContributorBase
 {

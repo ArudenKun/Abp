@@ -82,6 +82,9 @@ public class ModuleRegistrationTests
 
         var multiTenancyOptions = app.ServiceProvider.GetRequiredService<IOptions<AbpAspNetMultiTenancyOptions>>().Value;
         Assert.Equal(AbpAspNetConsts.DefaultTenantIdResolveKey, multiTenancyOptions.TenantIdResolveKey);
+        Assert.Equal("__tenant", multiTenancyOptions.TenantIdResolveKey);
+        Assert.True(multiTenancyOptions.EnableQueryStringResolution);
+        Assert.True(multiTenancyOptions.EnableRouteResolution);
         Assert.True(multiTenancyOptions.EnableHeaderResolution);
         Assert.True(multiTenancyOptions.EnableCookieResolution);
         Assert.True(multiTenancyOptions.EnableDomainResolution);
@@ -108,6 +111,8 @@ public class ModuleRegistrationTests
         Assert.Collection(
             options.TenantResolvers,
             resolver => Assert.IsType<CurrentUserTenantResolveContributor>(resolver),
+            resolver => Assert.IsType<QueryStringTenantResolveContributor>(resolver),
+            resolver => Assert.IsType<RouteTenantResolveContributor>(resolver),
             resolver => Assert.IsType<HttpHeaderTenantResolveContributor>(resolver),
             resolver => Assert.IsType<HttpCookieTenantResolveContributor>(resolver),
             resolver => Assert.IsType<DomainTenantResolveContributor>(resolver)
