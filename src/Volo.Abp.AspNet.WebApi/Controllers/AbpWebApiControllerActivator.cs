@@ -3,7 +3,7 @@ using System.Net.Http;
 using System.Web.Http.Controllers;
 using System.Web.Http.Dispatcher;
 using Microsoft.Extensions.DependencyInjection;
-using Volo.Abp.DependencyInjection;
+using Volo.Abp.AspNet.DependencyInjection;
 
 namespace Volo.Abp.AspNet.WebApi.Controllers;
 
@@ -34,7 +34,7 @@ public class AbpWebApiControllerActivator : IHttpControllerActivator
         if (controller is AbpApiController abpApiController &&
             abpApiController.LazyServiceProvider == null)
         {
-            abpApiController.LazyServiceProvider = new AbpLazyServiceProvider(services);
+            services.InjectAbpProperties(abpApiController);
         }
 
         return controller;

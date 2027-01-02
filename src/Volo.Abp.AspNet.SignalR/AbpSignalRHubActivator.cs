@@ -1,6 +1,7 @@
 using System;
 using Microsoft.AspNet.SignalR.Hubs;
 using Microsoft.Extensions.DependencyInjection;
+using Volo.Abp.AspNet.DependencyInjection;
 using Volo.Abp.AspNet.Owin;
 
 namespace Volo.Abp.AspNet.SignalR;
@@ -50,9 +51,11 @@ public class AbpSignalRHubActivator : IHubActivator
 
     private static IHub ResolveHub(IServiceProvider serviceProvider, Type hubType)
     {
-        return (IHub)(
+        var hub = (IHub)(
             serviceProvider.GetService(hubType)
             ?? ActivatorUtilities.CreateInstance(serviceProvider, hubType)
         );
+
+        return serviceProvider.InjectAbpProperties(hub);
     }
 }

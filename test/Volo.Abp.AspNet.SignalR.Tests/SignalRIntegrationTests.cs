@@ -38,6 +38,58 @@ public class SignalRIntegrationTests
     }
 
     [Fact]
+    public void HubActivator_Should_Inject_Properties_For_Di_Resolved_Hub()
+    {
+        using var app = AbpApplicationFactory.Create<AbpAspNetSignalRTestModule>();
+        app.Initialize();
+
+        var activator = app.ServiceProvider.GetRequiredService<AbpSignalRHubActivator>();
+        var hub = Assert.IsAssignableFrom<PropertyInjectedHub>(activator.Create(new HubDescriptor
+        {
+            HubType = typeof(PropertyInjectedHub),
+            Name = "PropertyInjected"
+        }));
+
+        Assert.NotNull(hub.LazyServiceProvider);
+        Assert.NotNull(hub.ServiceProvider);
+    }
+
+    [Fact]
+    public void HubActivator_Should_Inject_Properties_For_Fallback_Hub()
+    {
+        using var app = AbpApplicationFactory.Create<AbpAspNetSignalRTestModule>();
+        app.Initialize();
+
+        using var scope = app.ServiceProvider.CreateScope();
+        var scopedValue = scope.ServiceProvider.GetRequiredService<ScopedHubValue>();
+        var env = new Dictionary<string, object>
+        {
+            [AbpAspNetConsts.RequestServicesKey] = scope.ServiceProvider
+        };
+        using var ambientScope = app.ServiceProvider
+            .GetRequiredService<IOwinContextAccessor>()
+            .Change(new Microsoft.Owin.OwinContext(env));
+
+        var activator = app.ServiceProvider.GetRequiredService<AbpSignalRHubActivator>();
+        var hub = Assert.IsAssignableFrom<FallbackPropertyHub>(activator.Create(new HubDescriptor
+        {
+            HubType = typeof(FallbackPropertyHub),
+            Name = "FallbackProperty"
+        }));
+
+        Assert.NotNull(hub.LazyServiceProvider);
+        Assert.NotNull(hub.ServiceProvider);
+        Assert.Same(
+            scopedValue,
+            hub.ServiceProvider.GetRequiredService<ScopedHubValue>()
+        );
+        Assert.Same(
+            scopedValue,
+            hub.LazyServiceProvider.LazyGetRequiredService<ScopedHubValue>()
+        );
+    }
+
+    [Fact]
     public void UserIdProvider_Should_Resolve_Abp_UserId_Claim()
     {
         var userId = Guid.NewGuid().ToString();
@@ -309,6 +361,25 @@ public class SignalRIntegrationTests
         var modules = field?.GetValue(hubPipeline);
         return modules is System.Collections.ICollection collection ? collection.Count : 0;
     }
+}
+
+public class ScopedHubValue : IScopedDependency
+{
+}
+
+public class PropertyInjectedHub : Hub, ITransientDependency
+{
+    public IAbpLazyServiceProvider LazyServiceProvider { get; set; } = default!;
+
+    public IServiceProvider ServiceProvider { get; set; } = default!;
+}
+
+[DisableConventionalRegistration]
+public class FallbackPropertyHub : Hub
+{
+    public IAbpLazyServiceProvider LazyServiceProvider { get; set; } = default!;
+
+    public IServiceProvider ServiceProvider { get; set; } = default!;
 }
 
 public class TestChatHub : Hub, ITransientDependency

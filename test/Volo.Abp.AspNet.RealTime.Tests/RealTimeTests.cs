@@ -4,11 +4,14 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNet.SignalR;
 using Microsoft.AspNet.SignalR.Hubs;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Volo.Abp;
 using Volo.Abp.AspNetCore.WebClientInfo;
 using Volo.Abp.AspNet.RealTime.Hubs;
+using Volo.Abp.AspNet.SignalR;
+using Volo.Abp.DependencyInjection;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.Users;
 using Xunit;
@@ -111,6 +114,47 @@ public class RealTimeTests
         var hub = app.ServiceProvider.GetService(typeof(AbpCommonHub));
         Assert.NotNull(hub);
     }
+
+    [Fact]
+    public void AbpHubBase_Should_Receive_LazyServiceProvider_And_ServiceProvider_From_SignalR_Activator()
+    {
+        using var app = AbpApplicationFactory.Create<AbpAspNetRealTimeTestModule>();
+        app.Initialize();
+
+        var activator = app.ServiceProvider.GetRequiredService<AbpSignalRHubActivator>();
+        var hub = Assert.IsAssignableFrom<AbpCommonHub>(activator.Create(new HubDescriptor
+        {
+            HubType = typeof(AbpCommonHub),
+            Name = "AbpCommon"
+        }));
+
+        Assert.NotNull(hub.LazyServiceProvider);
+        Assert.NotNull(hub.ServiceProvider);
+        Assert.NotNull(hub.LazyServiceProvider.LazyGetRequiredService<IOnlineClientManager>());
+    }
+
+    [Fact]
+    public void Fallback_AbpHub_Should_Receive_LazyServiceProvider_And_ServiceProvider()
+    {
+        using var app = AbpApplicationFactory.Create<AbpAspNetRealTimeTestModule>();
+        app.Initialize();
+
+        var activator = app.ServiceProvider.GetRequiredService<AbpSignalRHubActivator>();
+        var hub = Assert.IsAssignableFrom<FallbackAbpHub>(activator.Create(new HubDescriptor
+        {
+            HubType = typeof(FallbackAbpHub),
+            Name = "FallbackAbp"
+        }));
+
+        Assert.NotNull(hub.LazyServiceProvider);
+        Assert.NotNull(hub.ServiceProvider);
+        Assert.NotNull(hub.LazyServiceProvider.LazyGetRequiredService<IOnlineClientManager>());
+    }
+}
+
+[DisableConventionalRegistration]
+public class FallbackAbpHub : AbpHubBase
+{
 }
 
 [Volo.Abp.Modularity.DependsOn(typeof(AbpAspNetRealTimeModule))]

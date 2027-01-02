@@ -3,7 +3,7 @@ using System.Data.Entity;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
-using Volo.Abp.DependencyInjection;
+using Volo.Abp.AspNet.DependencyInjection;
 using Volo.Abp.Uow;
 
 namespace Volo.Abp.EntityFramework.Uow;
@@ -41,7 +41,7 @@ public class UnitOfWorkDbContextProvider<TDbContext> : IDbContextProvider<TDbCon
             if (dbContext is AbpDbContext<TDbContext> abpDbContext &&
                 abpDbContext.LazyServiceProvider == null)
             {
-                abpDbContext.LazyServiceProvider = new AbpLazyServiceProvider(unitOfWork.ServiceProvider);
+                unitOfWork.ServiceProvider.InjectAbpProperties(abpDbContext);
             }
 
             databaseApi = new EfDatabaseApi<TDbContext>(dbContext);

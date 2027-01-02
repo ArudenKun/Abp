@@ -201,6 +201,8 @@ Generated template checks verify theme/icon pruning, layouts/theming/branding/to
 
 ## EF6 bulk operations
 
+Concrete DbContexts inheriting `AbpDbContext<TDbContext>` are marked `[DisableConventionalRegistration]` because `AbpDbContext<TDbContext>` implements `ITransientDependency`. Explicit registration with `AddAbpDbContext<TDbContext>(o => o.UseSqlServer())` must own the DbContext lifetime/constructor; otherwise ABP conventional registration would also register it with its default constructor.
+
 `Volo.Abp.EntityFramework` provides `BulkInsert`, `BulkUpdate`, `BulkMerge`, `BulkDelete` and `BulkSaveChanges` on `DbContext` and repository bulk extensions on `IBasicRepository<TEntity>`, using built-in `System.Data.SqlClient.SqlBulkCopy` (no extra package). Inserts stream directly to SQL Server when no generated values need mapping and use a staging table + `MERGE ... OUTPUT` when identity/computed values must be assigned back to entities. Repository methods support `autoSave: false` (queued until `SaveChanges`/UoW completion) and `autoSave: true` (immediate within the active transaction). `InsertManyAsync` remains the normal tracked EF path; raw bulk operations bypass EF change tracking and change events, while `BulkSaveChanges` applies ABP concepts to tracked entities before batching the inserts/updates/deletes.
 
 ## Data filters

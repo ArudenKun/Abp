@@ -6,6 +6,7 @@ using System.Web.Http;
 using System.Web.Http.Controllers;
 using System.Web.Http.Dispatcher;
 using Microsoft.Extensions.DependencyInjection;
+using Volo.Abp.AspNet.DependencyInjection;
 
 namespace Volo.Abp.AspNet.WebApi.Conventional;
 
@@ -114,6 +115,11 @@ public sealed class ConventionalHttpControllerDescriptor : HttpControllerDescrip
             service = provider != null
                 ? ActivatorUtilities.GetServiceOrCreateInstance(provider, Entry.ServiceType)
                 : Activator.CreateInstance(Entry.ServiceType);
+
+            if (service != null && provider != null)
+            {
+                provider.InjectAbpProperties(service);
+            }
         }
 
         return new ConventionalApiControllerHost(service!);

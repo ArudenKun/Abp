@@ -9,6 +9,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Volo.Abp.AspNet.DependencyInjection;
 using Volo.Abp.AspNet.Mvc.ExceptionHandling;
 using Volo.Abp.AspNet.Mvc.Extensions;
 using Volo.Abp.AspNet.Mvc.Localization;
@@ -400,7 +401,7 @@ public abstract class AbpController : Controller, IValidationEnabled
             environment.TryGetValue(AbpAspNetConsts.RequestServicesKey, out var value) &&
             value is IServiceProvider serviceProvider)
         {
-            LazyServiceProvider = new AbpLazyServiceProvider(serviceProvider);
+            serviceProvider.InjectAbpProperties(this);
         }
     }
 }

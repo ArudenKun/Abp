@@ -11,9 +11,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Volo.Abp.AspNet.DependencyInjection;
 using Volo.Abp.AspNet.Mvc.ExceptionHandling;
 using Volo.Abp.AspNet.Mvc.Extensions;
-using Volo.Abp.DependencyInjection;
 
 namespace Volo.Abp.AspNet.Mvc.Controllers;
 
@@ -230,7 +230,7 @@ public class AbpMvcControllerFactory : DefaultControllerFactory
 
         if (controller is AbpController abpController && abpController.LazyServiceProvider == null)
         {
-            abpController.LazyServiceProvider = new AbpLazyServiceProvider(serviceProvider);
+            serviceProvider.InjectAbpProperties(abpController);
         }
 
         // Use the synchronous pipeline for synchronous actions so ambient values set by

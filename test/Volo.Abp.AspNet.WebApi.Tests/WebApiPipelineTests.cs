@@ -25,6 +25,7 @@ using Volo.Abp.Auditing;
 using Volo.Abp.Authorization;
 using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.Data;
+using Volo.Abp.DependencyInjection;
 using Volo.Abp.Features;
 using Volo.Abp.GlobalFeatures;
 using Volo.Abp.Http;
@@ -676,6 +677,53 @@ public class WebApiPipelineTests
         }
     }
 
+    [Fact]
+    public void Di_Resolved_Controllers_And_AppServices_Should_Receive_LazyServiceProvider()
+    {
+        using var host = CreateHost(services => services.AddScoped<ScopedPropertyInjectionValue>());
+        using var scope = host.ServiceProvider.CreateScope();
+        var scopedValue = scope.ServiceProvider.GetRequiredService<ScopedPropertyInjectionValue>();
+
+        var controller = scope.ServiceProvider.GetRequiredService<TestController>();
+        Assert.NotNull(controller.LazyServiceProvider);
+        Assert.Same(
+            scopedValue,
+            controller.LazyServiceProvider!.LazyGetRequiredService<ScopedPropertyInjectionValue>()
+        );
+
+        var appService = scope.ServiceProvider.GetRequiredService<WidgetAppService>();
+        Assert.NotNull(appService.LazyServiceProvider);
+        Assert.Same(
+            scopedValue,
+            appService.LazyServiceProvider.LazyGetRequiredService<ScopedPropertyInjectionValue>()
+        );
+    }
+
+    [Fact]
+    public async Task Fallback_Activated_Controller_Should_Receive_LazyServiceProvider()
+    {
+        using var host = CreateHost();
+
+        var response = await host.Client.GetAsync("http://localhost/api/FallbackProperty/Probe");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var json = JObject.Parse(await response.Content.ReadAsStringAsync());
+        Assert.True((bool?)json["hasLazyServiceProvider"]);
+    }
+
+    [Fact]
+    public async Task Fallback_Conventional_Service_Should_Receive_LazyServiceProvider()
+    {
+        using var host = CreateHost();
+
+        var response = await host.Client.GetAsync(
+            "http://localhost/api/app/fallbackconventional"
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("injected", await response.Content.ReadAsStringAsync());
+    }
+
     private static TestHost CreateHost(Action<IServiceCollection>? configureServices = null)
     {
         var app = new AppBuilder();
@@ -882,6 +930,24 @@ public class TestController : AbpApiController
         LastUnitOfWork = UnitOfWorkManager.Current;
         return Ok(new { hasActiveUow = LastUnitOfWork != null });
     }
+}
+
+[DisableConventionalRegistration]
+public class FallbackPropertyController : AbpApiController
+{
+    [HttpGet]
+    public IHttpActionResult Probe() => Ok(new { hasLazyServiceProvider = LazyServiceProvider != null });
+}
+
+[DisableConventionalRegistration]
+public class FallbackConventionalAppService : ApplicationService
+{
+    public Task<string> GetAsync() =>
+        Task.FromResult(LazyServiceProvider != null ? "injected" : "missing");
+}
+
+public class ScopedPropertyInjectionValue
+{
 }
 
 [RequiresFeature("Test.ClassFeature")]
