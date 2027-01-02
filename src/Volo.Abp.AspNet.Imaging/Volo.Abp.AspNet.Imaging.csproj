@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Volo.Abp.AspNet.Imaging</AssemblyName>
+    <RootNamespace>Volo.Abp.AspNet.Imaging</RootNamespace>
+    <PackageId>Volo.Abp.AspNet.Imaging</PackageId>
+    <Description>ASP.NET MVC 5 and Web API 2 imaging action filter attributes for ABP Framework on .NET Framework 4.8.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Volo.Abp.AspNet\Volo.Abp.AspNet.csproj" />
+    <PackageReference Include="Microsoft.AspNet.Mvc" />
+    <PackageReference Include="Microsoft.AspNet.WebApi.Core" />
+    <PackageReference Include="Volo.Abp.Imaging.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Web" />
+  </ItemGroup>
+
+</Project>

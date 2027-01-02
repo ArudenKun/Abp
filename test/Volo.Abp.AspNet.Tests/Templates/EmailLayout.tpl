@@ -1,0 +1,1 @@
+<!DOCTYPE html><html lang="{{abp_culture}}" dir="{{abp_dir}}"><body>{{content}}</body></html>

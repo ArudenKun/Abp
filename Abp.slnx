@@ -6,8 +6,10 @@
     <Project Path="src/Volo.Abp.AspNet.Serilog/Volo.Abp.AspNet.Serilog.csproj" />
     <Project Path="src/Volo.Abp.AspNet.Mvc/Volo.Abp.AspNet.Mvc.csproj" />
     <Project Path="src/Volo.Abp.AspNet.WebApi/Volo.Abp.AspNet.WebApi.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.Imaging/Volo.Abp.AspNet.Imaging.csproj" />
     <Project Path="src/Volo.Abp.AspNet.SignalR/Volo.Abp.AspNet.SignalR.csproj" />
     <Project Path="src/Volo.Abp.EntityFramework/Volo.Abp.EntityFramework.csproj" />
+    <Project Path="src/Volo.Abp.DistributedLocking.SystemSqlServer/Volo.Abp.DistributedLocking.SystemSqlServer.csproj" />
     <Project Path="src/Volo.Abp.AspNet.Identity/Volo.Abp.AspNet.Identity.csproj" />
     <Project Path="src/Volo.Abp.AspNet.Identity.Application/Volo.Abp.AspNet.Identity.Application.csproj" />
     <Project Path="src/Volo.Abp.AspNet.Identity.Owin/Volo.Abp.AspNet.Identity.Owin.csproj" />
@@ -31,6 +33,7 @@
     <Project Path="test/Volo.Abp.AspNet.WebApi.Tests/Volo.Abp.AspNet.WebApi.Tests.csproj" />
     <Project Path="test/Volo.Abp.AspNet.SignalR.Tests/Volo.Abp.AspNet.SignalR.Tests.csproj" />
     <Project Path="test/Volo.Abp.EntityFramework.Tests/Volo.Abp.EntityFramework.Tests.csproj" />
+    <Project Path="test/Volo.Abp.DistributedLocking.SystemSqlServer.Tests/Volo.Abp.DistributedLocking.SystemSqlServer.Tests.csproj" />
     <Project Path="test/Volo.Abp.AspNet.Identity.Tests/Volo.Abp.AspNet.Identity.Tests.csproj" />
     <Project Path="test/Volo.Abp.Log4Net.Tests/Volo.Abp.Log4Net.Tests.csproj" />
     <Project Path="test/Volo.Abp.AspNet.HangFire.Tests/Volo.Abp.AspNet.HangFire.Tests.csproj" />

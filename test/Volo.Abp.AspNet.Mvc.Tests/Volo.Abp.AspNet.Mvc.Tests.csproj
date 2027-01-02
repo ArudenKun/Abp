@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Volo.Abp.AspNet.Mvc\Volo.Abp.AspNet.Mvc.csproj" />
+    <ProjectReference Include="..\..\src\Volo.Abp.AspNet.Imaging\Volo.Abp.AspNet.Imaging.csproj" />
     <PackageReference Include="Volo.Abp.Autofac" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="Moq" />

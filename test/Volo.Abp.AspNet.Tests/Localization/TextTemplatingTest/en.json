@@ -1,0 +1,7 @@
+{
+  "culture": "en",
+  "texts": {
+    "ResetTitle": "Reset password",
+    "ResetMessage": "Hi {0}"
+  }
+}

@@ -1,0 +1,1 @@
+<a title="{{L "ResetTitle"}}" href="{{model.link}}">{{L "ResetMessage" model.name}}</a>

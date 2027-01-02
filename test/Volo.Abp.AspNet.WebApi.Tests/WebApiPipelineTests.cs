@@ -28,6 +28,7 @@ using Volo.Abp.Data;
 using Volo.Abp.Features;
 using Volo.Abp.GlobalFeatures;
 using Volo.Abp.Http;
+using Volo.Abp.Imaging;
 using Volo.Abp.ObjectExtending;
 using Volo.Abp.Uow;
 using Volo.Abp.Validation;
@@ -568,6 +569,113 @@ public class WebApiPipelineTests
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
+
+    [Fact]
+    public async Task ResizeImage_Attribute_Should_Resize_WebApi_Action_Argument()
+    {
+        var resizer = new RecordingWebApiImageResizer();
+        using var host = CreateHost(services =>
+            services.Replace(ServiceDescriptor.Singleton<IImageResizer>(resizer))
+        );
+
+        var response = await host.Client.PostAsJsonAsync(
+            "http://localhost/api/test/Resize",
+            new byte[] { 1, 2, 3 }
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var json = JObject.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal(Convert.ToBase64String(new byte[] { 9, 8, 7 }), (string?)json["bytes"]);
+        var call = Assert.Single(resizer.Calls);
+        Assert.Equal(100u, call.Width);
+        Assert.Equal(50u, call.Height);
+        Assert.Equal(ImageResizeMode.Crop, call.Mode);
+        Assert.Equal(new byte[] { 1, 2, 3 }, resizer.LastInputBytes);
+    }
+
+    [Fact]
+    public async Task CompressImage_Attribute_Should_Compress_WebApi_Action_Argument()
+    {
+        var compressor = new RecordingWebApiImageCompressor();
+        using var host = CreateHost(services =>
+            services.Replace(ServiceDescriptor.Singleton<IImageCompressor>(compressor))
+        );
+
+        var response = await host.Client.PostAsJsonAsync(
+            "http://localhost/api/test/Compress",
+            new byte[] { 1, 2, 3 }
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var json = JObject.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal(Convert.ToBase64String(new byte[] { 6, 5, 4 }), (string?)json["bytes"]);
+        Assert.Equal(new byte[] { 1, 2, 3 }, compressor.LastInputBytes);
+    }
+
+    private sealed class RecordingWebApiImageResizer : IImageResizer
+    {
+        public List<(uint? Width, uint? Height, ImageResizeMode Mode)> Calls { get; } = new();
+
+        public byte[]? LastInputBytes { get; private set; }
+
+        public Task<ImageResizeResult<Stream>> ResizeAsync(
+            Stream stream,
+            ImageResizeArgs resizeArgs,
+            string? mimeType = null,
+            CancellationToken cancellationToken = default)
+        {
+            Calls.Add((resizeArgs.Width, resizeArgs.Height, resizeArgs.Mode));
+            return Task.FromResult(
+                new ImageResizeResult<Stream>(
+                    new MemoryStream(new byte[] { 9, 8, 7 }),
+                    ImageProcessState.Done
+                )
+            );
+        }
+
+        public Task<ImageResizeResult<byte[]>> ResizeAsync(
+            byte[] bytes,
+            ImageResizeArgs resizeArgs,
+            string? mimeType = null,
+            CancellationToken cancellationToken = default)
+        {
+            Calls.Add((resizeArgs.Width, resizeArgs.Height, resizeArgs.Mode));
+            LastInputBytes = bytes;
+            return Task.FromResult(
+                new ImageResizeResult<byte[]>(new byte[] { 9, 8, 7 }, ImageProcessState.Done)
+            );
+        }
+    }
+
+    private sealed class RecordingWebApiImageCompressor : IImageCompressor
+    {
+        public byte[]? LastInputBytes { get; private set; }
+
+        public Task<ImageCompressResult<Stream>> CompressAsync(
+            Stream stream,
+            string? mimeType = null,
+            CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult(
+                new ImageCompressResult<Stream>(
+                    new MemoryStream(new byte[] { 6, 5, 4 }),
+                    ImageProcessState.Done
+                )
+            );
+        }
+
+        public Task<ImageCompressResult<byte[]>> CompressAsync(
+            byte[] bytes,
+            string? mimeType = null,
+            CancellationToken cancellationToken = default)
+        {
+            LastInputBytes = bytes;
+            return Task.FromResult(
+                new ImageCompressResult<byte[]>(new byte[] { 6, 5, 4 }, ImageProcessState.Done)
+            );
+        }
+    }
+
     private static TestHost CreateHost(Action<IServiceCollection>? configureServices = null)
     {
         var app = new AppBuilder();
@@ -744,6 +852,14 @@ public class TestController : AbpApiController
 
     [HttpGet]
     public IHttpActionResult AuthorizationException() => throw new AbpAuthorizationException("denied");
+
+    [HttpPost]
+    [ResizeImage(100, 50, "image", Mode = ImageResizeMode.Crop)]
+    public IHttpActionResult Resize([FromBody] byte[] image) => Ok(new { bytes = image });
+
+    [HttpPost]
+    [CompressImage("image")]
+    public IHttpActionResult Compress([FromBody] byte[] image) => Ok(new { bytes = image });
 
     [HttpGet]
     [RequiresFeature("Test.Feature")]

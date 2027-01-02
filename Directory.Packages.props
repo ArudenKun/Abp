@@ -35,6 +35,11 @@
     <PackageVersion Include="Volo.Abp.Mapperly" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.MailKit" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.Emailing" Version="11.0.1" />
+    <PackageVersion Include="Volo.Abp.Sms" Version="11.0.1" />
+    <PackageVersion Include="Volo.Abp.TextTemplating" Version="11.0.1" />
+    <PackageVersion Include="Volo.Abp.DistributedLocking" Version="11.0.1" />
+    <PackageVersion Include="DistributedLock.Core" Version="1.0.8" />
+    <PackageVersion Include="Volo.Abp.Imaging.Abstractions" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.BackgroundJobs.Abstractions" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.BackgroundWorkers" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.Authorization.Abstractions" Version="11.0.1" />

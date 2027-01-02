@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Volo.Abp.AspNet.WebApi\Volo.Abp.AspNet.WebApi.csproj" />
+    <ProjectReference Include="..\..\src\Volo.Abp.AspNet.Imaging\Volo.Abp.AspNet.Imaging.csproj" />
     <ProjectReference Include="..\..\src\Volo.Abp.AspNet.FluentValidation\Volo.Abp.AspNet.FluentValidation.csproj" />
     <PackageReference Include="Volo.Abp.Autofac" />
     <PackageReference Include="FluentValidation" />

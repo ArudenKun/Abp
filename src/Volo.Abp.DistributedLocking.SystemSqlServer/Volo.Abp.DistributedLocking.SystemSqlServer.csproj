@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Volo.Abp.DistributedLocking.SystemSqlServer</AssemblyName>
+    <RootNamespace>Volo.Abp.DistributedLocking.SystemSqlServer</RootNamespace>
+    <PackageId>Volo.Abp.DistributedLocking.SystemSqlServer</PackageId>
+    <Description>SQL Server distributed lock provider for Volo.Abp.DistributedLocking using System.Data.SqlClient.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.DistributedLocking" />
+    <PackageReference Include="DistributedLock.Core" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Data" />
+  </ItemGroup>
+
+</Project>

@@ -1,10 +1,11 @@
 using System;
+using Volo.Abp.AspNet.Imaging;
 using Volo.Abp.Localization;
 using Volo.Abp.Modularity;
 
 namespace Volo.Abp.AspNet.Mvc.Tests;
 
-[DependsOn(typeof(AbpAspNetMvcModule))]
+[DependsOn(typeof(AbpAspNetMvcModule), typeof(AbpAspNetImagingModule))]
 public class AbpAspNetMvcTestModule : AbpModule
 {
     /// <summary>
