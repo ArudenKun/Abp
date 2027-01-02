@@ -1,3 +1,5 @@
+using System;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Volo.Abp.AspNet.Bundling;
@@ -8,6 +10,7 @@ using Volo.Abp.AspNet.Mvc.Authorization;
 using Volo.Abp.AspNet.Mvc.Controllers;
 using Volo.Abp.AspNet.Mvc.DependencyInjection;
 using Volo.Abp.AspNet.Mvc.ExceptionHandling;
+using Volo.Abp.AspNet.Mvc.Features;
 using Volo.Abp.AspNet.Mvc.Localization;
 using Volo.Abp.AspNet.Mvc.Security.AntiForgery;
 using Volo.Abp.AspNet.Mvc.UI;
@@ -26,8 +29,12 @@ using Volo.Abp.AspNet.Owin;
 using Volo.Abp.AspNet.Owin.Web;
 using Volo.Abp.UI.Navigation;
 using Volo.Abp.Features;
+using Volo.Abp.GlobalFeatures;
 using Volo.Abp.Modularity;
+using Volo.Abp.MultiTenancy;
 using Volo.Abp.Settings;
+using Volo.Abp.SimpleStateChecking;
+using Volo.Abp.UI.Navigation.Urls;
 using Volo.Abp.VirtualFileSystem;
 
 namespace Volo.Abp.AspNet.Mvc;
@@ -52,6 +59,15 @@ public class AbpAspNetMvcModule : AbpModule
     public override void PreConfigureServices(ServiceConfigurationContext context)
     {
         context.Services.AddConventionalRegistrar(new AbpMvcConventionalRegistrar());
+        context.Services.OnRegistered(registration =>
+        {
+            if (registration.ImplementationType != null &&
+                typeof(System.Web.Mvc.Controller).IsAssignableFrom(registration.ImplementationType))
+            {
+                registration.Interceptors.Remove<FeatureInterceptor>();
+                registration.Interceptors.Remove<GlobalFeatureInterceptor>();
+            }
+        });
         AutoAddWidgets(context.Services);
     }
 
@@ -63,6 +79,8 @@ public class AbpAspNetMvcModule : AbpModule
         services.TryAddSingleton<AbpMvcControllerFactory>();
 
         services.TryAddSingleton<AbpMvcAuthorizeFilter>();
+        services.TryAddSingleton<AbpMvcFeatureFilter>();
+        services.TryAddSingleton<AbpMvcGlobalFeatureFilter>();
         services.TryAddSingleton<AbpMvcAuditFilter>();
         services.TryAddSingleton<AbpMvcValidationFilter>();
         services.TryAddSingleton<AbpMvcUowFilter>();
@@ -79,6 +97,7 @@ public class AbpAspNetMvcModule : AbpModule
         services.TryAddScoped<IThemeManager, ThemeManager>();
         services.TryAddSingleton<IBrandingProvider, DefaultBrandingProvider>();
         services.TryAddScoped<IPageLayout, PageLayout>();
+        services.TryAddTransient(typeof(ISimpleStateCheckerManager<>), typeof(SimpleStateCheckerManager<>));
         services.TryAddTransient<IToolbarManager, ToolbarManager>();
         services.TryAddTransient<ILayoutHookManager, LayoutHookManager>();
         services.TryAddScoped<IPageWidgetManager, PageWidgetManager>();
@@ -103,6 +122,32 @@ public class AbpAspNetMvcModule : AbpModule
         );
         services.TryAddSingleton<IExtensionPropertyAttributeDtoFactory, ExtensionPropertyAttributeDtoFactory>();
         services.TryAddSingleton<ICachedObjectExtensionsDtoService, CachedObjectExtensionsDtoService>();
+        services.TryAddTransient<IMultiTenantUrlProvider, MultiTenantUrlProvider>();
+        services.TryAddTransient<IAppUrlProvider, AppUrlProvider>();
+
+        context.Services
+            .AddOptions<AppUrlOptions>()
+            .Configure<IConfiguration>((options, configuration) =>
+            {
+                var selfUrl = configuration["App:SelfUrl"];
+                if (!string.IsNullOrWhiteSpace(selfUrl))
+                {
+                    options.Applications["MVC"].RootUrl = selfUrl;
+                }
+
+                var allowedUrls = configuration["App:RedirectAllowedUrls"];
+                if (!string.IsNullOrWhiteSpace(allowedUrls))
+                {
+                    foreach (var url in allowedUrls!.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        var value = url.Trim();
+                        if (value.Length > 0 && !options.RedirectAllowedUrls.Contains(value))
+                        {
+                            options.RedirectAllowedUrls.Add(value);
+                        }
+                    }
+                }
+            });
     }
 
     private static void AutoAddWidgets(IServiceCollection services)

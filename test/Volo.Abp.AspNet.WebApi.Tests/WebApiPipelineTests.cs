@@ -25,6 +25,8 @@ using Volo.Abp.Auditing;
 using Volo.Abp.Authorization;
 using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.Data;
+using Volo.Abp.Features;
+using Volo.Abp.GlobalFeatures;
 using Volo.Abp.Http;
 using Volo.Abp.ObjectExtending;
 using Volo.Abp.Uow;
@@ -226,6 +228,113 @@ public class WebApiPipelineTests
         checker.GrantedPermissions.Add("Widgets.Read");
         var okResponse = await host.Client.GetAsync("http://localhost/api/test/protected");
         Assert.Equal(HttpStatusCode.OK, okResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task Feature_Action_Should_Return_403_When_Disabled_And_200_When_Enabled()
+    {
+        var disabledChecker = new FakeFeatureChecker();
+        using (var disabledHost = CreateHost(services =>
+            services.Replace(ServiceDescriptor.Singleton<IFeatureChecker>(disabledChecker))))
+        {
+            disabledHost.Principal = new ClaimsPrincipal(new ClaimsIdentity(
+                new[] { new Claim(ClaimTypes.NameIdentifier, Guid.NewGuid().ToString()) },
+                "Test"
+            ));
+
+            var disabledResponse = await disabledHost.Client.GetAsync("http://localhost/api/test/FeatureProtected");
+            Assert.Equal(HttpStatusCode.Forbidden, disabledResponse.StatusCode);
+            Assert.Contains("Test.Feature", disabledChecker.CheckedFeatures);
+        }
+
+        using (var enabledHost = CreateHost(services =>
+            services.Replace(ServiceDescriptor.Singleton<IFeatureChecker>(new FakeFeatureChecker("Test.Feature")))))
+        {
+            var enabledResponse = await enabledHost.Client.GetAsync("http://localhost/api/test/FeatureProtected");
+            Assert.Equal(HttpStatusCode.OK, enabledResponse.StatusCode);
+        }
+    }
+
+    [Fact]
+    public async Task Multiple_Feature_Attributes_Should_Respect_RequiresAll()
+    {
+        using var host = CreateHost(services =>
+            services.Replace(
+                ServiceDescriptor.Singleton<IFeatureChecker>(new FakeFeatureChecker("Test.Feature.A"))
+            ));
+        host.Principal = new ClaimsPrincipal(new ClaimsIdentity(
+            new[] { new Claim(ClaimTypes.NameIdentifier, Guid.NewGuid().ToString()) },
+            "Test"
+        ));
+
+        var anyResponse = await host.Client.GetAsync("http://localhost/api/test/FeatureAny");
+        var allResponse = await host.Client.GetAsync("http://localhost/api/test/FeatureAll");
+
+        Assert.Equal(HttpStatusCode.OK, anyResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, allResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task Class_Level_Features_Should_Be_Enforced()
+    {
+        using (var disabledHost = CreateHost(services =>
+            services.Replace(ServiceDescriptor.Singleton<IFeatureChecker>(new FakeFeatureChecker()))))
+        {
+            disabledHost.Principal = new ClaimsPrincipal(new ClaimsIdentity(
+                new[] { new Claim(ClaimTypes.NameIdentifier, Guid.NewGuid().ToString()) },
+                "Test"
+            ));
+            var disabledResponse = await disabledHost.Client.GetAsync("http://localhost/api/FeatureGated/Feature");
+            Assert.True(
+                disabledResponse.StatusCode == HttpStatusCode.Forbidden,
+                await disabledResponse.Content.ReadAsStringAsync()
+            );
+        }
+
+        var enabledChecker = new FakeFeatureChecker("Test.ClassFeature");
+        using var enabledHost = CreateHost(services =>
+            services.Replace(ServiceDescriptor.Singleton<IFeatureChecker>(enabledChecker)));
+        enabledHost.Principal = new ClaimsPrincipal(new ClaimsIdentity(
+            new[] { new Claim(ClaimTypes.NameIdentifier, Guid.NewGuid().ToString()) },
+            "Test"
+        ));
+        var enabledResponse = await enabledHost.Client.GetAsync("http://localhost/api/FeatureGated/Feature");
+        Assert.True(
+            enabledResponse.StatusCode == HttpStatusCode.OK,
+            await enabledResponse.Content.ReadAsStringAsync()
+        );
+        Assert.Contains("Test.ClassFeature", enabledChecker.CheckedFeatures);
+    }
+
+    [Fact]
+    public async Task Global_Feature_Class_Should_Return_404_When_Disabled()
+    {
+        GlobalFeatureManager.Instance.Disable("Test.ApiGlobalClassFeature");
+
+        try
+        {
+            using var host = CreateHost(services =>
+                services.Replace(ServiceDescriptor.Singleton<IFeatureChecker>(new FakeFeatureChecker())));
+            host.Principal = new ClaimsPrincipal(new ClaimsIdentity(
+                new[] { new Claim(ClaimTypes.NameIdentifier, Guid.NewGuid().ToString()) },
+                "Test"
+            ));
+
+            var disabledResponse = await host.Client.GetAsync(
+                "http://localhost/api/GlobalFeatureGated/Feature"
+            );
+            Assert.Equal(HttpStatusCode.NotFound, disabledResponse.StatusCode);
+
+            GlobalFeatureManager.Instance.Enable("Test.ApiGlobalClassFeature");
+            var enabledResponse = await host.Client.GetAsync(
+                "http://localhost/api/GlobalFeatureGated/Feature"
+            );
+            Assert.Equal(HttpStatusCode.OK, enabledResponse.StatusCode);
+        }
+        finally
+        {
+            GlobalFeatureManager.Instance.Disable("Test.ApiGlobalClassFeature");
+        }
     }
 
     [Fact]
@@ -477,13 +586,17 @@ public class WebApiPipelineTests
             await next();
         });
 
-        app.UseAbp<AbpAspNetWebApiTestModule>(options =>
+        var previousConfigureServicesAction = AbpAspNetWebApiTestModule.ConfigureServicesAction;
+        AbpAspNetWebApiTestModule.ConfigureServicesAction =
+            context => configureServices?.Invoke(context.Services);
+        try
         {
-            if (configureServices != null)
-            {
-                configureServices(options.Services);
-            }
-        });
+            app.UseAbp<AbpAspNetWebApiTestModule>();
+        }
+        finally
+        {
+            AbpAspNetWebApiTestModule.ConfigureServicesAction = previousConfigureServicesAction;
+        }
 
         app.UseAbpWebApi(config);
 
@@ -633,6 +746,18 @@ public class TestController : AbpApiController
     public IHttpActionResult AuthorizationException() => throw new AbpAuthorizationException("denied");
 
     [HttpGet]
+    [RequiresFeature("Test.Feature")]
+    public IHttpActionResult FeatureProtected() => Ok(new { ok = true });
+
+    [HttpGet]
+    [RequiresFeature("Test.Feature.A", "Test.Feature.B")]
+    public IHttpActionResult FeatureAny() => Ok(new { ok = true });
+
+    [HttpGet]
+    [RequiresFeature("Test.Feature.A", "Test.Feature.B", RequiresAll = true)]
+    public IHttpActionResult FeatureAll() => Ok(new { ok = true });
+
+    [HttpGet]
     public IHttpActionResult Uow() => Ok(new { hasActiveUow = UnitOfWorkManager.Current != null });
 
     [HttpGet]
@@ -641,6 +766,20 @@ public class TestController : AbpApiController
         LastUnitOfWork = UnitOfWorkManager.Current;
         return Ok(new { hasActiveUow = LastUnitOfWork != null });
     }
+}
+
+[RequiresFeature("Test.ClassFeature")]
+public class FeatureGatedController : AbpApiController
+{
+    [HttpGet]
+    public IHttpActionResult Feature() => Ok(new { ok = true });
+}
+
+[RequiresGlobalFeature("Test.ApiGlobalClassFeature")]
+public class GlobalFeatureGatedController : AbpApiController
+{
+    [HttpGet]
+    public IHttpActionResult Feature() => Ok(new { ok = true });
 }
 
 public class CreateWidgetInput
@@ -706,6 +845,42 @@ public class CatalogItemAppService : ApplicationService
 public class CatalogExportInput
 {
     public string? DownloadToken { get; set; }
+}
+
+internal sealed class FakeFeatureChecker : IFeatureChecker
+{
+    private readonly HashSet<string> _enabled;
+
+    public List<string> CheckedFeatures { get; } = new();
+
+    public FakeFeatureChecker(params string[] enabled)
+    {
+        _enabled = new HashSet<string>(enabled, StringComparer.OrdinalIgnoreCase);
+    }
+
+    public Task<string?> GetOrNullAsync(string name)
+    {
+        CheckedFeatures.Add(name);
+        return Task.FromResult<string?>(_enabled.Contains(name) ? "true" : null);
+    }
+
+    public Task<bool> IsEnabledAsync(string name)
+    {
+        CheckedFeatures.Add(name);
+        return Task.FromResult(_enabled.Contains(name));
+    }
+
+    public Task<Dictionary<string, bool>> IsEnabledAsync(string[] names)
+    {
+        var result = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        foreach (var name in names)
+        {
+            CheckedFeatures.Add(name);
+            result[name] = _enabled.Contains(name);
+        }
+
+        return Task.FromResult(result);
+    }
 }
 
 internal sealed class RecordingAuditingStore : IAuditingStore

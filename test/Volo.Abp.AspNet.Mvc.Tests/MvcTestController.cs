@@ -12,6 +12,8 @@ using Volo.Abp.Auditing;
 using Volo.Abp.Authorization;
 using Volo.Abp.Data;
 using Volo.Abp.Domain.Entities;
+using Volo.Abp.Features;
+using Volo.Abp.GlobalFeatures;
 using Volo.Abp.Uow;
 using Volo.Abp.Validation;
 
@@ -380,6 +382,34 @@ public class MvcTestController : AbpController
         return Json(new { asyncValue = true });
     }
 
+    public async Task<ContentResult> AppUrlProbe()
+    {
+        _state.ActionExecuted = true;
+        var url = await GetAbsoluteActionUrlAsync("Simple", "MvcTest");
+        return Content(url ?? string.Empty);
+    }
+
+    [RequiresFeature("Test.Feature")]
+    public JsonResult FeatureProtected()
+    {
+        _state.ActionExecuted = true;
+        return Json(new { ok = true }, JsonRequestBehavior.AllowGet);
+    }
+
+    [RequiresFeature("Test.Feature.A", "Test.Feature.B")]
+    public JsonResult FeatureAny()
+    {
+        _state.ActionExecuted = true;
+        return Json(new { ok = true }, JsonRequestBehavior.AllowGet);
+    }
+
+    [RequiresFeature("Test.Feature.A", "Test.Feature.B", RequiresAll = true)]
+    public JsonResult FeatureAll()
+    {
+        _state.ActionExecuted = true;
+        return Json(new { ok = true }, JsonRequestBehavior.AllowGet);
+    }
+
     protected override void Dispose(bool disposing)
     {
         IsDisposed = true;
@@ -408,6 +438,40 @@ public class AuthorizedClassController : AbpController
     {
         _state.ActionExecuted = true;
         return Content("public");
+    }
+}
+
+[RequiresFeature("Test.ClassFeature")]
+public class FeatureGatedController : AbpController
+{
+    private readonly TestState _state;
+
+    public FeatureGatedController(TestState state)
+    {
+        _state = state;
+    }
+
+    public JsonResult Feature()
+    {
+        _state.ActionExecuted = true;
+        return Json(new { ok = true }, JsonRequestBehavior.AllowGet);
+    }
+}
+
+[RequiresGlobalFeature("Test.GlobalClassFeature")]
+public class GlobalFeatureGatedController : AbpController
+{
+    private readonly TestState _state;
+
+    public GlobalFeatureGatedController(TestState state)
+    {
+        _state = state;
+    }
+
+    public JsonResult Feature()
+    {
+        _state.ActionExecuted = true;
+        return Json(new { ok = true }, JsonRequestBehavior.AllowGet);
     }
 }
 

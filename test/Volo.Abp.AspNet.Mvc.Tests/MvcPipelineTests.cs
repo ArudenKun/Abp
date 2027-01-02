@@ -287,6 +287,8 @@ public class MvcPipelineTests
 
             var filterInstances = GlobalFilters.Filters.Select(filter => filter.Instance).ToArray();
             Assert.Contains(filterInstances, filter => filter is AbpMvcAuthorizeFilter);
+            Assert.Contains(filterInstances, filter => filter is Volo.Abp.AspNet.Mvc.Features.AbpMvcFeatureFilter);
+            Assert.Contains(filterInstances, filter => filter is Volo.Abp.AspNet.Mvc.Features.AbpMvcGlobalFeatureFilter);
             Assert.Contains(filterInstances, filter => filter is AbpMvcAuditFilter);
             Assert.Contains(filterInstances, filter => filter is AbpMvcValidationFilter);
             Assert.Contains(filterInstances, filter => filter is AbpMvcUowFilter);
@@ -302,6 +304,8 @@ public class MvcPipelineTests
 
         var remainingInstances = GlobalFilters.Filters.Select(filter => filter.Instance).ToArray();
         Assert.DoesNotContain(remainingInstances, filter => filter is AbpMvcAuthorizeFilter);
+        Assert.DoesNotContain(remainingInstances, filter => filter is Volo.Abp.AspNet.Mvc.Features.AbpMvcFeatureFilter);
+        Assert.DoesNotContain(remainingInstances, filter => filter is Volo.Abp.AspNet.Mvc.Features.AbpMvcGlobalFeatureFilter);
         Assert.DoesNotContain(remainingInstances, filter => filter is AbpMvcAuditFilter);
         Assert.DoesNotContain(remainingInstances, filter => filter is AbpMvcValidationFilter);
         Assert.DoesNotContain(remainingInstances, filter => filter is AbpMvcUowFilter);

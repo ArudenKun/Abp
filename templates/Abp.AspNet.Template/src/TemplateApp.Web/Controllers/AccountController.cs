@@ -166,11 +166,11 @@ public class AccountController : AbpController
     }
 
     [HttpGet]
-    public ActionResult Login(string? returnUrl = null)
+    public async Task<ActionResult> Login(string? returnUrl = null)
     {
         if (User?.Identity?.IsAuthenticated == true)
         {
-            return RedirectToLocalOrHome(returnUrl);
+            return await RedirectToLocalOrHomeAsync(returnUrl);
         }
 
         ViewBag.ReturnUrl = returnUrl ?? Url.Action<HomeController>(c => c.Index());
@@ -213,7 +213,7 @@ public class AccountController : AbpController
             loginResult.Identity!
         );
 
-        return RedirectToLocalOrHome(returnUrl);
+        return await RedirectToLocalOrHomeAsync(returnUrl);
     }
 
     [HttpGet]
@@ -260,7 +260,7 @@ public class AccountController : AbpController
         );
         await _signInManager.SignInWithClaimsAsync(user, state.RememberMe, identity);
         AbpTwoFactorAuthCookie.Clear(HttpContext);
-        return RedirectToLocalOrHome(state.ReturnUrl);
+        return await RedirectToLocalOrHomeAsync(state.ReturnUrl);
     }
 
     [HttpGet]
@@ -354,11 +354,10 @@ public class AccountController : AbpController
         if (user != null && user.IsActive && !string.IsNullOrWhiteSpace(user.Email))
         {
             var token = await _accountManager.GeneratePasswordResetTokenAsync(user.Id);
-            var callbackUrl = Url.Action(
+            var callbackUrl = await GetAbsoluteActionUrlAsync(
                 nameof(ResetPassword),
                 "Account",
-                new { userId = user.Id, token },
-                Request.Url?.Scheme ?? "http"
+                new { userId = user.Id, token }
             );
             if (!string.IsNullOrWhiteSpace(callbackUrl))
             {
@@ -474,11 +473,10 @@ public class AccountController : AbpController
 
         if (result.EmailChanged && result.EmailConfirmationToken != null && result.User != null)
         {
-            var callbackUrl = Url.Action(
+            var callbackUrl = await GetAbsoluteActionUrlAsync(
                 nameof(ConfirmEmail),
                 "Account",
-                new { userId = result.User.Id, token = result.EmailConfirmationToken },
-                Request.Url?.Scheme ?? "http"
+                new { userId = result.User.Id, token = result.EmailConfirmationToken }
             );
             if (!string.IsNullOrWhiteSpace(callbackUrl))
             {
@@ -652,11 +650,10 @@ public class AccountController : AbpController
     private async Task SendConfirmationEmailAsync(IdentityUser user)
     {
         var token = await _accountManager.GenerateEmailConfirmationTokenAsync(user.Id);
-        var callbackUrl = Url.Action(
+        var callbackUrl = await GetAbsoluteActionUrlAsync(
             nameof(ConfirmEmail),
             "Account",
-            new { userId = user.Id, token },
-            Request.Url?.Scheme ?? "http"
+            new { userId = user.Id, token }
         );
         if (!string.IsNullOrWhiteSpace(callbackUrl))
         {
@@ -696,9 +693,10 @@ public class AccountController : AbpController
         }
     }
 
-    private ActionResult RedirectToLocalOrHome(string? returnUrl)
+    private async Task<ActionResult> RedirectToLocalOrHomeAsync(string? returnUrl)
     {
-        if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
+        if (!string.IsNullOrWhiteSpace(returnUrl) &&
+            (Url.IsLocalUrl(returnUrl) || await IsRedirectAllowedUrlAsync(returnUrl!)))
         {
             return Redirect(returnUrl!);
         }

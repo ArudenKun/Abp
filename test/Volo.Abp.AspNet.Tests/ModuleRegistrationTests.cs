@@ -16,7 +16,9 @@ using Volo.Abp.DependencyInjection;
 using Volo.Abp.Json;
 using Volo.Abp.Json.Newtonsoft;
 using Volo.Abp.MultiTenancy;
+using Volo.Abp.AspNet.Threading;
 using Volo.Abp.Security.Claims;
+using Volo.Abp.Threading;
 using Xunit;
 
 namespace Volo.Abp.AspNet.Tests;
@@ -58,6 +60,7 @@ public class ModuleRegistrationTests
         Assert.IsType<OwinClientScopeServiceProviderAccessor>(services.GetRequiredService<IClientScopeServiceProviderAccessor>());
         Assert.IsType<OwinCurrentPrincipalAccessor>(services.GetRequiredService<ICurrentPrincipalAccessor>());
         Assert.IsType<OwinWebClientInfoProvider>(services.GetRequiredService<IWebClientInfoProvider>());
+        Assert.IsType<OwinCancellationTokenProvider>(services.GetRequiredService<ICancellationTokenProvider>());
         Assert.IsType<DefaultExceptionToErrorInfoConverter>(services.GetRequiredService<IExceptionToErrorInfoConverter>());
         Assert.IsType<DefaultHttpExceptionStatusCodeFinder>(services.GetRequiredService<IHttpExceptionStatusCodeFinder>());
         Assert.IsType<LegacyErrorInfoConverter>(services.GetRequiredService<ILegacyErrorInfoConverter>());

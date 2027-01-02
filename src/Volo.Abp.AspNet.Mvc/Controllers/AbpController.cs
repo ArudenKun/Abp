@@ -22,6 +22,7 @@ using Volo.Abp.Json;
 using Volo.Abp.Localization;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.Timing;
+using Volo.Abp.UI.Navigation.Urls;
 using Volo.Abp.Uow;
 using Volo.Abp.Users;
 using Volo.Abp.Validation;
@@ -206,6 +207,53 @@ public abstract class AbpController : Controller, IValidationEnabled
     protected Task<bool> IsGrantedAsync(string permissionName)
     {
         return PermissionChecker.IsGrantedAsync(permissionName);
+    }
+
+    /// <summary>
+    /// Checks whether an external redirect URL is allowed by <see cref="IAppUrlProvider"/>.
+    /// </summary>
+    protected virtual async Task<bool> IsRedirectAllowedUrlAsync(string url)
+    {
+        Check.NotNullOrWhiteSpace(url, nameof(url));
+
+        var appUrlProvider = LazyServiceProvider.LazyGetService<IAppUrlProvider>();
+        return appUrlProvider != null && await appUrlProvider.IsRedirectAllowedUrlAsync(url);
+    }
+
+    /// <summary>
+    /// Resolves an action URL, preferring the configured "MVC" application root URL
+    /// from <see cref="IAppUrlProvider"/> and falling back to the current request URL.
+    /// </summary>
+    protected virtual async Task<string?> GetAbsoluteActionUrlAsync(
+        string actionName,
+        string controllerName,
+        object? routeValues = null)
+    {
+        Check.NotNullOrWhiteSpace(actionName, nameof(actionName));
+        Check.NotNullOrWhiteSpace(controllerName, nameof(controllerName));
+
+        var relativeUrl = Url.Action(actionName, controllerName, routeValues);
+        if (!string.IsNullOrWhiteSpace(relativeUrl))
+        {
+            var appUrlProvider = LazyServiceProvider.LazyGetService<IAppUrlProvider>();
+            if (appUrlProvider != null)
+            {
+                var rootUrl = await appUrlProvider.GetUrlOrNullAsync("MVC");
+                if (!string.IsNullOrWhiteSpace(rootUrl))
+                {
+                    var combinedUrl =
+                        rootUrl!.TrimEnd('/') + "/" + relativeUrl!.TrimStart('/');
+                    return await appUrlProvider.NormalizeUrlAsync(combinedUrl);
+                }
+            }
+        }
+
+        return Url.Action(
+            actionName,
+            controllerName,
+            routeValues,
+            Request?.Url?.Scheme ?? "http"
+        );
     }
 
     protected virtual void ValidateModel()

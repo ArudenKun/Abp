@@ -9,6 +9,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp;
 using Volo.Abp.AspNet.Mvc.Extensions;
 using Volo.Abp.Authorization.Permissions;
+using Volo.Abp.Features;
+using Volo.Abp.GlobalFeatures;
+using Volo.Abp.SimpleStateChecking;
 using Volo.Abp.Threading;
 
 namespace Volo.Abp.AspNet.Mvc.UI.Toolbars;
@@ -30,8 +33,10 @@ public class Toolbar
     }
 }
 
-public class ToolbarItem
+public class ToolbarItem : IHasSimpleStateCheckers<ToolbarItem>
 {
+    public List<ISimpleStateChecker<ToolbarItem>> StateCheckers { get; } = new List<ISimpleStateChecker<ToolbarItem>>();
+
     public string? Name { get; set; }
 
     public Type? ComponentType { get; set; }
@@ -91,7 +96,51 @@ public static class ToolbarItemExtensions
             }
         }
 
+        item.StateCheckers.RemoveAll(checker =>
+            checker is RequirePermissionsSimpleStateChecker<ToolbarItem>
+        );
+        PermissionSimpleStateCheckerExtensions.RequirePermissions(
+            item,
+            requireAll,
+            item.RequiredPermissions.ToArray()
+        );
+
         return item;
+    }
+
+    public static ToolbarItem RequireAuthenticated(this ToolbarItem item)
+    {
+        return PermissionSimpleStateCheckerExtensions.RequireAuthenticated(item);
+    }
+
+    public static ToolbarItem RequireFeatures(
+        this ToolbarItem item,
+        params string[] features)
+    {
+        return FeatureSimpleStateCheckerExtensions.RequireFeatures(item, features);
+    }
+
+    public static ToolbarItem RequireFeatures(
+        this ToolbarItem item,
+        bool requiresAll,
+        params string[] features)
+    {
+        return FeatureSimpleStateCheckerExtensions.RequireFeatures(item, requiresAll, features);
+    }
+
+    public static ToolbarItem RequireGlobalFeatures(
+        this ToolbarItem item,
+        params Type[] features)
+    {
+        return GlobalFeatureSimpleStateCheckerExtensions.RequireGlobalFeatures(item, features);
+    }
+
+    public static ToolbarItem RequireGlobalFeatures(
+        this ToolbarItem item,
+        bool requiresAll,
+        params Type[] features)
+    {
+        return GlobalFeatureSimpleStateCheckerExtensions.RequireGlobalFeatures(item, requiresAll, features);
     }
 }
 
@@ -124,15 +173,18 @@ public class ToolbarManager : IToolbarManager
     protected AbpToolbarOptions Options { get; }
     protected IServiceProvider ServiceProvider { get; }
     protected IPermissionChecker PermissionChecker { get; }
+    protected ISimpleStateCheckerManager<ToolbarItem> SimpleStateCheckerManager { get; }
 
     public ToolbarManager(
         Microsoft.Extensions.Options.IOptions<AbpToolbarOptions> options,
         IServiceProvider serviceProvider,
-        IPermissionChecker permissionChecker)
+        IPermissionChecker permissionChecker,
+        ISimpleStateCheckerManager<ToolbarItem> simpleStateCheckerManager)
     {
         Options = options.Value;
         ServiceProvider = serviceProvider;
         PermissionChecker = permissionChecker;
+        SimpleStateCheckerManager = simpleStateCheckerManager;
     }
 
     public virtual async Task<Toolbar> GetToolbarAsync(string name)
@@ -165,35 +217,9 @@ public class ToolbarManager : IToolbarManager
         return toolbar;
     }
 
-    protected virtual async Task<bool> IsItemAllowedAsync(ToolbarItem item)
+    protected virtual Task<bool> IsItemAllowedAsync(ToolbarItem item)
     {
-        if (item.RequiredPermissions.Count == 0)
-        {
-            return true;
-        }
-
-        if (item.RequireAllPermissions)
-        {
-            foreach (var permission in item.RequiredPermissions)
-            {
-                if (!await PermissionChecker.IsGrantedAsync(permission))
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        foreach (var permission in item.RequiredPermissions)
-        {
-            if (await PermissionChecker.IsGrantedAsync(permission))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return SimpleStateCheckerManager.IsEnabledAsync(item);
     }
 
     private sealed class ToolbarConfigurationContext : IToolbarConfigurationContext

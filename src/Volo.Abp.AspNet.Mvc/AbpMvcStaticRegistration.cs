@@ -10,6 +10,7 @@ using Volo.Abp.AspNet.Mvc.Auditing;
 using Volo.Abp.AspNet.Mvc.Authorization;
 using Volo.Abp.AspNet.Mvc.Controllers;
 using Volo.Abp.AspNet.Mvc.ExceptionHandling;
+using Volo.Abp.AspNet.Mvc.Features;
 using Volo.Abp.AspNet.Mvc.Localization;
 using Volo.Abp.AspNet.Mvc.ObjectExtending;
 using Volo.Abp.AspNet.Mvc.Security.AntiForgery;
@@ -30,7 +31,9 @@ internal sealed class AbpMvcStaticRegistration : IDisposable
     private const int ValidationFilterOrder = -2;
     private const int UnitOfWorkFilterOrder = -1;
     private const int ExceptionFilterOrder = -1;
+    private const int GlobalFeatureFilterOrder = -2;
     private const int AntiForgeryFilterOrder = 0;
+    private const int FeatureFilterOrder = 1;
     private const int ErrorPageFilterOrder = 0;
 
     private static readonly object SyncRoot = new object();
@@ -77,6 +80,8 @@ internal sealed class AbpMvcStaticRegistration : IDisposable
         {
             var controllerFactory = serviceProvider.GetRequiredService<AbpMvcControllerFactory>();
             var authorizeFilter = serviceProvider.GetRequiredService<AbpMvcAuthorizeFilter>();
+            var globalFeatureFilter = serviceProvider.GetRequiredService<AbpMvcGlobalFeatureFilter>();
+            var featureFilter = serviceProvider.GetRequiredService<AbpMvcFeatureFilter>();
             var auditFilter = serviceProvider.GetRequiredService<AbpMvcAuditFilter>();
             var validationFilter = serviceProvider.GetRequiredService<AbpMvcValidationFilter>();
             var uowFilter = serviceProvider.GetRequiredService<AbpMvcUowFilter>();
@@ -87,7 +92,9 @@ internal sealed class AbpMvcStaticRegistration : IDisposable
             var previousControllerFactory = ControllerBuilder.Current.GetControllerFactory();
             ControllerBuilder.Current.SetControllerFactory(controllerFactory);
 
+            AddFilter(globalFeatureFilter, GlobalFeatureFilterOrder);
             AddFilter(authorizeFilter, AuthorizeFilterOrder);
+            AddFilter(featureFilter, FeatureFilterOrder);
             AddFilter(auditFilter, AuditFilterOrder);
             AddFilter(validationFilter, ValidationFilterOrder);
             AddFilter(uowFilter, UnitOfWorkFilterOrder);
@@ -112,6 +119,8 @@ internal sealed class AbpMvcStaticRegistration : IDisposable
                 new object[]
                 {
                     authorizeFilter,
+                    globalFeatureFilter,
+                    featureFilter,
                     auditFilter,
                     validationFilter,
                     uowFilter,
@@ -285,6 +294,8 @@ internal sealed class AbpMvcStaticRegistration : IDisposable
             var abpFilters = GlobalFilters.Filters
                 .Where(filter =>
                     filter.Instance is AbpMvcAuthorizeFilter ||
+                    filter.Instance is AbpMvcFeatureFilter ||
+                    filter.Instance is AbpMvcGlobalFeatureFilter ||
                     filter.Instance is AbpMvcAuditFilter ||
                     filter.Instance is AbpMvcValidationFilter ||
                     filter.Instance is AbpMvcUowFilter ||

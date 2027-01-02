@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using Volo.Abp.Auditing;
 using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.ExceptionHandling;
+using Volo.Abp.Features;
 using Volo.Abp.Uow;
 
 namespace Volo.Abp.AspNet.Mvc.Tests;
@@ -53,6 +54,42 @@ public sealed class ScopedTestDependency : IDisposable
     public void Dispose()
     {
         IsDisposed = true;
+    }
+}
+
+public sealed class FakeFeatureChecker : IFeatureChecker
+{
+    private readonly HashSet<string> _enabled;
+
+    public List<string> CheckedFeatures { get; } = new List<string>();
+
+    public FakeFeatureChecker(params string[] enabled)
+    {
+        _enabled = new HashSet<string>(enabled, StringComparer.OrdinalIgnoreCase);
+    }
+
+    public Task<string?> GetOrNullAsync(string name)
+    {
+        CheckedFeatures.Add(name);
+        return Task.FromResult<string?>(_enabled.Contains(name) ? "true" : null);
+    }
+
+    public Task<bool> IsEnabledAsync(string name)
+    {
+        CheckedFeatures.Add(name);
+        return Task.FromResult(_enabled.Contains(name));
+    }
+
+    public Task<Dictionary<string, bool>> IsEnabledAsync(string[] names)
+    {
+        var result = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        foreach (var name in names)
+        {
+            CheckedFeatures.Add(name);
+            result[name] = _enabled.Contains(name);
+        }
+
+        return Task.FromResult(result);
     }
 }
 
