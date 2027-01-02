@@ -39,6 +39,19 @@ public class AbpConventionalHttpActionSelector : IHttpActionSelector
             actionValue is string requestedAction &&
             !string.IsNullOrWhiteSpace(requestedAction))
         {
+            var namedRouteAction = actions
+                .Where(action =>
+                    action.HttpMethod == requestMethod &&
+                    !string.IsNullOrEmpty(action.RouteName) &&
+                    string.Equals(action.RouteName, requestedAction, StringComparison.OrdinalIgnoreCase))
+                .OrderBy(action => action.Parameters.Count)
+                .FirstOrDefault();
+
+            if (namedRouteAction != null)
+            {
+                return new ConventionalHttpActionDescriptor(conventionalDescriptor, namedRouteAction);
+            }
+
             var normalizedRequestedAction = ConventionalApiControllerRegistry.NormalizeActionName(requestedAction);
             var legacyCandidates = actions
                 .Where(action =>
@@ -59,6 +72,22 @@ public class AbpConventionalHttpActionSelector : IHttpActionSelector
         var hasId = controllerContext.RouteData.Values.TryGetValue("id", out var idValue) &&
                     idValue != null &&
                     idValue != RouteParameter.Optional;
+
+        if (hasId && idValue is string idSegment && !string.IsNullOrWhiteSpace(idSegment))
+        {
+            var namedRouteAction = actions
+                .Where(action =>
+                    action.HttpMethod == requestMethod &&
+                    !string.IsNullOrEmpty(action.RouteName) &&
+                    string.Equals(action.RouteName, idSegment, StringComparison.OrdinalIgnoreCase))
+                .OrderBy(action => action.Parameters.Count)
+                .FirstOrDefault();
+
+            if (namedRouteAction != null)
+            {
+                return new ConventionalHttpActionDescriptor(conventionalDescriptor, namedRouteAction);
+            }
+        }
 
         var candidates = actions
             .Where(action => action.HttpMethod == requestMethod)

@@ -1,0 +1,16 @@
+{
+  "ConnectionStrings": {
+    "Default": "Server=(localdb)\\MSSQLLocalDB;Database=AbpSample;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=true",
+    "Hangfire": "Server=(localdb)\\MSSQLLocalDB;Database=AbpSample;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=true"
+  },
+  "Settings": {
+    "Abp.Mailing.Smtp.Host": "localhost",
+    "Abp.Mailing.Smtp.Port": "25",
+    "Abp.Mailing.Smtp.UserName": "",
+    "Abp.Mailing.Smtp.Password": "",
+    "Abp.Mailing.Smtp.EnableSsl": "false",
+    "Abp.Mailing.Smtp.UseDefaultCredentials": "true",
+    "Abp.Mailing.DefaultFromAddress": "noreply@standardsample.local",
+    "Abp.Mailing.DefaultFromDisplayName": "StandardSample"
+  }
+}

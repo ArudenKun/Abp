@@ -1,0 +1,40 @@
+@model TemplateApp.Controllers.RoleModalModel
+@using Volo.Abp.AspNet.Mvc.ObjectExtending
+<div class="modal fade" id="EditRoleModal" tabindex="-1" aria-labelledby="EditRoleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="EditRoleForm" method="post" data-ajaxForm="false" data-check-form-on-close="true" novalidate>
+                <input type="hidden" name="Id" value="@Model.Role!.Id" />
+                <div class="modal-header">
+                    <h5 class="modal-title" id="EditRoleModalLabel">Edit role</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="EditRoleName" class="form-label">Role name</label>
+                        <input id="EditRoleName" name="Name" class="form-control" value="@Model.Role.Name" required maxlength="256" @(Model.Role.IsStatic ? "readonly" : "") />
+                        @if (Model.Role.IsStatic)
+                        {
+                            <div class="form-text">Static role names can not be changed.</div>
+                        }
+                    </div>
+                    <div class="form-check form-switch mb-2">
+                        <input id="EditRoleIsDefault" name="IsDefault" type="checkbox" class="form-check-input" @(Model.Role.IsDefault ? "checked" : "") />
+                        <label for="EditRoleIsDefault" class="form-check-label">Default role</label>
+                    </div>
+                    <div class="form-check form-switch mb-2">
+                        <input id="EditRoleIsPublic" name="IsPublic" type="checkbox" class="form-check-input" @(Model.Role.IsPublic ? "checked" : "") />
+                        <label for="EditRoleIsPublic" class="form-check-label">Public role</label>
+                    </div>
+                    <div class="abp-extension-properties">
+                        @Html.AbpExtensionProperties("Identity", "Role", Model.Role!, editForm: true)
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

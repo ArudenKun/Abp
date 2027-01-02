@@ -1,0 +1,22 @@
+# Build results
+bin/
+obj/
+.vs/
+
+# Frontend dependencies
+node_modules/
+
+# Local configuration and secrets
+appsettings.Development.json
+appsettings.*.Development.json
+
+# Local runtime data
+App_Data/Logs/
+App_Data/Emails/
+App_Data/blobs/
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates

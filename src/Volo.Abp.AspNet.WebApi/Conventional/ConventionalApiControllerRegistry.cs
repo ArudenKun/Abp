@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Reflection;
+using System.Text;
 using Volo.Abp.Application.Services;
 
 namespace Volo.Abp.AspNet.WebApi.Conventional;
@@ -227,6 +228,8 @@ public sealed class ConventionalApiActionMetadata
 
     public string RouteTemplate { get; }
 
+    public string? RouteName { get; }
+
     public IReadOnlyList<ConventionalApiParameterMetadata> Parameters { get; }
 
     public bool IsProxyScriptingEnabled { get; }
@@ -237,13 +240,15 @@ public sealed class ConventionalApiActionMetadata
         HttpMethod httpMethod,
         string routeTemplate,
         IReadOnlyList<ConventionalApiParameterMetadata> parameters,
-        bool isProxyScriptingEnabled)
+        bool isProxyScriptingEnabled,
+        string? routeName = null)
     {
         Method = method;
         ActionName = actionName;
         NormalizedActionName = ConventionalApiControllerRegistry.NormalizeActionName(actionName);
         HttpMethod = httpMethod;
         RouteTemplate = routeTemplate;
+        RouteName = routeName;
         Parameters = parameters;
         IsProxyScriptingEnabled = isProxyScriptingEnabled;
     }
@@ -411,7 +416,20 @@ public sealed class ConventionalControllerEntry
                 }
             }
 
-            var routeUrl = $"api/{rootPath}/{controllerName}" + (hasPathId ? "/{id}" : "");
+            var normalizedActionName = ConventionalApiControllerRegistry.NormalizeActionName(actionName);
+            var routeName = IsConventionalAction(normalizedActionName, httpMethod, hasPathId)
+                ? null
+                : BuildAuxiliaryRouteName(normalizedActionName);
+            var routeUrl = $"api/{rootPath}/{controllerName}";
+            if (!string.IsNullOrEmpty(routeName))
+            {
+                routeUrl += "/" + routeName;
+            }
+            if (hasPathId)
+            {
+                routeUrl += "/{id}";
+            }
+
             var proxyEnabled = controllerProxyEnabled &&
                 methodRemoteService?.IsMetadataEnabled != false;
 
@@ -421,10 +439,109 @@ public sealed class ConventionalControllerEntry
                 httpMethod,
                 routeUrl,
                 parameters,
-                proxyEnabled
+                proxyEnabled,
+                routeName
             ));
         }
 
         return actions;
+    }
+
+    private static bool IsConventionalAction(
+        string normalizedActionName,
+        HttpMethod httpMethod,
+        bool hasPathId)
+    {
+        var method = httpMethod.Method;
+
+        if (string.Equals(method, "GET", StringComparison.OrdinalIgnoreCase))
+        {
+            return hasPathId
+                ? IsOneOf(normalizedActionName, "Get", "Find")
+                : IsOneOf(normalizedActionName, "GetList", "GetAll", "GetListByInput");
+        }
+
+        if (string.Equals(method, "POST", StringComparison.OrdinalIgnoreCase))
+        {
+            return IsOneOf(normalizedActionName, "Create", "Insert", "Post");
+        }
+
+        if (string.Equals(method, "PUT", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(method, "PATCH", StringComparison.OrdinalIgnoreCase))
+        {
+            return IsOneOf(normalizedActionName, "Update", "Put", "Patch");
+        }
+
+        if (string.Equals(method, "DELETE", StringComparison.OrdinalIgnoreCase))
+        {
+            return IsOneOf(normalizedActionName, "Delete", "Remove");
+        }
+
+        return false;
+    }
+
+    private static bool IsOneOf(string value, params string[] expectedValues)
+    {
+        return expectedValues.Any(expected =>
+            string.Equals(value, expected, StringComparison.OrdinalIgnoreCase)
+        );
+    }
+
+    public static string BuildAuxiliaryRouteName(string normalizedActionName)
+    {
+        var actionName = normalizedActionName;
+
+        if (actionName.Length > "GetList".Length &&
+            actionName.StartsWith("GetList", StringComparison.OrdinalIgnoreCase))
+        {
+            actionName = actionName.Substring("GetList".Length);
+        }
+        else if (actionName.Length > "Get".Length &&
+                 actionName.StartsWith("Get", StringComparison.OrdinalIgnoreCase))
+        {
+            actionName = actionName.Substring("Get".Length);
+        }
+
+        return ToKebabCase(actionName);
+    }
+
+    private static string ToKebabCase(string value)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return string.Empty;
+        }
+
+        var builder = new StringBuilder(value.Length + 8);
+        for (var i = 0; i < value.Length; i++)
+        {
+            var current = value[i];
+            if (current == '_' || current == ' ')
+            {
+                if (builder.Length > 0 && builder[builder.Length - 1] != '-')
+                {
+                    builder.Append('-');
+                }
+                continue;
+            }
+
+            var isUpper = char.IsUpper(current);
+            var previousIsLowerOrDigit = i > 0 &&
+                (char.IsLower(value[i - 1]) || char.IsDigit(value[i - 1]));
+            var nextIsLower = i + 1 < value.Length && char.IsLower(value[i + 1]);
+            var previousIsUpper = i > 0 && char.IsUpper(value[i - 1]);
+
+            if (isUpper &&
+                builder.Length > 0 &&
+                builder[builder.Length - 1] != '-' &&
+                (previousIsLowerOrDigit || (previousIsUpper && nextIsLower)))
+            {
+                builder.Append('-');
+            }
+
+            builder.Append(char.ToLowerInvariant(current));
+        }
+
+        return builder.ToString().Trim('-');
     }
 }

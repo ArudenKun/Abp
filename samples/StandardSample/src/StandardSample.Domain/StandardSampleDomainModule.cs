@@ -1,0 +1,36 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using StandardSample.MultiTenancy;
+using Volo.Abp.AuditLogging;
+using Volo.Abp.Caching;
+using Volo.Abp.Domain;
+using Volo.Abp.Emailing;
+using Volo.Abp.Identity;
+using Volo.Abp.Modularity;
+using Volo.Abp.MultiTenancy;
+using Volo.Abp.PermissionManagement;
+using Volo.Abp.SettingManagement;
+
+namespace StandardSample;
+
+[DependsOn(
+    typeof(StandardSampleDomainSharedModule),
+    typeof(AbpDddDomainModule),
+    typeof(AbpCachingModule),
+    typeof(AbpEmailingModule),
+    typeof(AbpAspNetIdentityModule),
+    typeof(AbpAspNetPermissionManagementModule),
+    typeof(AbpAspNetSettingManagementModule),
+    typeof(AbpAspNetAuditLoggingModule)
+)]
+public class StandardSampleDomainModule : AbpModule
+{
+    public override void ConfigureServices(ServiceConfigurationContext context)
+    {
+        Configure<AbpMultiTenancyOptions>(options =>
+        {
+            options.IsEnabled = MultiTenancyConsts.IsEnabled;
+        });
+
+    }
+}

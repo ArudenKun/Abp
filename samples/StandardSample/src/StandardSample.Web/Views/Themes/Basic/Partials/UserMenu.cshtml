@@ -1,0 +1,41 @@
+@using System
+@using System.Linq
+@using StandardSample
+@using Volo.Abp.AspNet.Mvc.UI.Navigation
+@using Volo.Abp.UI.Navigation
+@{
+    var returnUrl = Request.Url != null ? Request.Url.PathAndQuery : "/";
+    var isAuthenticated = User != null && User.Identity != null && User.Identity.IsAuthenticated;
+    var userName = isAuthenticated ? User.Identity.Name : null;
+    var userMenu = Html.GetUserMenu();
+    var userItems = userMenu.Items
+        .Where(item => !string.IsNullOrWhiteSpace(item.Url))
+        .OrderBy(item => item.Order)
+        .ToList();
+}
+<li class="nav-item">
+    <div class="dropdown">
+        @if (isAuthenticated)
+        {
+            <a class="nav-link dropdown-toggle" href="#" role="button" id="userMenuLink" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                @userName
+            </a>
+            <div class="dropdown-menu border-0 shadow-sm" aria-labelledby="userMenuLink">
+                @foreach (var item in userItems)
+                {
+                    <a class="dropdown-item" id="@item.ElementId" href="@Html.ResolveMenuUrl(item.Url)" target="@item.Target">
+                        @if (!string.IsNullOrWhiteSpace(item.Icon))
+                        {
+                            <i class="@item.Icon"></i>
+                        }
+                        @item.DisplayName
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <a class="nav-link" href="@Url.Action("Login", "Account", new { returnUrl })"><i class="fa fa-sign-in-alt"></i> @L("Login")</a>
+        }
+    </div>
+</li>

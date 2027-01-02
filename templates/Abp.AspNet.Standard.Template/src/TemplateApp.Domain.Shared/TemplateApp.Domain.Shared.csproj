@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>TemplateApp.Domain.Shared</AssemblyName>
+    <RootNamespace>TemplateApp</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.Core" />
+    <PackageReference Include="Volo.Abp.Localization" />
+    <PackageReference Include="Volo.Abp.VirtualFileSystem" />
+    <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" />
+    <PackageReference Include="Volo.Abp.Validation" />
+    <PackageReference Include="Volo.Abp.GlobalFeatures" />
+    <PackageReference Include="Volo.Abp.AuditLogging.Domain.Shared" />
+    <PackageReference Include="Volo.Abp.Identity.Domain.Shared" />
+    <PackageReference Include="Volo.Abp.PermissionManagement.Domain.Shared" />
+    <PackageReference Include="Volo.Abp.SettingManagement.Domain.Shared" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Views\**\*.cshtml" />
+    <Content Remove="Views\**\*.cshtml" />
+    <EmbeddedResource Include="wwwroot\**\*.*" />
+    <Content Remove="wwwroot\**\*.*" />
+    <EmbeddedResource Include="Localization\**\*.json" />
+    <Content Remove="Localization\**\*.json" />
+  </ItemGroup>
+
+</Project>

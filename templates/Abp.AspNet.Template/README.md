@@ -100,6 +100,7 @@ Supported template options:
 
 | Option | Values | Default | Description |
 | --- | --- | --- | --- |
+| `-Template` | `abp-aspnet`, `abp-aspnet-standard` | `abp-aspnet` | Selects this existing template or the strict ABP standard template port. |
 | `-UiTheme` / `--uiTheme` | `basic`, `adminlte` | `basic` | Basic Theme top navigation or AdminLTE 4 sidebar layout. |
 | `-IconPack` / `--iconPack` | `font-awesome`, `bootstrap-icons`, `both` | `font-awesome` | Icon font included by the layouts and used by generated views/scripts. |
 
@@ -128,7 +129,7 @@ The wrapper:
 
 1. validates the namespace-style name,
 2. derives the C#-safe class prefix (`AcmeBookStore`),
-3. installs the local `dotnet new` template from `templates/Abp.AspNet.Template`,
+3. installs the selected local `dotnet new` template (default `templates/Abp.AspNet.Template`; `-Template abp-aspnet-standard` selects `templates/Abp.AspNet.Standard.Template`),
 4. generates the application under `<OutputPath>/<Name>` (or `samples/<Name>` when omitted),
 5. produces linked or standalone output depending on location and `-CopyFramework`,
 6. creates the appropriate local or repository solution entry,
@@ -156,7 +157,7 @@ dotnet new install ./templates/Abp.AspNet.Template --force
 dotnet new abp-aspnet -n Acme.BookStore --safeName AcmeBookStore -o samples/Acme.BookStore
 ```
 
-When invoking `dotnet new` directly, pass `--safeName` whenever the application name contains dots; the wrapper does this for you. Direct invocation does not create the standalone `framework/` snapshot or local solution.
+When invoking `dotnet new` directly, pass `--safeName` whenever the application name contains dots; the wrapper does this for you (using the concatenated `AcmeBookStore` prefix for this template and the CLI-style last segment `BookStore` for `abp-aspnet-standard`). Direct invocation does not create the standalone `framework/` snapshot or local solution.
 
 ## Updating a standalone framework snapshot
 

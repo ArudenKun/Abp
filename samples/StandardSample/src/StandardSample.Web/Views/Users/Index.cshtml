@@ -1,0 +1,32 @@
+@using StandardSample
+@{
+    ViewBag.Title = L("Users");
+}
+<div id="UsersPage" class="card"
+     data-create-modal-url="@Url.Action("CreateModal", "Users")"
+     data-edit-modal-url="@Url.Action("EditModal", "Users")"
+     data-create-script-url="@Url.AbpScriptUrl("~/Views/Users/CreateModal.cshtml.js")"
+     data-edit-script-url="@Url.AbpScriptUrl("~/Views/Users/EditModal.cshtml.js")">
+    <div class="card-header">
+        <div class="row">
+            <div class="col-md-6">
+                <h5 class="m-0">@L("Users")</h5>
+            </div>
+            <div class="col-md-6 text-end">
+                @if (Html.IsGranted("AbpIdentity.Users.Create"))
+                {
+                    <button id="CreateUserButton" type="button" class="btn btn-primary">
+                        <i class="fa fa-plus"></i> @L("NewUser")
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <table id="UsersTable" class="table table-striped table-bordered w-100"></table>
+    </div>
+</div>
+
+@section scripts {
+    @Html.AbpScript("~/Views/Users/Index.cshtml.js")
+}

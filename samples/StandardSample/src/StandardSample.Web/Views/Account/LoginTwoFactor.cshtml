@@ -1,0 +1,26 @@
+@model StandardSample.Controllers.LoginTwoFactorModel
+@using StandardSample
+@{
+    Layout = Html.GetThemeLayout(StandardLayouts.Account);
+    ViewBag.Title = L("Account:TwoFactorVerificationTitle");
+}
+<div class="card shadow-sm rounded mb-3">
+    <div class="card-body px-5">
+        <h5 class="card-title mb-3">@L("Account:TwoFactorVerificationTitle")</h5>
+        <p class="text-muted">@L("Account:TwoFactorVerificationDescription")</p>
+        @using (Html.BeginForm("LoginTwoFactor", "Account", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, null, new { @class = "text-danger" })
+            <div class="mb-3">
+                <label class="form-label" for="Code">@L("Account:Code")</label>
+                @Html.TextBoxFor(m => m.Code, new { @class = "form-control", autocomplete = "one-time-code", autofocus = "autofocus" })
+                @Html.ValidationMessageFor(m => m.Code, null, new { @class = "text-danger" })
+            </div>
+            <button type="submit" class="btn btn-primary w-100">@L("Account:Verify")</button>
+        }
+        <div class="mt-3 small">
+            <a href="@Url.Action("Login", "Account")">@L("Account:BackToLogin")</a>
+        </div>
+    </div>
+</div>

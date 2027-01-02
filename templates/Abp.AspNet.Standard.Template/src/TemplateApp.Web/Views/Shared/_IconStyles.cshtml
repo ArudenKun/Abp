@@ -1,0 +1,13 @@
+@using TemplateApp
+@if (TemplatePrefixTheme.HasFontAwesome)
+{
+    @Html.AbpStyle("~/libs/font-awesome/css/all.min.css")
+}
+@if (TemplatePrefixTheme.HasBootstrapIcons)
+{
+    @Html.AbpStyle("~/libs/bootstrap-icons/font/bootstrap-icons.min.css")
+}
+@if (TemplatePrefixTheme.NeedsFontAwesomeCompatibilityShim)
+{
+    @Html.AbpStyle("~/css/bootstrap-icons-compat.css")
+}

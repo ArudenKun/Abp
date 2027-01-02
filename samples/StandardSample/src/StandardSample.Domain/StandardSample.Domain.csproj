@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>StandardSample.Domain</AssemblyName>
+    <RootNamespace>StandardSample</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\StandardSample.Domain.Shared\StandardSample.Domain.Shared.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet\Volo.Abp.AspNet.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Identity\Volo.Abp.AspNet.Identity.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.PermissionManagement\Volo.Abp.AspNet.PermissionManagement.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.SettingManagement\Volo.Abp.AspNet.SettingManagement.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.AuditLogging\Volo.Abp.AspNet.AuditLogging.csproj" />
+    <PackageReference Include="Volo.Abp.Ddd.Domain" />
+    <PackageReference Include="Volo.Abp.Caching" />
+    <PackageReference Include="Volo.Abp.Emailing" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,24 @@
+@using Volo.Abp.AspNet.Mvc.UI.Alerts
+@{
+    var alerts = Html.GetPageAlerts();
+}
+@if (alerts.Count > 0)
+{
+    <div id="AbpPageAlerts">
+        @foreach (var alert in alerts)
+        {
+            var cssClass = alert.Type.ToBootstrapClass() + (alert.Dismissible ? " alert-dismissible fade show" : string.Empty);
+            <div class="alert @cssClass" role="alert">
+                @if (!string.IsNullOrWhiteSpace(alert.Title))
+                {
+                    <h4 class="alert-heading">@alert.Title</h4>
+                }
+                <div>@alert.Text</div>
+                @if (alert.Dismissible)
+                {
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                }
+            </div>
+        }
+    </div>
+}

@@ -45,6 +45,8 @@ public abstract class AbpDbContext<TDbContext> : DbContext, ITransientDependency
 
     protected Guid? CurrentTenantId => CurrentTenant?.Id;
 
+    Guid? IAbpDataFilterContext.CurrentTenantId => CurrentTenantId;
+
     protected IAuditPropertySetter? AuditPropertySetter => LazyServiceProvider?.LazyGetService<IAuditPropertySetter>();
 
     protected IGuidGenerator? GuidGenerator => LazyServiceProvider?.LazyGetService<IGuidGenerator>();
@@ -109,7 +111,7 @@ public abstract class AbpDbContext<TDbContext> : DbContext, ITransientDependency
         modelBuilder.Filter(
             AbpDataFilterNames.MultiTenant,
             (IMultiTenant entity, Guid? tenantId) => entity.TenantId == tenantId,
-            (AbpDbContext<TDbContext> context) => context.CurrentTenantId
+            (DbContext context) => (context as IAbpDataFilterContext)?.CurrentTenantId
         );
         AbpDataFilterModelBuilderExtensions.EnableDataFilter<IMultiTenant>(
             modelBuilder,

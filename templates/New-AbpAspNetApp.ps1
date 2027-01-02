@@ -4,6 +4,9 @@ param(
 
     [string]$OutputPath,
 
+    [ValidateSet('abp-aspnet', 'abp-aspnet-standard')]
+    [string]$Template = 'abp-aspnet',
+
     [ValidateSet('basic', 'adminlte')]
     [string]$UiTheme = 'basic',
 
@@ -441,11 +444,19 @@ if ($Name -notmatch '^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$') {
     throw "Name '$Name' must be a valid namespace-style name such as 'Acme.BookStore'."
 }
 
-$safeName = $Name.Replace('.', '')
 $scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repoRoot = [System.IO.Path]::GetFullPath((Split-Path -Parent $scriptRoot))
 $repoSrcRoot = Join-Path $repoRoot 'src'
-$templateRoot = Join-Path $scriptRoot 'Abp.AspNet.Template'
+$templateRoot = if ($Template -eq 'abp-aspnet-standard') {
+    Join-Path $scriptRoot 'Abp.AspNet.Standard.Template'
+} else {
+    Join-Path $scriptRoot 'Abp.AspNet.Template'
+}
+$safeName = if ($Template -eq 'abp-aspnet-standard') {
+    ($Name -split '\.')[-1]
+} else {
+    $Name.Replace('.', '')
+}
 
 if (-not $OutputPath) {
     $outputParent = Join-Path $repoRoot 'samples'
@@ -496,9 +507,9 @@ try {
 
     $generateWatch = [System.Diagnostics.Stopwatch]::StartNew()
     Write-Host "Generating '$Name' in '$OutputPath'..."
-    & dotnet new abp-aspnet -n $Name --safeName $safeName --uiTheme $UiTheme --iconPack $IconPack -o $OutputPath
+    & dotnet new $Template -n $Name --safeName $safeName --uiTheme $UiTheme --iconPack $IconPack -o $OutputPath
     if ($LASTEXITCODE -ne 0) {
-        throw "dotnet new abp-aspnet failed."
+        throw "dotnet new $Template failed."
     }
     $generateWatch.Stop()
     Write-Host ("Template install: {0:N1}s, generation: {1:N1}s" -f $templateWatch.Elapsed.TotalSeconds, $generateWatch.Elapsed.TotalSeconds)

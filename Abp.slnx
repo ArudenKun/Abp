@@ -55,4 +55,15 @@
     <Project Path="samples/Abp.AspNet.SampleApp/src/Abp.AspNet.SampleApp.Web/Abp.AspNet.SampleApp.Web.csproj" />
     <Project Path="samples/Abp.AspNet.SampleApp/src/Abp.AspNet.SampleApp.Web.AdminLte/Abp.AspNet.SampleApp.Web.AdminLte.csproj" />
   </Folder>
+  <Folder Name="/samples/StandardSample/">
+    <Project Path="samples/StandardSample/src/StandardSample.Application.Contracts/StandardSample.Application.Contracts.csproj" />
+    <Project Path="samples/StandardSample/src/StandardSample.Application/StandardSample.Application.csproj" />
+    <Project Path="samples/StandardSample/src/StandardSample.DbMigrator/StandardSample.DbMigrator.csproj" />
+    <Project Path="samples/StandardSample/src/StandardSample.Domain.Shared/StandardSample.Domain.Shared.csproj" />
+    <Project Path="samples/StandardSample/src/StandardSample.Domain/StandardSample.Domain.csproj" />
+    <Project Path="samples/StandardSample/src/StandardSample.EntityFramework/StandardSample.EntityFramework.csproj" />
+    <Project Path="samples/StandardSample/src/StandardSample.HttpApi.Client/StandardSample.HttpApi.Client.csproj" />
+    <Project Path="samples/StandardSample/src/StandardSample.HttpApi/StandardSample.HttpApi.csproj" />
+    <Project Path="samples/StandardSample/src/StandardSample.Web/StandardSample.Web.csproj" />
+  </Folder>
 </Solution>

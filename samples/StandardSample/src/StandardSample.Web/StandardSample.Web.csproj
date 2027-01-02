@@ -1,0 +1,58 @@
+<Project Sdk="MSBuild.SDK.SystemWeb/4.0.107">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>StandardSample.Web</AssemblyName>
+    <RootNamespace>StandardSample</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(MSBuildRuntimeType)' == 'Core'">
+    <WebApplicationsTargetPath>$(MSBuildProjectDirectory)\MSBuild\Microsoft.WebApplication.targets</WebApplicationsTargetPath>
+    <MvcBuildViews>false</MvcBuildViews>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\StandardSample.Application.Contracts\StandardSample.Application.Contracts.csproj" />
+    <ProjectReference Include="..\StandardSample.Application\StandardSample.Application.csproj" />
+    <ProjectReference Include="..\StandardSample.EntityFramework\StandardSample.EntityFramework.csproj" />
+    <ProjectReference Include="..\StandardSample.HttpApi\StandardSample.HttpApi.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Mvc\Volo.Abp.AspNet.Mvc.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Serilog\Volo.Abp.AspNet.Serilog.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.WebApi\Volo.Abp.AspNet.WebApi.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Identity.Owin\Volo.Abp.AspNet.Identity.Owin.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Identity.Application\Volo.Abp.AspNet.Identity.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.PermissionManagement.Application\Volo.Abp.AspNet.PermissionManagement.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Identity.EntityFramework\Volo.Abp.AspNet.Identity.EntityFramework.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.Log4Net\Volo.Abp.Log4Net.csproj" />
+    <PackageReference Include="Microsoft.Owin.Host.SystemWeb" />
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Extensions.Hosting" />
+    <PackageReference Include="Serilog.Extensions.Logging" />
+    <PackageReference Include="Serilog.Settings.Configuration" />
+    <PackageReference Include="Serilog.Sinks.Async" />
+    <PackageReference Include="Serilog.Sinks.Console" />
+    <PackageReference Include="Serilog.Sinks.File" />
+    <PackageReference Include="Volo.Abp.Mapperly" />
+    <PackageReference Include="Riok.Mapperly" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Abstractions" />
+    <Reference Include="System.Web.Routing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="wwwroot\**\*" />
+    <Content Include="Views\**\*.js" />
+    <Content Include="appsettings.json" />
+    <Content Include="appsettings.Development.json" Condition="Exists('appsettings.Development.json')" />
+    <Content Include="log4net.config" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Properties\" />
+  </ItemGroup>
+
+</Project>

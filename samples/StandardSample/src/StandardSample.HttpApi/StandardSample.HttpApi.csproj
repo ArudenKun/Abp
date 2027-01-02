@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>StandardSample.HttpApi</AssemblyName>
+    <RootNamespace>StandardSample</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.AuditLogging\Volo.Abp.AspNet.AuditLogging.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.SettingManagement\Volo.Abp.AspNet.SettingManagement.csproj" />
+    <ProjectReference Include="..\StandardSample.Application\StandardSample.Application.csproj" />
+    <ProjectReference Include="..\StandardSample.Application.Contracts\StandardSample.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.WebApi\Volo.Abp.AspNet.WebApi.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Identity.Application\Volo.Abp.AspNet.Identity.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.PermissionManagement.Application\Volo.Abp.AspNet.PermissionManagement.Application.csproj" />
+    <PackageReference Include="Volo.Abp.UI" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,96 @@
+@model TemplateApp.Controllers.AuditLogsPageModel
+@using TemplateApp
+@{
+    ViewBag.Title = L("AuditLogs:Title");
+    var maxResultCount = Model.Input.MaxResultCount;
+    var hasPrev = Model.Input.SkipCount > 0;
+    var hasNext = Model.Input.SkipCount + Model.Items.Count < Model.TotalCount;
+    Func<int, object> routeForPage = skip => new
+    {
+        UserName = Model.Input.UserName,
+        HttpMethod = Model.Input.HttpMethod,
+        Url = Model.Input.Url,
+        HasException = Model.Input.HasException,
+        HttpStatusCode = Model.Input.HttpStatusCode,
+        MaxResultCount = maxResultCount,
+        SkipCount = skip
+    };
+}
+<div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">@L("AuditLogs:Title") <span class="text-muted small">(@Model.TotalCount)</span></h5>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-2 mb-3">
+            <input type="hidden" name="MaxResultCount" value="@maxResultCount" />
+            <div class="col-md-3">
+                <input class="form-control" name="UserName" value="@Model.Input.UserName" placeholder="@(L("AuditLogs:UserName"))" />
+            </div>
+            <div class="col-md-2">
+                <input class="form-control" name="HttpMethod" value="@Model.Input.HttpMethod" placeholder="@(L("AuditLogs:Method"))" />
+            </div>
+            <div class="col-md-3">
+                <input class="form-control" name="Url" value="@Model.Input.Url" placeholder="@(L("AuditLogs:UrlContains"))" />
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" name="HasException">
+                    <option value="">@L("AuditLogs:AnyException")</option>
+                    <option value="true" selected="@(Model.Input.HasException == true ? "selected" : null)">@L("AuditLogs:WithException")</option>
+                    <option value="false" selected="@(Model.Input.HasException == false ? "selected" : null)">@L("AuditLogs:WithoutException")</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary">@L("AuditLogs:Filter")</button>
+            </div>
+        </form>
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>@L("AuditLogs:Actions")</th>
+                        <th>@L("AuditLogs:Time")</th>
+                        <th>@L("AuditLogs:User")</th>
+                        <th>@L("AuditLogs:Method")</th>
+                        <th>@L("AuditLogs:Url")</th>
+                        <th>@L("AuditLogs:Status")</th>
+                        <th>@L("AuditLogs:Duration")</th>
+                        <th>@L("AuditLogs:Exception")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td><a class="btn btn-sm btn-outline-primary" href="@Url.Action("Details", "AuditLogs", new { id = item.Id })">@L("AuditLogs:DetailsButton")</a></td>
+                        <td>@item.ExecutionTime.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                        <td>@item.UserName</td>
+                        <td>@item.HttpMethod</td>
+                        <td class="text-break" style="max-width: 320px;">@item.Url</td>
+                        <td>@item.HttpStatusCode</td>
+                        <td>@item.ExecutionDuration</td>
+                        <td>@(item.HasException ? L("AuditLogs:Yes") : L("AuditLogs:No"))</td>
+                    </tr>
+                }
+                @if (Model.Items.Count == 0)
+                {
+                    <tr><td colspan="8" class="text-center text-muted">@L("AuditLogs:NoRecords")</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <div class="d-flex justify-content-between">
+            @if (hasPrev)
+            {
+                <a class="btn btn-outline-secondary" href="@Url.Action("Index", "AuditLogs", routeForPage(Math.Max(0, Model.Input.SkipCount - maxResultCount)))">@L("AuditLogs:Previous")</a>
+            }
+            else
+            {
+                <span></span>
+            }
+            @if (hasNext)
+            {
+                <a class="btn btn-outline-secondary" href="@Url.Action("Index", "AuditLogs", routeForPage(Model.Input.SkipCount + maxResultCount))">@L("AuditLogs:Next")</a>
+            }
+        </div>
+    </div>
+</div>

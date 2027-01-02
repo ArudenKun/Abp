@@ -1,0 +1,58 @@
+@model StandardSample.Controllers.SettingsPageModel
+@using StandardSample
+@{
+    ViewBag.Title = L("Settings:Title");
+}
+<div class="card shadow-sm mb-4">
+    <div class="card-header"><h5 class="card-title mb-0">@L("Settings:Global")</h5></div>
+    <div class="card-body">
+        <form method="post" action="@Url.Action("Update", "Settings")">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="providerName" value="G" />
+            @for (var i = 0; i < Model.GlobalSettings.Count; i++)
+            {
+                var item = Model.GlobalSettings[i];
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">@item.DisplayName</label>
+                    <div class="small text-muted mb-1">@item.Name - @L("Settings:DefaultValue", item.DefaultValue) @(item.WasOverridden ? "- " + L("Settings:Overridden") : "")</div>
+                    <input type="hidden" name="Settings[@i].Name" value="@item.Name" />
+                    <input type="hidden" name="Settings[@i].CurrentValue" value="@item.CurrentValue" />
+                    <input type="hidden" name="Settings[@i].WasOverridden" value="@item.WasOverridden.ToString().ToLowerInvariant()" />
+                    <input class="form-control" type="text" name="Settings[@i].Value" value="@item.Value" />
+                    <div class="form-check mt-1">
+                        <input class="form-check-input" type="checkbox" name="Settings[@i].Clear" value="true" id="clear_@i" />
+                        <label class="form-check-label small" for="clear_@i">@L("Settings:ResetToDefault")</label>
+                    </div>
+                </div>
+            }
+            <button type="submit" class="btn btn-primary">@L("Settings:SaveGlobal")</button>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header"><h5 class="card-title mb-0">@L("Settings:My")</h5></div>
+    <div class="card-body">
+        <form method="post" action="@Url.Action("Update", "Settings")">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="providerName" value="U" />
+            @for (var i = 0; i < Model.UserSettings.Count; i++)
+            {
+                var item = Model.UserSettings[i];
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">@item.DisplayName</label>
+                    <div class="small text-muted mb-1">@item.Name - @L("Settings:DefaultValue", item.DefaultValue) @(item.WasOverridden ? "- " + L("Settings:Overridden") : "")</div>
+                    <input type="hidden" name="Settings[@i].Name" value="@item.Name" />
+                    <input type="hidden" name="Settings[@i].CurrentValue" value="@item.CurrentValue" />
+                    <input type="hidden" name="Settings[@i].WasOverridden" value="@item.WasOverridden.ToString().ToLowerInvariant()" />
+                    <input class="form-control" type="text" name="Settings[@i].Value" value="@item.Value" />
+                    <div class="form-check mt-1">
+                        <input class="form-check-input" type="checkbox" name="Settings[@i].Clear" value="true" id="clear_user_@i" />
+                        <label class="form-check-label small" for="clear_user_@i">@L("Settings:ResetToDefault")</label>
+                    </div>
+                </div>
+            }
+            <button type="submit" class="btn btn-primary">@L("Settings:SaveUser")</button>
+        </form>
+    </div>
+</div>

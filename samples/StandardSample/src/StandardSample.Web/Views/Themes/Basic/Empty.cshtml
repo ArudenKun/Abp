@@ -1,0 +1,43 @@
+@using StandardSample
+@using Volo.Abp.AspNet.Mvc.UI.LayoutHooks
+@using Volo.Abp.AspNet.Mvc.UI.Theme.Shared
+@using Volo.Abp.AspNet.Mvc.UI.Theming
+@{
+    Layout = null;
+    var branding = Html.GetBranding();
+    var appName = branding.AppName;
+    var pageLayout = Html.GetPageLayout();
+    var pageTitleText = Html.GetPageLayoutTitle(ViewBag.Title as string);
+    var pageTitle = string.IsNullOrWhiteSpace(pageTitleText) ? appName : pageTitleText + " | " + appName;
+    var containerClass = ViewBag.FluidLayout == true ? "container-fluid" : "container";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    @Html.AbpLayoutHook(LayoutHooks.Head.First, StandardLayouts.Empty)
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <link rel="icon" href="@Url.Content("~/abp/themes/basic/favicon.svg")" type="image/svg+xml" />
+    <title>@pageTitle</title>
+    @Html.Partial("_IconStyles")
+    @Html.AbpStyleBundle("EmptyStyles")
+    @Html.AbpWidgetStyles()
+    @RenderSection("styles", false)
+    @Html.AbpLayoutHook(LayoutHooks.Head.Last, StandardLayouts.Empty)
+</head>
+<body class="abp-empty-layout">
+    @Html.AbpLayoutHook(LayoutHooks.Body.First, StandardLayouts.Empty)
+    <div class="@containerClass">
+        @Html.Partial("_PageAlerts")
+        @Html.AbpPageBreadcrumb()
+        @Html.AbpLayoutHook(LayoutHooks.PageContent.First, StandardLayouts.Empty)
+        @RenderBody()
+        @Html.AbpLayoutHook(LayoutHooks.PageContent.Last, StandardLayouts.Empty)
+    </div>
+    @Html.AbpScriptBundle(StandardBundles.Scripts.Global)
+    @Html.AbpWidgetScripts()
+    @RenderSection("scripts", false)
+    @Html.AbpLayoutHook(LayoutHooks.Body.Last, StandardLayouts.Empty)
+</body>
+</html>

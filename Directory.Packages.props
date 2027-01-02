@@ -16,11 +16,13 @@
     <PackageVersion Include="Volo.Abp.Authorization" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.Auditing" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.AuditLogging.Domain" Version="11.0.1" />
+    <PackageVersion Include="Volo.Abp.AuditLogging.Domain.Shared" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.Uow" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.Json.Newtonsoft" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.Minify" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.FileProviders.Physical" Version="11.0.0" />
     <PackageVersion Include="Volo.Abp.Http" Version="11.0.1" />
+    <PackageVersion Include="Volo.Abp.Http.Client" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.AspNetCore.Abstractions" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.Autofac" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.Data" Version="11.0.1" />
@@ -28,6 +30,7 @@
     <PackageVersion Include="Volo.Abp.Ddd.Application" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.Ddd.Application.Contracts" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.ObjectExtending" Version="11.0.1" />
+    <PackageVersion Include="Volo.Abp.UI" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.UI.Navigation" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.AspNetCore.Mvc.Contracts" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.GlobalFeatures" Version="11.0.1" />
@@ -59,6 +62,7 @@
     <PackageVersion Include="Volo.Abp.EventBus" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.Caching" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.SettingManagement.Domain" Version="11.0.1" />
+    <PackageVersion Include="Volo.Abp.SettingManagement.Domain.Shared" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.Features" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.Users.Domain" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.Identity.Domain.Shared" Version="11.0.1" />

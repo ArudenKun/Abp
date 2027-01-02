@@ -1,0 +1,25 @@
+@model TemplateApp.Models.EditAuthorModalModel
+@using TemplateApp
+@using Volo.Abp.AspNet.Mvc.DynamicForms
+<div class="modal fade" id="EditAuthorModal" tabindex="-1" aria-labelledby="EditAuthorModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="EditAuthorForm" action="@Url.Action("EditModal", "Authors", new { id = Model.Id })" method="post" data-check-form-on-close="true" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" value="@Model.Id" />
+                <input type="hidden" name="ConcurrencyStamp" value="@Model.Author.ConcurrencyStamp" />
+                <div class="modal-header">
+                    <h5 class="modal-title" id="EditAuthorModalLabel">@L("Edit")</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L("Close")"></button>
+                </div>
+                <div class="modal-body">
+                    @Html.AbpDynamicFormFields(Model.Author)
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@L("Cancel")</button>
+                    <button type="submit" class="btn btn-primary">@L("Save")</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

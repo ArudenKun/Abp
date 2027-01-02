@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>StandardSample.HttpApi.Client</AssemblyName>
+    <RootNamespace>StandardSample</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\StandardSample.Application.Contracts\StandardSample.Application.Contracts.csproj" />
+    <PackageReference Include="Volo.Abp.Http.Client" />
+  </ItemGroup>
+
+</Project>

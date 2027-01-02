@@ -53,6 +53,28 @@ public class WebApiPipelineTests
     }
 
     [Fact]
+    public async Task Conventional_Auxiliary_Actions_Should_Use_Named_Routes()
+    {
+        using var host = CreateHost();
+
+        var tokenResponse = await host.Client.GetAsync(
+            "http://localhost/api/app/CatalogItem/download-token"
+        );
+        Assert.Equal(HttpStatusCode.OK, tokenResponse.StatusCode);
+        Assert.Contains("token", await tokenResponse.Content.ReadAsStringAsync());
+
+        var excelResponse = await host.Client.GetAsync(
+            "http://localhost/api/app/CatalogItem/as-excel-file?downloadToken=abc"
+        );
+        Assert.Equal(HttpStatusCode.OK, excelResponse.StatusCode);
+
+        var provider = host.ServiceProvider.GetRequiredService<Volo.Abp.AspNet.WebApi.ProxyScripting.AbpWebApiClientProxyScriptProvider>();
+        var script = await provider.GetScriptAsync();
+        Assert.Contains("api/app/CatalogItem/download-token", script);
+        Assert.Contains("api/app/CatalogItem/as-excel-file", script);
+    }
+
+    [Fact]
     public async Task Conventional_AppService_Endpoints_Should_Work_For_Get_And_Post()
     {
         using var host = CreateHost();

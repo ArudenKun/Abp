@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>StandardSample.EntityFramework</AssemblyName>
+    <RootNamespace>StandardSample</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+        <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.AuditLogging\Volo.Abp.AspNet.AuditLogging.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.SettingManagement\Volo.Abp.AspNet.SettingManagement.csproj" />
+<ProjectReference Include="..\StandardSample.Domain\StandardSample.Domain.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.EntityFramework\Volo.Abp.EntityFramework.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Identity.EntityFramework\Volo.Abp.AspNet.Identity.EntityFramework.csproj" />
+    <!-- Sample runtime uses SQL Server. Effort is only used by the automated test projects. -->
+    <!-- <PackageReference Include="Effort.EF6" /> -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Migrations\202612301146588_InitialCreate.resx">
+      <LogicalName>StandardSample.Migrations.InitialCreate.resources</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Migrations\202612310752414_AddAuthors.resx">
+      <LogicalName>StandardSample.Migrations.AddAuthors.resources</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Migrations\202612311913488_AddAuditLogsAndSettings.resx">
+      <LogicalName>StandardSample.Migrations.AddAuditLogsAndSettings.resources</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Migrations\202701011303507_AddResourcePermissionGrants.resx">
+      <LogicalName>StandardSample.Migrations.AddResourcePermissionGrants.resources</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Migrations\202701020534551_DropPermissionGrantAuditColumns.resx">
+      <LogicalName>StandardSample.Migrations.DropPermissionGrantAuditColumns.resources</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>

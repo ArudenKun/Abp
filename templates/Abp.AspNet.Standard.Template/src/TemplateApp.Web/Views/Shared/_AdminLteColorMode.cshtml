@@ -1,0 +1,32 @@
+<script>
+    (function () {
+        try {
+            var stored = null;
+            try { stored = window.localStorage.getItem('lte-theme'); } catch (e) { }
+            if (stored !== 'light' && stored !== 'dark' && stored !== 'auto') {
+                stored = null;
+            }
+
+            var markup = document.documentElement.getAttribute('data-bs-theme');
+            if (markup !== 'light' && markup !== 'dark' && markup !== 'auto') {
+                markup = null;
+            }
+
+            var theme = stored || markup || 'auto';
+            if (theme === 'auto') {
+                theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            if (theme !== 'dark') {
+                theme = 'light';
+            }
+
+            document.documentElement.setAttribute('data-bs-theme', theme);
+            document.documentElement.setAttribute('data-lte-theme-resolved', 'true');
+            document.documentElement.style.colorScheme = theme;
+        } catch (e) { }
+    })();
+</script>
+<style>
+    html[data-bs-theme="dark"] { background-color: #212529; }
+    html[data-bs-theme="light"] { background-color: #ffffff; }
+</style>

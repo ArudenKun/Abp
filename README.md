@@ -28,7 +28,8 @@ src/                                   Reusable net48 framework projects
   Volo.Abp.Log4Net                     Log4Net logging integration
 test/                                  xUnit test projects for the framework modules
 samples/Abp.AspNet.SampleApp/          Full showcase sample (Basic Theme + AdminLTE 4 variant)
-templates/                             `dotnet new abp-aspnet` template and PowerShell generator/tests
+samples/StandardSample/                Sample generated from the strict `abp-aspnet-standard` template
+templates/                             `dotnet new abp-aspnet` and `abp-aspnet-standard` templates, generator and validation scripts
 ```
 
 ### Dependency injection conventions
@@ -74,7 +75,7 @@ Setting `Configure<AbpRequestLocalizationOptions>(options => options.UseRouteBas
 - Provides protected `L(...)`/`Ls(...)` localization helpers on `AbpController` and both `AbpWebViewPage` base classes, with `LocalizationResource`/`LocalizationSourceName` overrides and fallback to `AbpLocalizationOptions.DefaultResourceType`.
 - Provides `/Abp/Languages/Switch` (culture validation, cookie update, culture segment/query-string replacement and local redirect) without requiring a language-switcher UI.
 
-The sample and template enable route-based localization with an English-only language list, so `/en/...` URLs work out of the box; add `LanguageInfo` entries to support more cultures.
+The sample and templates enable route-based localization with English-only language lists for the existing template/sample and the full standard CLI language list for the strict standard template, so `/en/...` URLs work out of the box; add `LanguageInfo` entries to support more cultures.
 
 ## Dynamic Claims and Resource-based Authorization
 
@@ -113,6 +114,8 @@ Generate and validate all template/theme/icon combinations:
 ```powershell
 pwsh -NoProfile -File templates/Test-AbpAspNetTemplate.ps1
 pwsh -NoProfile -File templates/Test-AbpAspNetTemplate.ps1 -Build
+pwsh -NoProfile -File templates/Test-AbpAspNetStandardTemplate.ps1
+pwsh -NoProfile -File templates/Test-AbpAspNetStandardTemplate.ps1 -Build
 ```
 
 Run the sample smoke test against a migrated database (Basic Theme + AdminLTE variant):
@@ -126,16 +129,22 @@ pwsh -NoProfile -File samples/Abp.AspNet.SampleApp/Test-SampleAppSmoke.ps1 -Envi
 
 ## Samples and template
 
-- [Sample application README](samples/Abp.AspNet.SampleApp/README.md) – feature walkthrough, database/migrations, APIs, BlobStoring, Virtual File System, MailKit, Hangfire, RealTime, bundling, widgets, embedded module UI, testing.
-- [Template README](templates/Abp.AspNet.Template/README.md) – generation options (`-UiTheme basic|adminlte`, `-IconPack font-awesome|bootstrap-icons|both`), layered/standalone output, features and verification.
+- [Sample application README](samples/Abp.AspNet.SampleApp/README.md) - feature walkthrough, database/migrations, APIs, BlobStoring, Virtual File System, MailKit, Hangfire, RealTime, bundling, widgets, embedded module UI, testing.
+- [Standard sample README](samples/StandardSample/README.md) - the sample generated from the strict standard port, CRUD/API/excel smoke flow and naming.
+- [Existing template README](templates/Abp.AspNet.Template/README.md) - generation options (`-UiTheme basic|adminlte`, `-IconPack font-awesome|bootstrap-icons|both`), layered/standalone output, features and verification.
+- [Strict standard template README](templates/Abp.AspNet.Standard.Template/README.md) and [parity matrix](templates/Abp.AspNet.Standard.Template/STANDARD_PARITY.md) - ABP CLI 4.0.2 MVC standard template port, platform deviations and JavaScript validation record.
 
 Generate a new application:
 
 ```powershell
+# Existing abp-aspnet template (default)
 pwsh -NoProfile -File templates/New-AbpAspNetApp.ps1 -Name Acme.BookStore -UiTheme adminlte
+
+# Strict ABP standard template port
+pwsh -NoProfile -File templates/New-AbpAspNetApp.ps1 -Name Acme.BookStore -Template abp-aspnet-standard
 ```
 
-The template supports linked in-repository output or standalone output with a copied framework snapshot. See the template README for all options.
+The template supports linked in-repository output or standalone output with a copied framework snapshot. `-Template` accepts `abp-aspnet` (default, preserves the existing template) or `abp-aspnet-standard` (mirrors the CLI standard structure and last-segment naming). See the template READMEs for all options.
 
 ## Configuration and secrets
 

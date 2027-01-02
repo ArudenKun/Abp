@@ -1,0 +1,117 @@
+@using System.Linq
+@using TemplateApp
+@using Volo.Abp.AspNet.Mvc.UI.Navigation
+@using Volo.Abp.Ui.Branding
+@using Volo.Abp.UI.Navigation
+@{
+    var mainMenu = Html.GetMainMenu();
+    var mainItems = mainMenu.Items
+        .Where(item => !string.IsNullOrWhiteSpace(item.Url) || item.Items.Any(child => !string.IsNullOrWhiteSpace(child.Url)))
+        .OrderBy(item => item.Order)
+        .ToList();
+    var branding = Html.GetBranding();
+    var logoUrl = Url.ResolveBrandingUrl(branding.LogoUrl);
+    if (string.IsNullOrWhiteSpace(logoUrl))
+    {
+        logoUrl = Url.Content("~/abp/themes/adminlte/logo.svg");
+    }
+}
+<aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+    <div class="sidebar-brand">
+        <a href="@Url.Content("~/")" class="brand-link">
+            <img src="@logoUrl" class="brand-image" alt="@branding.AppName" />
+            <span class="brand-text fw-light">@branding.AppName</span>
+        </a>
+    </div>
+    <div class="sidebar-wrapper">
+        <nav class="mt-2">
+            <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="navigation" aria-label="Main navigation" data-accordion="false">
+                @foreach (var item in mainItems)
+                {
+                    @Html.Partial("_AdminLteMenuItem", item)
+                }
+            </ul>
+        </nav>
+    </div>
+</aside>
+<script>
+    (function () {
+        var menu = document.querySelector('.sidebar-menu');
+        if (!menu) {
+            return;
+        }
+
+        var baseElement = document.querySelector('base');
+        var baseHref = baseElement ? baseElement.getAttribute('href') : null;
+        var appPath = baseHref || (window.abp && window.abp.appPath ? String(window.abp.appPath) : '/');
+        var storageKey = 'abp.adminlte.sidebar.menuState:' + appPath.toLowerCase();
+
+        function getDirectChildByClass(element, className) {
+            for (var i = 0; i < element.children.length; i++) {
+                if (element.children[i].classList.contains(className)) {
+                    return element.children[i];
+                }
+            }
+            return null;
+        }
+
+        function getGroupTree(group) {
+            return getDirectChildByClass(group, 'nav-treeview');
+        }
+
+        function getGroupLink(group) {
+            return getDirectChildByClass(group, 'nav-link');
+        }
+
+        function getGroupKey(group) {
+            var key = group.getAttribute('data-menu-key');
+            if (key) {
+                return key;
+            }
+
+            if (group.id) {
+                return group.id;
+            }
+
+            var link = getGroupLink(group);
+            return link ? (link.getAttribute('href') || '') : '';
+        }
+
+        var state = {};
+        try {
+            var raw = window.localStorage.getItem(storageKey);
+            if (raw) {
+                var parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    state = parsed;
+                }
+            }
+        } catch (e) {
+            state = {};
+        }
+
+        var groups = menu.querySelectorAll('.nav-item');
+        for (var i = 0; i < groups.length; i++) {
+            var group = groups[i];
+            if (!getGroupTree(group)) {
+                continue;
+            }
+
+            var key = getGroupKey(group);
+            if (!key || !Object.prototype.hasOwnProperty.call(state, key)) {
+                continue;
+            }
+
+            var open = !!state[key];
+            if (group.querySelector('a.nav-link.active')) {
+                open = true;
+            }
+
+            group.classList.toggle('menu-open', open);
+            var link = getGroupLink(group);
+            if (link) {
+                link.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+        }
+    })();
+</script>

@@ -1,0 +1,222 @@
+param(
+    [string]$OutputPath,
+    [switch]$Build,
+    [switch]$KeepOutput
+)
+
+$ErrorActionPreference = 'Stop'
+$scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+$generator = Join-Path $scriptRoot 'New-AbpAspNetApp.ps1'
+$cleanupRoot = $false
+
+if (-not $OutputPath) {
+    $OutputPath = Join-Path ([System.IO.Path]::GetTempPath()) ("AbpStandardTemplateTests_" + [Guid]::NewGuid().ToString('N'))
+    $cleanupRoot = $true
+}
+
+$OutputPath = [System.IO.Path]::GetFullPath($OutputPath)
+if (-not (Test-Path -LiteralPath $OutputPath)) {
+    New-Item -ItemType Directory -Force -Path $OutputPath | Out-Null
+}
+
+function Assert-Condition {
+    param([bool]$Condition, [string]$Message)
+    if (-not $Condition) {
+        throw $Message
+    }
+}
+
+function Assert-PathExists {
+    param([string]$Path)
+    Assert-Condition (Test-Path -LiteralPath $Path) "Expected path to exist: $Path"
+}
+
+function Assert-Contains {
+    param([string]$Content, [string]$Pattern, [string]$Message)
+    Assert-Condition ($Content -match $Pattern) $Message
+}
+
+$combinations = @(
+    @{ Name = 'Acme.StandardBasicFa'; Theme = 'basic'; Icon = 'font-awesome' },
+    @{ Name = 'Acme.StandardBasicBi'; Theme = 'basic'; Icon = 'bootstrap-icons' },
+    @{ Name = 'Acme.StandardBasicBoth'; Theme = 'basic'; Icon = 'both' },
+    @{ Name = 'Acme.StandardAdminFa'; Theme = 'adminlte'; Icon = 'font-awesome' },
+    @{ Name = 'Acme.StandardAdminBi'; Theme = 'adminlte'; Icon = 'bootstrap-icons' },
+    @{ Name = 'Acme.StandardAdminBoth'; Theme = 'adminlte'; Icon = 'both' }
+)
+
+$failures = New-Object 'System.Collections.Generic.List[string]'
+$passed = 0
+$node = Get-Command node -ErrorAction SilentlyContinue
+
+try {
+    foreach ($combination in $combinations) {
+        $name = $combination.Name
+        $theme = $combination.Theme
+        $icon = $combination.Icon
+        Write-Host "Checking $name (template=abp-aspnet-standard, theme=$theme, icons=$icon)..."
+
+        try {
+            & $generator -Name $name -Template 'abp-aspnet-standard' -OutputPath $OutputPath -UiTheme $theme -IconPack $icon -Force -NoBuild 2>&1 | Out-Null
+            if ($LASTEXITCODE -ne 0) {
+                throw "Generator exited with code $LASTEXITCODE."
+            }
+
+            $appRoot = Join-Path $OutputPath $name
+            $safeName = ($name -split '\.')[-1]
+            $srcRoot = Join-Path $appRoot 'src'
+            $webRoot = Join-Path $srcRoot "$name.Web"
+
+            foreach ($projectSuffix in @(
+                'Domain.Shared', 'Domain', 'Application.Contracts', 'Application',
+                'EntityFramework', 'HttpApi', 'HttpApi.Client', 'DbMigrator', 'Web'
+            )) {
+                Assert-PathExists (Join-Path $srcRoot "$name.$projectSuffix")
+            }
+
+            $projectFile = Get-Content (Join-Path $srcRoot "$name.Web\$name.Web.csproj") -Raw
+            Assert-Contains $projectFile '<RootNamespace>' 'Generated Web project does not declare a root namespace.'
+
+            Assert-PathExists (Join-Path $srcRoot "$name.Domain\${safeName}Consts.cs")
+            Assert-PathExists (Join-Path $srcRoot "$name.Domain.Shared\MultiTenancy\MultiTenancyConsts.cs")
+            Assert-PathExists (Join-Path $srcRoot "$name.Domain\Settings\${safeName}Settings.cs")
+            Assert-PathExists (Join-Path $srcRoot "$name.Domain\Settings\${safeName}SettingDefinitionProvider.cs")
+            Assert-PathExists (Join-Path $srcRoot "$name.Domain\${safeName}DataSeederContributor.cs")
+            Assert-PathExists (Join-Path $srcRoot "$name.EntityFramework\EntityFramework\${safeName}DbContext.cs")
+            Assert-PathExists (Join-Path $srcRoot "$name.EntityFramework\EntityFramework\${safeName}EntityFrameworkModule.cs")
+            Assert-PathExists (Join-Path $srcRoot "$name.EntityFramework\EntityFramework\${safeName}EfCoreEntityExtensionMappings.cs")
+            Assert-PathExists (Join-Path $srcRoot "$name.Application.Contracts\Permissions\${safeName}Permissions.cs")
+            Assert-PathExists (Join-Path $srcRoot "$name.Application.Contracts\Permissions\${safeName}PermissionDefinitionProvider.cs")
+            Assert-PathExists (Join-Path $srcRoot "$name.Web\${safeName}WebMappers.cs")
+            Assert-PathExists (Join-Path $srcRoot "$name.Web\Menus\${safeName}Menus.cs")
+
+            $permissions = Get-Content (Join-Path $srcRoot "$name.Application.Contracts\Permissions\${safeName}Permissions.cs") -Raw
+            Assert-Contains $permissions "namespace $name\.Permissions;" 'Permissions are not in the standard Permissions namespace.'
+            Assert-Contains $permissions 'class Books' 'Permissions do not define the standard Books permission group.'
+            Assert-Contains $permissions 'class Authors' 'Permissions do not define the standard Authors permission group.'
+            Assert-Contains $permissions 'GroupName \+ "\.Books"' 'Permissions do not define the standard Books default permission.'
+            Assert-Contains $permissions 'GroupName \+ "\.Authors"' 'Permissions do not define the standard Authors default permission.'
+
+            $bookDto = Get-Content (Join-Path $srcRoot "$name.Application.Contracts\Books\BookDtos.cs") -Raw
+            Assert-Contains $bookDto 'ICrudAppService<' 'IBookAppService does not use the standard ICrudAppService contract.'
+            Assert-Contains $bookDto 'AuditedEntityDto<Guid>' 'BookDto does not use the standard audited DTO base type.'
+
+            $bookAppService = Get-Content (Join-Path $srcRoot "$name.Application\Books\BookAppService.cs") -Raw
+            Assert-Contains $bookAppService 'IRepository<Book, Guid>' 'BookAppService does not use the standard generic repository.'
+            Assert-Contains $bookAppService 'using TemplateApp\.Permissions;|using .*\.Permissions;' 'BookAppService does not import the standard Permissions namespace.'
+
+            $bookEntity = Get-Content (Join-Path $srcRoot "$name.Domain\Books\Book.cs") -Raw
+            Assert-Contains $bookEntity 'FullAuditedAggregateRoot<Guid>' 'Book entity does not retain the net48 full-audited aggregate root.'
+
+            $domainSharedModule = Get-Content (Join-Path $srcRoot "$name.Domain.Shared\${safeName}DomainSharedModule.cs") -Raw
+            Assert-Contains $domainSharedModule 'AbpAuditLoggingDomainSharedModule' 'DomainSharedModule does not depend on AbpAuditLoggingDomainSharedModule.'
+            Assert-Contains $domainSharedModule 'AbpIdentityDomainSharedModule' 'DomainSharedModule does not depend on AbpIdentityDomainSharedModule.'
+            Assert-Contains $domainSharedModule 'AbpPermissionManagementDomainSharedModule' 'DomainSharedModule does not depend on AbpPermissionManagementDomainSharedModule.'
+            Assert-Contains $domainSharedModule 'AbpSettingManagementDomainSharedModule' 'DomainSharedModule does not depend on AbpSettingManagementDomainSharedModule.'
+            Assert-Contains $domainSharedModule 'AbpExceptionLocalizationOptions' 'DomainSharedModule does not configure exception localization.'
+            Assert-Contains $domainSharedModule 'new LanguageInfo\("de-DE"' 'DomainSharedModule does not register standard CLI languages.'
+
+            $domainModule = Get-Content (Join-Path $srcRoot "$name.Domain\${safeName}DomainModule.cs") -Raw
+            Assert-Contains $domainModule 'AbpAspNetIdentityModule' 'DomainModule does not depend on AbpAspNetIdentityModule.'
+            Assert-Contains $domainModule 'AbpAspNetPermissionManagementModule' 'DomainModule does not depend on AbpAspNetPermissionManagementModule.'
+            Assert-Contains $domainModule 'AbpAspNetSettingManagementModule' 'DomainModule does not depend on AbpAspNetSettingManagementModule.'
+            Assert-Contains $domainModule 'AbpAspNetAuditLoggingModule' 'DomainModule does not depend on AbpAspNetAuditLoggingModule.'
+            Assert-Contains $domainModule 'MultiTenancyConsts.IsEnabled' 'DomainModule does not configure multi-tenancy.'
+
+            $contractsModule = Get-Content (Join-Path $srcRoot "$name.Application.Contracts\${safeName}ApplicationContractsModule.cs") -Raw
+            Assert-Contains $contractsModule 'AbpIdentityApplicationContractsModule' 'ApplicationContractsModule does not depend on AbpIdentityApplicationContractsModule.'
+            Assert-Contains $contractsModule 'AbpPermissionManagementApplicationContractsModule' 'ApplicationContractsModule does not depend on AbpPermissionManagementApplicationContractsModule.'
+            Assert-Contains $contractsModule 'DtoExtensions.Configure\(\)' 'ApplicationContractsModule does not configure DTO extensions.'
+
+            $efModule = Get-Content (Join-Path $srcRoot "$name.EntityFramework\EntityFramework\${safeName}EntityFrameworkModule.cs") -Raw
+            Assert-Contains $efModule 'AddAbpDbContext<' 'EntityFrameworkModule does not register the DbContext.'
+            Assert-Contains $efModule 'AddDefaultRepositories\(includeAllEntities: true\)' 'EntityFrameworkModule does not register default repositories.'
+            Assert-Contains $efModule 'EfCoreEntityExtensionMappings.Configure\(\)' 'EntityFrameworkModule does not preconfigure extension mappings.'
+            Assert-Contains $efModule 'EfSettingRepository<' 'EntityFrameworkModule does not register the setting repository.'
+
+            $httpApiModule = Get-Content (Join-Path $srcRoot "$name.HttpApi\${safeName}HttpApiModule.cs") -Raw
+            Assert-Contains $httpApiModule 'ConfigureLocalization\(\)' 'HttpApiModule does not configure localization.'
+            Assert-Contains $httpApiModule 'AbpUiResource' 'HttpApiModule does not inherit the standard AbpUiResource localization base type.'
+
+            $httpApiClientModule = Get-Content (Join-Path $srcRoot "$name.HttpApi.Client\${safeName}HttpApiClientModule.cs") -Raw
+            Assert-Contains $httpApiClientModule 'RemoteServiceName = "Default"' 'HttpApiClientModule does not define the standard remote service name.'
+            Assert-Contains $httpApiClientModule 'AddHttpClientProxies' 'HttpApiClientModule does not register HTTP client proxies.'
+
+            $webModule = Get-Content (Join-Path $webRoot "${safeName}WebModule.cs") -Raw
+            Assert-Contains $webModule 'Configure<AbpBundlingOptions>' 'WebModule does not configure bundling.'
+            Assert-Contains $webModule 'global-scripts.js' 'WebModule does not include the standard global-scripts.js bundle file.'
+            Assert-Contains $webModule 'global-styles.css' 'WebModule does not include the standard global-styles.css bundle file.'
+            Assert-Contains $webModule 'dev-login-helper.js' 'WebModule does not include the standard dev-login-helper.js bundle file.'
+            Assert-Contains $webModule 'Configure<AbpThemingOptions>' 'WebModule does not configure UI themes.'
+
+            $seedContributor = Get-Content (Join-Path $srcRoot "$name.Domain\${safeName}DataSeederContributor.cs") -Raw
+            Assert-Contains $seedContributor 'George Orwell' 'Data seeder contributor does not seed the standard George Orwell author.'
+            Assert-Contains $seedContributor 'Douglas Adams' 'Data seeder contributor does not seed the standard Douglas Adams author.'
+            Assert-Contains $seedContributor '"1984"' 'Data seeder contributor does not seed the standard 1984 book.'
+
+            Assert-PathExists (Join-Path $webRoot 'Views\Books\Index.cshtml.js')
+            Assert-PathExists (Join-Path $webRoot 'Views\Authors\Index.cshtml.js')
+            Assert-PathExists (Join-Path $webRoot 'wwwroot\global-scripts.js')
+            Assert-PathExists (Join-Path $webRoot 'wwwroot\global-styles.css')
+            Assert-PathExists (Join-Path $webRoot 'wwwroot\dev-login-helper.js')
+
+            if ($node) {
+                $jsFiles = Get-ChildItem -LiteralPath $webRoot -Recurse -File -Filter '*.js' |
+                    Where-Object {
+                        $_.FullName -notmatch '\\(node_modules|bin|obj|wwwroot\\libs|wwwroot\\abp)\\'
+                    }
+                foreach ($jsFile in $jsFiles) {
+                    & $node.Source --check $jsFile.FullName | Out-Null
+                    if ($LASTEXITCODE -ne 0) {
+                        throw "JavaScript syntax check failed for $($jsFile.FullName)."
+                    }
+                }
+            }
+
+            $selectedThemeView = if ($theme -eq 'basic') { 'Basic' } else { 'AdminLte' }
+            $unselectedThemeView = if ($theme -eq 'basic') { 'AdminLte' } else { 'Basic' }
+            Assert-PathExists (Join-Path $webRoot "Views\Themes\$selectedThemeView")
+            Assert-Condition (-not (Test-Path (Join-Path $webRoot "Views\Themes\$unselectedThemeView"))) "Unselected theme views remain for $name."
+
+            if ($icon -eq 'font-awesome') {
+                Assert-Condition (-not (Test-Path (Join-Path $webRoot 'wwwroot\libs\bootstrap-icons'))) "Bootstrap Icons lib remains for $name."
+            } elseif ($icon -eq 'bootstrap-icons') {
+                Assert-Condition (-not (Test-Path (Join-Path $webRoot 'wwwroot\libs\font-awesome'))) "Font Awesome lib remains for $name."
+            }
+
+            if ($Build) {
+                $webProject = Get-ChildItem (Join-Path $srcRoot $name.Web) -Filter "$name.Web.csproj" | Select-Object -First 1
+                & dotnet build $webProject.FullName -c Release --nologo -warnaserror | Out-Null
+                if ($LASTEXITCODE -ne 0) {
+                    throw "Build failed for $name."
+                }
+
+                $clientProject = Get-ChildItem (Join-Path $srcRoot $name.HttpApi.Client) -Filter "$name.HttpApi.Client.csproj" | Select-Object -First 1
+                & dotnet build $clientProject.FullName -c Release --nologo -warnaserror | Out-Null
+                if ($LASTEXITCODE -ne 0) {
+                    throw "HttpApi.Client build failed for $name."
+                }
+            }
+
+            Write-Host '  PASS'
+            $passed++
+        } catch {
+            $failures.Add("$name`: $($_.Exception.Message)")
+            Write-Host "  FAIL: $($_.Exception.Message)" -ForegroundColor Red
+        }
+    }
+} finally {
+    if ($cleanupRoot -and -not $KeepOutput -and (Test-Path -LiteralPath $OutputPath)) {
+        Remove-Item -LiteralPath $OutputPath -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+Write-Host ''
+Write-Host "Standard template checks passed: $passed/$($combinations.Count)"
+if ($failures.Count -gt 0) {
+    Write-Host 'Failures:' -ForegroundColor Red
+    foreach ($failure in $failures) {
+        Write-Host " - $failure" -ForegroundColor Red
+    }
+    exit 1
+}

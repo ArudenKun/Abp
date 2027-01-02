@@ -1,0 +1,24 @@
+@{
+    Layout = Html.GetThemeLayout(StandardLayouts.Account);
+    ViewBag.Title = L("Account:ConfirmEmailTitle");
+}
+<div class="card shadow-sm rounded mb-3">
+    <div class="card-body px-5">
+        <h5 class="card-title mb-3">@L("Account:ConfirmEmailTitle")</h5>
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+        else
+        {
+            <p>@L("Account:ConfirmEmailDescription")</p>
+        }
+        @using (Html.BeginForm("ConfirmEmail", "Account", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="userId" value="@ViewBag.UserId" />
+            <input type="hidden" name="token" value="@ViewBag.Token" />
+            <button type="submit" class="btn btn-primary">@L("Account:ConfirmEmail")</button>
+        }
+    </div>
+</div>

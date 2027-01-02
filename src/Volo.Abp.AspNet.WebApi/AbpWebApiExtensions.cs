@@ -81,6 +81,16 @@ public static class AbpWebApiExtensions
                         defaults: new { rootPath, id = RouteParameter.Optional }
                     );
                 }
+
+                var namedActionRouteName = $"AbpConventionalApiAction_{rootPath}";
+                if (!config.Routes.ContainsKey(namedActionRouteName))
+                {
+                    config.Routes.MapHttpRoute(
+                        name: namedActionRouteName,
+                        routeTemplate: $"api/{rootPath}/{{controller}}/{{action}}/{{id}}",
+                        defaults: new { rootPath, id = RouteParameter.Optional }
+                    );
+                }
             }
 
             if (options.EnableLegacyDynamicApiRoute && !config.Routes.ContainsKey("AbpDynamicServiceApi"))

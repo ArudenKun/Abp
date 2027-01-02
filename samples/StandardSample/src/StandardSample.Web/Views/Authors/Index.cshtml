@@ -1,0 +1,34 @@
+@using StandardSample
+@using StandardSample.Permissions
+@{
+    ViewBag.Title = L("Menu:Authors");
+}
+<div id="AuthorsPage" class="card"
+     data-create-modal-url="@Url.Action("CreateModal", "Authors")"
+     data-edit-modal-url="@Url.Action("EditModal", "Authors")">
+    <div class="card-header">
+        <div class="row">
+            <div class="col-md-6">
+                <h5 class="m-0">@L("Menu:Authors")</h5>
+            </div>
+            <div class="col-md-6 text-end">
+                <button id="ExportAuthorsToExcelButton" type="button" class="btn btn-secondary">
+                    <i class="fa fa-download"></i> @L("ExportToExcel")
+                </button>
+                @if (Html.IsGranted(StandardSamplePermissions.Authors.Create))
+                {
+                    <button id="NewAuthorButton" type="button" class="btn btn-primary ms-2">
+                        <i class="fa fa-plus"></i> @L("NewAuthor")
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <table id="AuthorsTable" class="table table-striped table-bordered w-100"></table>
+    </div>
+</div>
+
+@section scripts {
+    @Html.AbpScript("~/Views/Authors/Index.cshtml.js")
+}
