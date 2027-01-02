@@ -2,9 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+using System.IO;
+using System.Text;
 using System.Threading.Tasks;
 using System.Web.Mvc;
 using Volo.Abp;
+using Volo.Abp.Content;
 using Volo.Abp.AspNet.Mvc.Authorization;
 using Volo.Abp.AspNet.Mvc.Controllers;
 using Volo.Abp.AspNet.Security.AntiForgery;
@@ -83,6 +86,30 @@ public class MvcTestController : AbpController
     {
         _state.ActionExecuted = true;
         return Content("simple");
+    }
+
+    [HttpGet]
+    public IRemoteStreamContent RemoteFile()
+    {
+        _state.ActionExecuted = true;
+        return new RemoteStreamContent(
+            new MemoryStream(Encoding.UTF8.GetBytes("remote-file-bytes")),
+            "Report.txt",
+            "text/plain"
+        );
+    }
+
+    [HttpGet]
+    public Task<IRemoteStreamContent> AsyncRemoteFile()
+    {
+        _state.ActionExecuted = true;
+        return Task.FromResult<IRemoteStreamContent>(
+            new RemoteStreamContent(
+                new MemoryStream(Encoding.UTF8.GetBytes("async-remote-file-bytes")),
+                "AsyncReport.txt",
+                "text/plain"
+            )
+        );
     }
 
     public ContentResult LocalizationUrls()

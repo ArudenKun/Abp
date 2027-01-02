@@ -39,7 +39,7 @@ The template mirrors the standard module composition and registrations:
 - Books and Authors CRUD with DataTables (Actions column first), Bootstrap modals posting to MVC controller actions, Dynamic Forms, server-side validation, localized messages/enum labels and permission checks.
 - `BookDto`/`AuthorDto` mirror the standard fields, with the standard route-permission names (`TemplatePrefix.Books.*`, `TemplatePrefix.Authors.*`).
 - Permissions are defined in `TemplateApp.Application.Contracts/Permissions` and grouped under `TemplatePrefix`.
-- Excel export for Books and Authors uses MiniExcel, short-lived download tokens via `GET /api/app/{book|author}/download-token` and attribute-routed download endpoints `GET /api/app/{book|author}/as-excel-file?downloadToken=...`.
+- Excel export for Books and Authors uses MiniExcel and returns the standard `IRemoteStreamContent`/`RemoteStreamContent` (streamed as an attachment by the net48 Web API/MVC result handling), with short-lived download tokens via `GET /api/app/{book|author}/download-token` and download endpoints `GET /api/app/{book|author}/as-excel-file?downloadToken=...`.
 - Seed data contains George Orwell, Douglas Adams, `1984` and `The Hitchhiker's Guide to the Galaxy`; the net48 contributor also seeds the default admin role/user and grants because IdentityDataSeedContributor is not supplied by the ASP.NET Identity 2.2.4 adapter.
 
 ## Standard template JavaScript

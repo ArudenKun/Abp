@@ -26,6 +26,8 @@ internal sealed class FakeResponseState
 
     public StringBuilder Body { get; } = new StringBuilder();
 
+    public MemoryStream OutputStream { get; } = new MemoryStream();
+
     public bool SuppressFormsAuthenticationRedirect { get; set; }
 
     public bool TrySkipIisCustomErrors { get; set; }
@@ -135,9 +137,13 @@ internal static class MvcTestHttpContextFactory
         responseMock
             .SetupGet(r => r.Output)
             .Returns(new StringWriter(state.Body));
+        responseMock
+            .SetupGet(r => r.OutputStream)
+            .Returns(state.OutputStream);
         responseMock.Setup(r => r.Clear()).Callback(() =>
         {
             state.Body.Clear();
+            state.OutputStream.SetLength(0);
             state.Headers.Clear();
             state.Cookies.Clear();
         });

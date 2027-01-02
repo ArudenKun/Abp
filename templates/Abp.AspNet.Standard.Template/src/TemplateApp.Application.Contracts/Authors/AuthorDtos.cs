@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using TemplateApp.Shared;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Application.Services;
+using Volo.Abp.Content;
 using Volo.Abp.Domain.Entities;
 
 namespace TemplateApp.Authors;
@@ -60,7 +61,7 @@ public class AuthorExcelDownloadDto
 public interface IAuthorAppService :
     ICrudAppService<AuthorDto, Guid, PagedAndSortedResultRequestDto, CreateUpdateAuthorDto>
 {
-    Task<byte[]> GetListAsExcelFileAsync(AuthorExcelDownloadDto input);
+    Task<IRemoteStreamContent> GetListAsExcelFileAsync(AuthorExcelDownloadDto input);
 
     Task<DownloadTokenResultDto> GetDownloadTokenAsync();
 }

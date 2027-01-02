@@ -82,6 +82,34 @@ public class MvcPipelineTests
     }
 
     [Fact]
+    public async Task Remote_Stream_Content_Action_Should_Return_File()
+    {
+        using var client = MvcTestClient.Create("MvcTest", "RemoteFile");
+
+        var result = await client.InvokeAsync(OwinTestHelper.CreateContext(path: "/MvcTest/RemoteFile"));
+
+        Assert.Null(result.Exception);
+        Assert.Equal(200, result.Response.StatusCode);
+        Assert.Equal("text/plain", result.Response.ContentType);
+        Assert.Contains("Report.txt", result.Response.Headers["Content-Disposition"]);
+        Assert.Equal("remote-file-bytes", System.Text.Encoding.UTF8.GetString(result.Response.OutputStream.ToArray()));
+    }
+
+    [Fact]
+    public async Task Async_Remote_Stream_Content_Action_Should_Return_File()
+    {
+        using var client = MvcTestClient.Create("MvcTest", "AsyncRemoteFile");
+
+        var result = await client.InvokeAsync(OwinTestHelper.CreateContext(path: "/MvcTest/AsyncRemoteFile"));
+
+        Assert.Null(result.Exception);
+        Assert.Equal(200, result.Response.StatusCode);
+        Assert.Equal("text/plain", result.Response.ContentType);
+        Assert.Contains("AsyncReport.txt", result.Response.Headers["Content-Disposition"]);
+        Assert.Equal("async-remote-file-bytes", System.Text.Encoding.UTF8.GetString(result.Response.OutputStream.ToArray()));
+    }
+
+    [Fact]
     public async Task Plain_Mvc_Controller_Should_Be_Resolved_From_Di()
     {
         using var client = MvcTestClient.Create("PlainMvc", "Simple");

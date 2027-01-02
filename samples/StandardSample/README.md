@@ -30,7 +30,7 @@ Because `StandardSample` has no namespace dots, the generated class prefix is `S
 - API endpoints including:
   - `GET/POST /api/app/book`, `GET/PUT/DELETE /api/app/book/{id}`
   - `GET /api/app/book/author-lookup`, `GET /api/app/book/download-token`
-  - `GET /api/app/book/as-excel-file?downloadToken=...`
+  - `GET /api/app/book/as-excel-file?downloadToken=...` (streams an `IRemoteStreamContent` attachment)
   - corresponding `/api/app/author` endpoints
 - Localization resource `StandardSample` with English plus the standard language list from the template.
 - EF6 Code First migrations and `StandardSample.DbMigrator`, including optional SQL script generation (`--script`).

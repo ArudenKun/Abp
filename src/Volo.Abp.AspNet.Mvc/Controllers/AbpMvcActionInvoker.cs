@@ -3,6 +3,8 @@ using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Web.Mvc;
 using System.Web.Mvc.Async;
+using Volo.Abp.AspNet.Mvc.Results;
+using Volo.Abp.Content;
 
 namespace Volo.Abp.AspNet.Mvc.Controllers;
 
@@ -62,6 +64,19 @@ public class AbpMvcActionInvoker : AsyncControllerActionInvoker
         }
 
         return base.EndInvokeAction(asyncResult);
+    }
+
+    protected override ActionResult CreateActionResult(
+        ControllerContext controllerContext,
+        ActionDescriptor actionDescriptor,
+        object actionReturnValue)
+    {
+        if (actionReturnValue is IRemoteStreamContent remoteStreamContent)
+        {
+            return new AbpRemoteStreamContentResult(remoteStreamContent);
+        }
+
+        return base.CreateActionResult(controllerContext, actionDescriptor, actionReturnValue);
     }
 
     private sealed class SynchronousInvocationResult : IAsyncResult

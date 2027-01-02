@@ -24,6 +24,7 @@ using Volo.Abp.AspNet.Security.AntiForgery;
 using Volo.Abp.Auditing;
 using Volo.Abp.Authorization;
 using Volo.Abp.Authorization.Permissions;
+using Volo.Abp.Content;
 using Volo.Abp.Data;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Features;
@@ -67,6 +68,12 @@ public class WebApiPipelineTests
             "http://localhost/api/app/CatalogItem/as-excel-file?downloadToken=abc"
         );
         Assert.Equal(HttpStatusCode.OK, excelResponse.StatusCode);
+        Assert.Equal("application/vnd.test", excelResponse.Content.Headers.ContentType?.MediaType);
+        Assert.Contains(
+            "Catalog.xlsx",
+            string.Join(";", excelResponse.Content.Headers.GetValues("Content-Disposition"))
+        );
+        Assert.Equal(new byte[] { 1, 2, 3 }, await excelResponse.Content.ReadAsByteArrayAsync());
 
         var provider = host.ServiceProvider.GetRequiredService<Volo.Abp.AspNet.WebApi.ProxyScripting.AbpWebApiClientProxyScriptProvider>();
         var script = await provider.GetScriptAsync();
@@ -1040,8 +1047,14 @@ public class CatalogItemAppService : ApplicationService
 
     public Task<string> GetDownloadTokenAsync() => Task.FromResult("token");
 
-    public Task<byte[]> GetListAsExcelFileAsync(CatalogExportInput input) =>
-        Task.FromResult(new byte[] { 1, 2, 3 });
+    public Task<IRemoteStreamContent> GetListAsExcelFileAsync(CatalogExportInput input) =>
+        Task.FromResult<IRemoteStreamContent>(
+            new RemoteStreamContent(
+                new MemoryStream(new byte[] { 1, 2, 3 }),
+                "Catalog.xlsx",
+                "application/vnd.test"
+            )
+        );
 
     public Task<string> GetAsync(int id) => Task.FromResult($"Catalog-{id}");
 }

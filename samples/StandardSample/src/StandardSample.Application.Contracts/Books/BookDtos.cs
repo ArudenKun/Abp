@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using StandardSample.Shared;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Application.Services;
+using Volo.Abp.Content;
 using Volo.Abp.Domain.Entities;
 
 namespace StandardSample.Books;
@@ -84,7 +85,7 @@ public interface IBookAppService :
 {
     Task<ListResultDto<AuthorLookupDto>> GetAuthorLookupAsync();
 
-    Task<byte[]> GetListAsExcelFileAsync(BookExcelDownloadDto input);
+    Task<IRemoteStreamContent> GetListAsExcelFileAsync(BookExcelDownloadDto input);
 
     Task<DownloadTokenResultDto> GetDownloadTokenAsync();
 }

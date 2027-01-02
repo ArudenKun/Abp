@@ -14,6 +14,7 @@ using Volo.Abp.Application.Dtos;
 using Volo.Abp.Application.Services;
 using Volo.Abp.Authorization;
 using Volo.Abp.Caching;
+using Volo.Abp.Content;
 using Volo.Abp.Domain.Repositories;
 
 namespace TemplateApp.Books;
@@ -136,7 +137,7 @@ public class BookAppService : ApplicationService, IBookAppService
     }
 
     [AllowAnonymous]
-    public virtual async Task<byte[]> GetListAsExcelFileAsync(BookExcelDownloadDto input)
+    public virtual async Task<IRemoteStreamContent> GetListAsExcelFileAsync(BookExcelDownloadDto input)
     {
         var downloadToken = await _excelDownloadTokenCache.GetAsync(input.DownloadToken);
         if (downloadToken == null || input.DownloadToken != downloadToken.Token)
@@ -164,10 +165,14 @@ public class BookAppService : ApplicationService, IBookAppService
             Price = book.Price
         }).ToList();
 
-        using var memoryStream = new MemoryStream();
+        var memoryStream = new MemoryStream();
         await memoryStream.SaveAsAsync(rows);
         memoryStream.Seek(0, SeekOrigin.Begin);
-        return memoryStream.ToArray();
+        return new RemoteStreamContent(
+            memoryStream,
+            "Books.xlsx",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        );
     }
 
     public virtual async Task<DownloadTokenResultDto> GetDownloadTokenAsync()

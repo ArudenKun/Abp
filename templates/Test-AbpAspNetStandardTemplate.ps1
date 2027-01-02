@@ -100,10 +100,14 @@ try {
             $bookDto = Get-Content (Join-Path $srcRoot "$name.Application.Contracts\Books\BookDtos.cs") -Raw
             Assert-Contains $bookDto 'ICrudAppService<' 'IBookAppService does not use the standard ICrudAppService contract.'
             Assert-Contains $bookDto 'AuditedEntityDto<Guid>' 'BookDto does not use the standard audited DTO base type.'
+            Assert-Contains $bookDto 'Task<IRemoteStreamContent> GetListAsExcelFileAsync' 'IBookAppService does not return IRemoteStreamContent for Excel export.'
 
             $bookAppService = Get-Content (Join-Path $srcRoot "$name.Application\Books\BookAppService.cs") -Raw
             Assert-Contains $bookAppService 'IRepository<Book, Guid>' 'BookAppService does not use the standard generic repository.'
             Assert-Contains $bookAppService 'using TemplateApp\.Permissions;|using .*\.Permissions;' 'BookAppService does not import the standard Permissions namespace.'
+            Assert-Contains $bookAppService 'new RemoteStreamContent\(' 'BookAppService does not return RemoteStreamContent for Excel export.'
+            Assert-Contains $bookAppService '"Books\.xlsx"' 'BookAppService does not use the standard Books.xlsx download file name.'
+            Assert-Condition (-not (Test-Path (Join-Path $srcRoot "$name.HttpApi\Controllers\ExcelDownloadControllers.cs"))) 'Generated app still contains the legacy ExcelDownloadController.'
 
             $bookEntity = Get-Content (Join-Path $srcRoot "$name.Domain\Books\Book.cs") -Raw
             Assert-Contains $bookEntity 'FullAuditedAggregateRoot<Guid>' 'Book entity does not retain the net48 full-audited aggregate root.'
