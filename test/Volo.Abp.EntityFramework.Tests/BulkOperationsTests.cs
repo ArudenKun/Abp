@@ -70,6 +70,39 @@ public class ConcurrencyEntity : AggregateRoot<Guid>
     }
 }
 
+public class PlainConcurrencyEntity : Entity<Guid>
+{
+    public string? Name { get; set; }
+
+    public string? ConcurrencyStamp { get; set; }
+
+    public PlainConcurrencyEntity()
+    {
+    }
+
+    public PlainConcurrencyEntity(Guid id, string? name, string? concurrencyStamp = null)
+        : base(id)
+    {
+        Name = name;
+        ConcurrencyStamp = concurrencyStamp;
+    }
+}
+
+public class IgnoredConcurrencyEntity : AggregateRoot<Guid>
+{
+    public string? Name { get; set; }
+
+    public IgnoredConcurrencyEntity()
+    {
+    }
+
+    public IgnoredConcurrencyEntity(Guid id, string? name)
+        : base(id)
+    {
+        Name = name;
+    }
+}
+
 public class BulkIdentityEntity : Entity<int>
 {
     public string? Name { get; set; }
@@ -100,6 +133,10 @@ public class BulkSqlTestDbContext : AbpDbContext<BulkSqlTestDbContext>
 
     public DbSet<ConcurrencyEntity> ConcurrencyEntities { get; set; } = null!;
 
+    public DbSet<PlainConcurrencyEntity> PlainConcurrencyEntities { get; set; } = null!;
+
+    public DbSet<IgnoredConcurrencyEntity> IgnoredConcurrencyEntities { get; set; } = null!;
+
     public BulkSqlTestDbContext(DbConnection connection)
         : base(connection, contextOwnsConnection: true)
     {
@@ -129,6 +166,16 @@ public class BulkSqlTestDbContext : AbpDbContext<BulkSqlTestDbContext>
         concurrencyEntity.ToTable("ConcurrencyEntities");
         concurrencyEntity.HasKey(x => x.Id);
         concurrencyEntity.Property(x => x.Name).HasMaxLength(128);
+
+        var plainConcurrencyEntity = modelBuilder.Entity<PlainConcurrencyEntity>();
+        plainConcurrencyEntity.ToTable("PlainConcurrencyEntities");
+        plainConcurrencyEntity.HasKey(x => x.Id);
+        plainConcurrencyEntity.Property(x => x.Name).HasMaxLength(128);
+
+        var ignoredConcurrencyEntity = modelBuilder.Entity<IgnoredConcurrencyEntity>();
+        ignoredConcurrencyEntity.ToTable("IgnoredConcurrencyEntities");
+        ignoredConcurrencyEntity.HasKey(x => x.Id);
+        ignoredConcurrencyEntity.Ignore(x => x.ConcurrencyStamp);
     }
 }
 
@@ -712,6 +759,45 @@ public class BulkOperationsTests
                 $"SELECT [Name] FROM [dbo].[ConcurrencyEntities] WHERE [Id] = '{id}'"
             )
         );
+
+        // A ConcurrencyStamp property without IHasConcurrencyStamp must not become a token.
+        var plainId = Guid.NewGuid();
+        using (var context = CreateContext(connectionString))
+        {
+            context.PlainConcurrencyEntities.Add(
+                new PlainConcurrencyEntity(plainId, "Plain initial", "plain-stamp")
+            );
+            await context.SaveChangesAsync();
+        }
+
+        using (var first = CreateContext(connectionString))
+        using (var second = CreateContext(connectionString))
+        {
+            var firstEntity = await first.PlainConcurrencyEntities.FindAsync(plainId);
+            var secondEntity = await second.PlainConcurrencyEntities.FindAsync(plainId);
+            Assert.NotNull(firstEntity);
+            Assert.NotNull(secondEntity);
+
+            firstEntity!.Name = "Plain first";
+            await first.SaveChangesAsync();
+            secondEntity!.Name = "Plain second";
+            await second.SaveChangesAsync();
+            Assert.Equal("plain-stamp", secondEntity.ConcurrencyStamp);
+        }
+
+        Assert.Equal(
+            "Plain second",
+            await ExecuteScalarAsync<string>(
+                connectionString,
+                $"SELECT [Name] FROM [dbo].[PlainConcurrencyEntities] WHERE [Id] = '{plainId}'"
+            )
+        );
+
+        // Building the model must skip an explicitly ignored stamp property on a stamped entity.
+        using (var context = CreateContext(connectionString))
+        {
+            Assert.Equal(1, await context.PlainConcurrencyEntities.CountAsync());
+        }
     }
 
     private static BulkSqlTestDbContext CreateContext(string connectionString)
@@ -781,6 +867,11 @@ CREATE TABLE [dbo].[BulkIdentityEntities] (
     [NameLength] AS (LEN([Name])) PERSISTED
 );
 CREATE TABLE [dbo].[ConcurrencyEntities] (
+    [Id] uniqueidentifier NOT NULL PRIMARY KEY,
+    [Name] nvarchar(128) NULL,
+    [ConcurrencyStamp] nvarchar(max) NULL
+);
+CREATE TABLE [dbo].[PlainConcurrencyEntities] (
     [Id] uniqueidentifier NOT NULL PRIMARY KEY,
     [Name] nvarchar(128) NULL,
     [ConcurrencyStamp] nvarchar(max) NULL
