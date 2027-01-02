@@ -169,6 +169,10 @@ try {
             Assert-Contains $efModule 'AddDefaultRepositories\(includeAllEntities: true\)' 'EntityFrameworkModule does not register default repositories.'
             Assert-Contains $efModule 'EfCoreEntityExtensionMappings.Configure\(\)' 'EntityFrameworkModule does not preconfigure extension mappings.'
             Assert-Contains $efModule 'EfSettingRepository<' 'EntityFrameworkModule does not register the setting repository.'
+            Assert-Contains $efModule 'EfIdentityClaimTypeRepository<' 'EntityFrameworkModule does not register the claim type repository.'
+            Assert-Contains $efModule 'EfOrganizationUnitRepository<' 'EntityFrameworkModule does not register the organization unit repository.'
+            Assert-Contains $efModule 'EfIdentitySecurityLogRepository<' 'EntityFrameworkModule does not register the security log repository.'
+            Assert-Contains $efModule 'EfIdentitySessionRepository<' 'EntityFrameworkModule does not register the session repository.'
 
             $httpApiModule = Get-Content (Join-Path $srcRoot "$name.HttpApi\${safeName}HttpApiModule.cs") -Raw
             Assert-Contains $httpApiModule 'ConfigureLocalization\(\)' 'HttpApiModule does not configure localization.'

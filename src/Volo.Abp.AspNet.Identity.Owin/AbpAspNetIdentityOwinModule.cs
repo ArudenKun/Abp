@@ -10,9 +10,12 @@ using Microsoft.Owin.Security.DataProtection;
 using Volo.Abp.AspNet.Hosting;
 using Volo.Abp.AspNet.Owin;
 using Volo.Abp.Caching;
+using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Identity;
+using Volo.Abp.MultiTenancy;
 using Volo.Abp.Security.Claims;
 using Volo.Abp.Modularity;
+using Volo.Abp.Uow;
 
 namespace Volo.Abp.Identity.Owin;
 
@@ -39,9 +42,18 @@ public class AbpAspNetIdentityOwinModule : AbpModule
                 );
             }
 
+            var sessionManager =
+                serviceProvider.GetService<IIdentitySessionRepository>() != null
+                    ? serviceProvider.GetService<IdentitySessionManager>()
+                    : null;
+
             return new IdentitySignInManager(
                 serviceProvider.GetRequiredService<IdentityUserManager>(),
-                owinContext.Authentication
+                owinContext.Authentication,
+                sessionManager,
+                serviceProvider.GetService<IdentitySecurityLogManager>(),
+                serviceProvider.GetService<Volo.Abp.AspNetCore.WebClientInfo.IWebClientInfoProvider>(),
+                serviceProvider.GetService<Volo.Abp.Security.Claims.ICurrentPrincipalAccessor>()
             );
         });
 
@@ -53,7 +65,13 @@ public class AbpAspNetIdentityOwinModule : AbpModule
                     serviceProvider.GetRequiredService<IOptions<AbpIdentityOptions>>(),
                     serviceProvider.GetRequiredService<
                         IDistributedCache<AbpDynamicClaimCacheItem>
-                    >()
+                    >(),
+                    serviceProvider.GetService<IOrganizationUnitRepository>(),
+                    serviceProvider.GetService<
+                        IRepository<IdentityUserOrganizationUnit>
+                    >(),
+                    serviceProvider.GetService<IUnitOfWorkManager>(),
+                    serviceProvider.GetService<ICurrentTenant>()
                 );
 
                 var emailOptions = serviceProvider

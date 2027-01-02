@@ -66,24 +66,19 @@ public static class AbpIdentityOwinAppBuilderExtensions
     {
         return async context =>
         {
-            if (!options.ValidateSecurityStamp || options.SecurityStampValidationInterval <= TimeSpan.Zero)
-            {
-                return;
-            }
-
             var issuedUtc = context.Properties.IssuedUtc;
-            if (issuedUtc.HasValue &&
-                DateTimeOffset.UtcNow - issuedUtc.Value < options.SecurityStampValidationInterval)
-            {
-                return;
-            }
+            var validateSecurityStamp =
+                options.ValidateSecurityStamp &&
+                options.SecurityStampValidationInterval > TimeSpan.Zero &&
+                !(
+                    issuedUtc.HasValue &&
+                    DateTimeOffset.UtcNow - issuedUtc.Value < options.SecurityStampValidationInterval
+                );
 
-            var userIdValue =
-                context.Identity.FindFirst(AbpClaimTypes.UserId)?.Value
-                ?? context.Identity.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (!Guid.TryParse(userIdValue, out var userId))
+            var sessionId = context.Identity.FindFirst(AbpClaimTypes.SessionId)?.Value;
+            var validateSession = options.ValidateSession && !string.IsNullOrWhiteSpace(sessionId);
+            if (!validateSecurityStamp && !validateSession)
             {
-                RejectIdentity(context);
                 return;
             }
 
@@ -95,20 +90,43 @@ public static class AbpIdentityOwinAppBuilderExtensions
 
             using (var scope = serviceProvider.CreateScope())
             {
-                var userManager = scope.ServiceProvider.GetRequiredService<IdentityUserManager>();
-                var user = await userManager.FindByIdAsync(userId);
-                if (user == null || !user.IsActive)
+                if (validateSecurityStamp)
                 {
-                    RejectIdentity(context);
-                    return;
+                    var userIdValue =
+                        context.Identity.FindFirst(AbpClaimTypes.UserId)?.Value
+                        ?? context.Identity.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                    if (!Guid.TryParse(userIdValue, out var userId))
+                    {
+                        RejectIdentity(context);
+                        return;
+                    }
+
+                    var userManager = scope.ServiceProvider.GetRequiredService<IdentityUserManager>();
+                    var user = await userManager.FindByIdAsync(userId);
+                    if (user == null || !user.IsActive)
+                    {
+                        RejectIdentity(context);
+                        return;
+                    }
+
+                    var securityStamp = await userManager.GetSecurityStampAsync(userId);
+                    var claimStamp = context.Identity.FindFirst("AspNet.Identity.SecurityStamp")?.Value;
+                    if (string.IsNullOrEmpty(claimStamp) ||
+                        !string.Equals(claimStamp, securityStamp, StringComparison.Ordinal))
+                    {
+                        RejectIdentity(context);
+                        return;
+                    }
                 }
 
-                var securityStamp = await userManager.GetSecurityStampAsync(userId);
-                var claimStamp = context.Identity.FindFirst("AspNet.Identity.SecurityStamp")?.Value;
-                if (string.IsNullOrEmpty(claimStamp) ||
-                    !string.Equals(claimStamp, securityStamp, StringComparison.Ordinal))
+                if (validateSession)
                 {
-                    RejectIdentity(context);
+                    var sessionChecker = scope.ServiceProvider.GetService<IIdentitySessionChecker>();
+                    if (sessionChecker != null &&
+                        !await sessionChecker.IsValidAsync(sessionId!))
+                    {
+                        RejectIdentity(context);
+                    }
                 }
             }
         };

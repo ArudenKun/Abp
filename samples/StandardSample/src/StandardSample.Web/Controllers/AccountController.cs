@@ -620,9 +620,9 @@ public class AccountController : AbpController
     }
 
     [HttpGet]
-    public ActionResult Logout()
+    public async Task<ActionResult> Logout()
     {
-        _signInManager.SignOut();
+        await _signInManager.SignOutAsync();
         return this.RedirectToAction<HomeController>(c => c.Index());
     }
 

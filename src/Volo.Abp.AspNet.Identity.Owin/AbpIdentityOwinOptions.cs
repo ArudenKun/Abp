@@ -30,4 +30,10 @@ public class AbpIdentityOwinOptions
     /// Security stamp validation interval. Default: 30 minutes.
     /// </summary>
     public TimeSpan SecurityStampValidationInterval { get; set; } = TimeSpan.FromMinutes(30);
+
+    /// <summary>
+    /// Validates that the session referenced by the authentication cookie still exists.
+    /// Default: true.
+    /// </summary>
+    public bool ValidateSession { get; set; } = true;
 }

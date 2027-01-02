@@ -7,6 +7,7 @@ using Volo.Abp.Modularity;
 using Volo.Abp.ObjectExtending;
 using Volo.Abp.ObjectExtending.Modularity;
 using Volo.Abp.Security.Claims;
+using Volo.Abp.SecurityLog;
 using Volo.Abp.Threading;
 
 namespace Volo.Abp.Identity;
@@ -39,6 +40,19 @@ public class AbpAspNetIdentityModule : AbpModule
         services.TryAddTransient<IdentityRoleManager>();
         services.TryAddTransient<IdentityAccountManager>();
         services.TryAddTransient<IdentityDynamicClaimsPrincipalContributor>();
+        services.TryAddTransient<IdentityClaimTypeManager>();
+        services.TryAddTransient<OrganizationUnitManager>();
+        services.TryAddTransient<IdentitySecurityLogManager>();
+        services.TryAddTransient<IdentitySessionManager>();
+        services.TryAddTransient<IIdentitySessionChecker, IdentitySessionChecker>();
+        services.TryAddTransient<IdentityLinkUserManager>();
+        services.TryAddTransient<IdentityUserDelegationManager>();
+        services.TryAddTransient<IdentityUserTokenManager>();
+        services.TryAddTransient<IdentityUserPasskeyManager>();
+        services.TryAddTransient<IdentityUserPasswordHistoryManager>();
+        services.Replace(
+            ServiceDescriptor.Transient<ISecurityLogStore, IdentitySecurityLogStore>()
+        );
 
         services.Configure<AbpIdentityOptions>(_ => { });
         services.Configure<IdentityDynamicClaimsPrincipalContributorCacheOptions>(_ => { });

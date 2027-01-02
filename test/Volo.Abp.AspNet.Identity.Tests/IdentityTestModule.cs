@@ -79,6 +79,15 @@ public class IdentityTestModule : AbpModule
 
         context.Services.AddTransient<IIdentityUserRepository, EfIdentityUserRepository<TestIdentityDbContext>>();
         context.Services.AddTransient<IIdentityRoleRepository, EfIdentityRoleRepository<TestIdentityDbContext>>();
+        context.Services.AddTransient<IIdentityClaimTypeRepository, EfIdentityClaimTypeRepository<TestIdentityDbContext>>();
+        context.Services.AddTransient<IOrganizationUnitRepository, EfOrganizationUnitRepository<TestIdentityDbContext>>();
+        context.Services.AddTransient<IIdentitySecurityLogRepository, EfIdentitySecurityLogRepository<TestIdentityDbContext>>();
+        context.Services.AddTransient<IIdentitySessionRepository, EfIdentitySessionRepository<TestIdentityDbContext>>();
+        context.Services.AddTransient<IIdentityLinkUserRepository, EfIdentityLinkUserRepository<TestIdentityDbContext>>();
+        context.Services.AddTransient<IIdentityUserDelegationRepository, EfIdentityUserDelegationRepository<TestIdentityDbContext>>();
+        context.Services.AddTransient<IIdentityUserPasskeyRepository, EfIdentityUserPasskeyRepository<TestIdentityDbContext>>();
+        context.Services.AddTransient<IIdentityUserPasswordHistoryRepository, EfIdentityUserPasswordHistoryRepository<TestIdentityDbContext>>();
+        context.Services.AddTransient<IIdentityUserTokenRepository, EfIdentityUserTokenRepository<TestIdentityDbContext>>();
         context.Services.AddTransient<IPermissionGrantRepository, EfPermissionGrantRepository<TestIdentityDbContext>>();
         context.Services.AddTransient<IResourcePermissionGrantRepository, EfResourcePermissionGrantRepository<TestIdentityDbContext>>();
         context.Services.AddTransient<IPermissionDefinitionRecordRepository, EfPermissionDefinitionRecordRepository<TestIdentityDbContext>>();

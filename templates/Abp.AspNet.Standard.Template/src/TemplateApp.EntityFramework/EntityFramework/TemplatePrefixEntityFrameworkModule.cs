@@ -35,6 +35,15 @@ public class TemplatePrefixEntityFrameworkModule : AbpModule
 
         context.Services.AddTransient<IIdentityUserRepository, EfIdentityUserRepository<TemplatePrefixDbContext>>();
         context.Services.AddTransient<IIdentityRoleRepository, EfIdentityRoleRepository<TemplatePrefixDbContext>>();
+        context.Services.AddTransient<IIdentityClaimTypeRepository, EfIdentityClaimTypeRepository<TemplatePrefixDbContext>>();
+        context.Services.AddTransient<IOrganizationUnitRepository, EfOrganizationUnitRepository<TemplatePrefixDbContext>>();
+        context.Services.AddTransient<IIdentitySecurityLogRepository, EfIdentitySecurityLogRepository<TemplatePrefixDbContext>>();
+        context.Services.AddTransient<IIdentitySessionRepository, EfIdentitySessionRepository<TemplatePrefixDbContext>>();
+        context.Services.AddTransient<IIdentityLinkUserRepository, EfIdentityLinkUserRepository<TemplatePrefixDbContext>>();
+        context.Services.AddTransient<IIdentityUserDelegationRepository, EfIdentityUserDelegationRepository<TemplatePrefixDbContext>>();
+        context.Services.AddTransient<IIdentityUserPasskeyRepository, EfIdentityUserPasskeyRepository<TemplatePrefixDbContext>>();
+        context.Services.AddTransient<IIdentityUserPasswordHistoryRepository, EfIdentityUserPasswordHistoryRepository<TemplatePrefixDbContext>>();
+        context.Services.AddTransient<IIdentityUserTokenRepository, EfIdentityUserTokenRepository<TemplatePrefixDbContext>>();
         context.Services.AddTransient<IPermissionGrantRepository, EfPermissionGrantRepository<TemplatePrefixDbContext>>();
         context.Services.AddTransient<IResourcePermissionGrantRepository, EfResourcePermissionGrantRepository<TemplatePrefixDbContext>>();
         context.Services.AddTransient<IPermissionDefinitionRecordRepository, EfPermissionDefinitionRecordRepository<TemplatePrefixDbContext>>();

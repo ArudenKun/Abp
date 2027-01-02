@@ -20,6 +20,28 @@ public abstract class AbpIdentityDbContext<TDbContext> : AbpDbContext<TDbContext
 
     public DbSet<IdentityRoleClaim> RoleClaims { get; set; } = null!;
 
+    public DbSet<IdentityClaimType> ClaimTypes { get; set; } = null!;
+
+    public DbSet<OrganizationUnit> OrganizationUnits { get; set; } = null!;
+
+    public DbSet<OrganizationUnitRole> OrganizationUnitRoles { get; set; } = null!;
+
+    public DbSet<IdentityUserOrganizationUnit> UserOrganizationUnits { get; set; } = null!;
+
+    public DbSet<IdentitySecurityLog> SecurityLogs { get; set; } = null!;
+
+    public DbSet<IdentityLinkUser> LinkUsers { get; set; } = null!;
+
+    public DbSet<IdentityUserDelegation> UserDelegations { get; set; } = null!;
+
+    public DbSet<IdentitySession> Sessions { get; set; } = null!;
+
+    public DbSet<IdentityUserPasskey> UserPasskeys { get; set; } = null!;
+
+    public DbSet<IdentityUserPasswordHistory> UserPasswordHistories { get; set; } = null!;
+
+    public DbSet<IdentityUserToken> UserTokens { get; set; } = null!;
+
     public DbSet<PermissionGrant> PermissionGrants { get; set; } = null!;
 
     public DbSet<ResourcePermissionGrant> ResourcePermissionGrants { get; set; } = null!;
@@ -58,6 +80,10 @@ public abstract class AbpIdentityDbContext<TDbContext> : AbpDbContext<TDbContext
         user.Ignore(x => x.Roles);
         user.Ignore(x => x.Claims);
         user.Ignore(x => x.Logins);
+        user.Ignore(x => x.OrganizationUnits);
+        user.Ignore(x => x.Passkeys);
+        user.Ignore(x => x.PasswordHistories);
+        user.Ignore(x => x.Tokens);
         user.Property(x => x.ExtraPropertiesJson).IsRequired().HasColumnName("ExtraProperties");
         user.Property(x => x.ConcurrencyStamp).IsRequired().HasMaxLength(40);
         user.Property(x => x.UserName).IsRequired().HasMaxLength(256);
@@ -132,6 +158,7 @@ public abstract class AbpIdentityDbContext<TDbContext> : AbpDbContext<TDbContext
         var organizationUnit = modelBuilder.Entity<OrganizationUnit>();
         organizationUnit.ToTable("AbpOrganizationUnits");
         organizationUnit.HasKey(x => x.Id);
+        organizationUnit.Ignore(x => x.Roles);
         organizationUnit.Property(x => x.Code).IsRequired().HasMaxLength(95);
         organizationUnit.Property(x => x.DisplayName).IsRequired().HasMaxLength(128);
         organizationUnit.Property(x => x.ExtraPropertiesJson).IsRequired().HasColumnName("ExtraProperties");

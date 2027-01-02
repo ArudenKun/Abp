@@ -83,11 +83,23 @@ public class IdentityUser : FullAuditedAggregateRoot<Guid>, Volo.Abp.Users.IUser
 
     public virtual ICollection<IdentityUserLogin> Logins { get; protected set; }
 
+    public virtual ICollection<IdentityUserOrganizationUnit> OrganizationUnits { get; protected set; }
+
+    public virtual ICollection<IdentityUserPasskey> Passkeys { get; protected set; }
+
+    public virtual ICollection<IdentityUserPasswordHistory> PasswordHistories { get; protected set; }
+
+    public virtual ICollection<IdentityUserToken> Tokens { get; protected set; }
+
     protected IdentityUser()
     {
         Roles = new Collection<IdentityUserRole>();
         Claims = new Collection<IdentityUserClaim>();
         Logins = new Collection<IdentityUserLogin>();
+        OrganizationUnits = new Collection<IdentityUserOrganizationUnit>();
+        Passkeys = new Collection<IdentityUserPasskey>();
+        PasswordHistories = new Collection<IdentityUserPasswordHistory>();
+        Tokens = new Collection<IdentityUserToken>();
     }
 
     public IdentityUser(Guid id, string userName, string email, Guid? tenantId = null)
@@ -106,6 +118,10 @@ public class IdentityUser : FullAuditedAggregateRoot<Guid>, Volo.Abp.Users.IUser
         Roles = new Collection<IdentityUserRole>();
         Claims = new Collection<IdentityUserClaim>();
         Logins = new Collection<IdentityUserLogin>();
+        OrganizationUnits = new Collection<IdentityUserOrganizationUnit>();
+        Passkeys = new Collection<IdentityUserPasskey>();
+        PasswordHistories = new Collection<IdentityUserPasswordHistory>();
+        Tokens = new Collection<IdentityUserToken>();
     }
 
     public virtual void AddRole(Guid roleId)

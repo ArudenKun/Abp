@@ -35,6 +35,15 @@ public class StandardSampleEntityFrameworkModule : AbpModule
 
         context.Services.AddTransient<IIdentityUserRepository, EfIdentityUserRepository<StandardSampleDbContext>>();
         context.Services.AddTransient<IIdentityRoleRepository, EfIdentityRoleRepository<StandardSampleDbContext>>();
+        context.Services.AddTransient<IIdentityClaimTypeRepository, EfIdentityClaimTypeRepository<StandardSampleDbContext>>();
+        context.Services.AddTransient<IOrganizationUnitRepository, EfOrganizationUnitRepository<StandardSampleDbContext>>();
+        context.Services.AddTransient<IIdentitySecurityLogRepository, EfIdentitySecurityLogRepository<StandardSampleDbContext>>();
+        context.Services.AddTransient<IIdentitySessionRepository, EfIdentitySessionRepository<StandardSampleDbContext>>();
+        context.Services.AddTransient<IIdentityLinkUserRepository, EfIdentityLinkUserRepository<StandardSampleDbContext>>();
+        context.Services.AddTransient<IIdentityUserDelegationRepository, EfIdentityUserDelegationRepository<StandardSampleDbContext>>();
+        context.Services.AddTransient<IIdentityUserPasskeyRepository, EfIdentityUserPasskeyRepository<StandardSampleDbContext>>();
+        context.Services.AddTransient<IIdentityUserPasswordHistoryRepository, EfIdentityUserPasswordHistoryRepository<StandardSampleDbContext>>();
+        context.Services.AddTransient<IIdentityUserTokenRepository, EfIdentityUserTokenRepository<StandardSampleDbContext>>();
         context.Services.AddTransient<IPermissionGrantRepository, EfPermissionGrantRepository<StandardSampleDbContext>>();
         context.Services.AddTransient<IResourcePermissionGrantRepository, EfResourcePermissionGrantRepository<StandardSampleDbContext>>();
         context.Services.AddTransient<IPermissionDefinitionRecordRepository, EfPermissionDefinitionRecordRepository<StandardSampleDbContext>>();
