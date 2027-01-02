@@ -1,0 +1,3 @@
+@using TemplateApp
+@model string
+<a class="nav-link" role="button" href="@Url.Action("Login", "Account", new { returnUrl = Model })"><i class="@(TemplatePrefixTheme.Icon("signIn"))"></i> @L("Login")</a>

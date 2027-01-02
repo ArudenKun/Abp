@@ -20,7 +20,7 @@ using Volo.Abp.Domain.Repositories;
 namespace StandardSample.Books;
 
 [Authorize(StandardSamplePermissions.Books.Default)]
-public class BookAppService : ApplicationService, IBookAppService
+public class BookAppService : StandardSampleAppService, IBookAppService
 {
     private readonly IRepository<Book, Guid> _bookRepository;
     private readonly IRepository<Author, Guid> _authorRepository;

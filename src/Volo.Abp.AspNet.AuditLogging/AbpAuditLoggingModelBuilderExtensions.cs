@@ -57,5 +57,10 @@ public static class AbpAuditLoggingModelBuilderExtensions
         propertyChange.HasKey(x => x.Id);
         propertyChange.Property(x => x.PropertyName).HasMaxLength(256);
         propertyChange.Property(x => x.PropertyTypeFullName).HasMaxLength(512);
+
+        var excelFile = modelBuilder.Entity<AuditLogExcelFile>();
+        excelFile.ToTable("AbpAuditLogExcelFiles");
+        excelFile.HasKey(x => x.Id);
+        excelFile.Property(x => x.FileName).IsRequired().HasMaxLength(256);
     }
 }

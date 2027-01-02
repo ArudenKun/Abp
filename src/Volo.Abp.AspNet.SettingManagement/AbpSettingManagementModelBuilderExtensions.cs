@@ -19,7 +19,7 @@ public static class AbpSettingManagementModelBuilderExtensions
         setting.HasIndex(x => new { x.Name, x.ProviderName, x.ProviderKey }).IsUnique();
 
         var definition = modelBuilder.Entity<SettingDefinitionRecord>();
-        definition.ToTable("AbpSettingDefinitionRecords");
+        definition.ToTable("AbpSettingDefinitions");
         definition.HasKey(x => x.Id);
         definition.Ignore(x => x.ExtraProperties);
         definition.Property(x => x.Name).IsRequired().HasMaxLength(256);

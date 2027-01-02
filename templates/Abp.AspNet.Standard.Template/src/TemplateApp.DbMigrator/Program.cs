@@ -6,6 +6,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Serilog;
+using TemplateApp.Data;
 using Volo.Abp;
 using Volo.Abp.AspNet.Hosting;
 using Volo.Abp.Data;
@@ -91,12 +92,9 @@ public static class Program
                 }
             }
 
-            Log.Information("Applying EF6 database migrations...");
-            await migrator.MigrateAsync();
-
-            Log.Information("Seeding sample data...");
-            var seeder = application.ServiceProvider.GetRequiredService<IDataSeeder>();
-            await seeder.SeedAsync(new DataSeedContext());
+            Log.Information("Applying EF6 database migrations and seeding data...");
+            var migrationService = application.ServiceProvider.GetRequiredService<TemplatePrefixDbMigrationService>();
+            await migrationService.MigrateAsync();
 
             Log.Information("DbMigrator completed successfully.");
             return 0;

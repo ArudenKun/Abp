@@ -26,6 +26,8 @@ public class StandardSampleDbContext : AbpIdentityDbContext<StandardSampleDbCont
 
     public DbSet<EntityPropertyChange> EntityPropertyChanges { get; set; } = null!;
 
+    public DbSet<AuditLogExcelFile> AuditLogExcelFiles { get; set; } = null!;
+
     public DbSet<Setting> Settings { get; set; } = null!;
 
     protected override void OnModelCreating(DbModelBuilder modelBuilder)
@@ -39,16 +41,18 @@ public class StandardSampleDbContext : AbpIdentityDbContext<StandardSampleDbCont
         modelBuilder.ConfigureBackgroundJobs();
 
         var author = modelBuilder.Entity<Author>();
-        author.ToTable("Authors");
+        author.ToTable(StandardSampleConsts.DbTablePrefix + "Authors", StandardSampleConsts.DbSchema);
         author.HasKey(x => x.Id);
-        author.Property(x => x.Name).IsRequired().HasMaxLength(64);
-        author.Property(x => x.ShortBio).HasMaxLength(256);
+        author.Property(x => x.Name).IsRequired().HasMaxLength(AuthorConsts.MaxNameLength);
+        author.Property(x => x.ShortBio).HasMaxLength(AuthorConsts.MaxShortBioLength);
+        author.Property(x => x.ExtraPropertiesJson).HasColumnName("ExtraProperties");
 
         var book = modelBuilder.Entity<Book>();
-        book.ToTable("Books");
+        book.ToTable(StandardSampleConsts.DbTablePrefix + "Books", StandardSampleConsts.DbSchema);
         book.HasKey(x => x.Id);
         book.Property(x => x.Name).IsRequired().HasMaxLength(128);
         book.Property(x => x.AuthorId).IsRequired();
+        book.Property(x => x.ExtraPropertiesJson).HasColumnName("ExtraProperties");
         book.HasIndex(x => x.AuthorId);
     }
 

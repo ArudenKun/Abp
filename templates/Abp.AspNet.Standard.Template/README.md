@@ -41,6 +41,7 @@ The template mirrors the standard module composition and registrations:
 - Permissions are defined in `TemplateApp.Application.Contracts/Permissions` and grouped under `TemplatePrefix`.
 - Excel export for Books and Authors uses MiniExcel and returns the standard `IRemoteStreamContent`/`RemoteStreamContent` (streamed as an attachment by the net48 Web API/MVC result handling), with short-lived download tokens via `GET /api/app/{book|author}/download-token` and download endpoints `GET /api/app/{book|author}/as-excel-file?downloadToken=...`.
 - Seed data contains George Orwell, Douglas Adams, `1984` and `The Hitchhiker's Guide to the Galaxy`; the net48 contributor also seeds the default admin role/user and grants because IdentityDataSeedContributor is not supplied by the ASP.NET Identity 2.2.4 adapter.
+- Standard schema names/constants: `AppAuthors`/`AppBooks` via `TemplatePrefixConsts.DbTablePrefix`, `AbpSettingDefinitions`, and `ExtraProperties` columns backed by the EF6 serialized extra-properties property.
 
 ## Standard template JavaScript
 

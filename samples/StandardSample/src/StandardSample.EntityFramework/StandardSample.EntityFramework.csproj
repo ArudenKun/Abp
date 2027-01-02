@@ -42,6 +42,12 @@
     <EmbeddedResource Update="Migrations\202701021221361_AddStandardParityTables.resx">
       <LogicalName>StandardSample.Migrations.AddStandardParityTables.resources</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Update="Migrations\202701021307363_AlignStandardSchemaNames.resx">
+      <LogicalName>StandardSample.Migrations.AlignStandardSchemaNames.resources</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Migrations\202701021310198_AddAuditLogExcelFiles.resx">
+      <LogicalName>StandardSample.Migrations.AddAuditLogExcelFiles.resources</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
 
 </Project>

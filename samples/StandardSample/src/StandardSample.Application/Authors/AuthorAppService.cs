@@ -19,7 +19,7 @@ using Volo.Abp.Domain.Repositories;
 namespace StandardSample.Authors;
 
 [Authorize(StandardSamplePermissions.Authors.Default)]
-public class AuthorAppService : ApplicationService, IAuthorAppService
+public class AuthorAppService : StandardSampleAppService, IAuthorAppService
 {
     private readonly IRepository<Author, Guid> _authorRepository;
     private readonly IDistributedCache<AuthorExcelDownloadTokenCacheItem, string> _excelDownloadTokenCache;

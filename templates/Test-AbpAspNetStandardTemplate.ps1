@@ -82,6 +82,15 @@ try {
             Assert-PathExists (Join-Path $srcRoot "$name.Domain\Settings\${safeName}Settings.cs")
             Assert-PathExists (Join-Path $srcRoot "$name.Domain\Settings\${safeName}SettingDefinitionProvider.cs")
             Assert-PathExists (Join-Path $srcRoot "$name.Domain\${safeName}DataSeederContributor.cs")
+            Assert-PathExists (Join-Path $srcRoot "$name.Domain.Shared\Authors\AuthorConsts.cs")
+            Assert-PathExists (Join-Path $srcRoot "$name.Domain\Data\I${safeName}DbSchemaMigrator.cs")
+            Assert-PathExists (Join-Path $srcRoot "$name.Domain\Data\${safeName}DbMigrationService.cs")
+            Assert-PathExists (Join-Path $srcRoot "$name.Domain\Identity\ChangeIdentityPasswordPolicySettingDefinitionProvider.cs")
+            Assert-PathExists (Join-Path $srcRoot "$name.Application\${safeName}AppService.cs")
+            Assert-PathExists (Join-Path $srcRoot "$name.HttpApi\Controllers\${safeName}Controller.cs")
+            Assert-PathExists (Join-Path $srcRoot "$name.HttpApi\Models\Test\TestModel.cs")
+            Assert-PathExists (Join-Path $srcRoot "$name.Web\HealthChecks\${safeName}DatabaseCheck.cs")
+            Assert-PathExists (Join-Path $srcRoot "$name.EntityFramework\EntityFramework\EntityFramework${safeName}DbSchemaMigrator.cs")
             Assert-PathExists (Join-Path $srcRoot "$name.EntityFramework\EntityFramework\${safeName}DbContext.cs")
             Assert-PathExists (Join-Path $srcRoot "$name.EntityFramework\EntityFramework\${safeName}EntityFrameworkModule.cs")
             Assert-PathExists (Join-Path $srcRoot "$name.EntityFramework\EntityFramework\${safeName}EfCoreEntityExtensionMappings.cs")
@@ -111,6 +120,18 @@ try {
 
             $bookEntity = Get-Content (Join-Path $srcRoot "$name.Domain\Books\Book.cs") -Raw
             Assert-Contains $bookEntity 'FullAuditedAggregateRoot<Guid>' 'Book entity does not retain the net48 full-audited aggregate root.'
+
+            $dbContext = Get-Content (Join-Path $srcRoot "$name.EntityFramework\EntityFramework\${safeName}DbContext.cs") -Raw
+            Assert-Contains $dbContext 'DbTablePrefix \+ "Authors"' 'DbContext does not use Consts.DbTablePrefix for Authors.'
+            Assert-Contains $dbContext 'DbTablePrefix \+ "Books"' 'DbContext does not use Consts.DbTablePrefix for Books.'
+            Assert-Contains $dbContext 'HasColumnName\("ExtraProperties"\)' 'DbContext does not map the ExtraProperties column name.'
+
+            $alignMigration = Get-Content (Join-Path $srcRoot "$name.EntityFramework\Migrations\202701021307363_AlignStandardSchemaNames.cs") -Raw
+            Assert-Contains $alignMigration 'newName: "AppAuthors"' 'Align migration does not rename Authors to AppAuthors.'
+            Assert-Contains $alignMigration 'newName: "AppBooks"' 'Align migration does not rename Books to AppBooks.'
+            Assert-Contains $alignMigration 'newName: "AbpSettingDefinitions"' 'Align migration does not rename setting definitions to AbpSettingDefinitions.'
+            Assert-Contains $alignMigration 'newName: "ExtraProperties"' 'Align migration does not rename ExtraPropertiesJson to ExtraProperties.'
+            Assert-PathExists (Join-Path $srcRoot "$name.EntityFramework\Migrations\202701021310198_AddAuditLogExcelFiles.cs")
 
             $domainSharedModule = Get-Content (Join-Path $srcRoot "$name.Domain.Shared\${safeName}DomainSharedModule.cs") -Raw
             Assert-Contains $domainSharedModule 'AbpAuditLoggingDomainSharedModule' 'DomainSharedModule does not depend on AbpAuditLoggingDomainSharedModule.'

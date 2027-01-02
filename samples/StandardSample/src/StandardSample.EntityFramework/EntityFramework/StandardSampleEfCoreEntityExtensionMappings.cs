@@ -13,8 +13,9 @@ public static class StandardSampleEfCoreEntityExtensionMappings
 
         OneTimeRunner.Run(() =>
         {
-            // EF6 stores extra properties in the ExtraPropertiesJson column instead of
-            // mapping individual properties with EF Core's MapEfCoreProperty APIs.
+            // EF6 serializes the ExtraProperties dictionary through the ExtraPropertiesJson
+            // backing property, mapped to the ExtraProperties database column. Individual
+            // extra properties are not mapped with EF Core's MapEfCoreProperty APIs.
         });
     }
 }

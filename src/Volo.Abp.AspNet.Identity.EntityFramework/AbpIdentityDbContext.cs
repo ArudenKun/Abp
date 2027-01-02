@@ -58,6 +58,7 @@ public abstract class AbpIdentityDbContext<TDbContext> : AbpDbContext<TDbContext
         user.Ignore(x => x.Roles);
         user.Ignore(x => x.Claims);
         user.Ignore(x => x.Logins);
+        user.Property(x => x.ExtraPropertiesJson).HasColumnName("ExtraProperties");
         user.Property(x => x.UserName).IsRequired().HasMaxLength(256);
         user.Property(x => x.NormalizedUserName).IsRequired().HasMaxLength(256);
         user.Property(x => x.Email).IsRequired().HasMaxLength(256);
@@ -74,6 +75,7 @@ public abstract class AbpIdentityDbContext<TDbContext> : AbpDbContext<TDbContext
         role.ToTable("AbpRoles");
         role.HasKey(x => x.Id);
         role.Ignore(x => x.Claims);
+        role.Property(x => x.ExtraPropertiesJson).HasColumnName("ExtraProperties");
         role.Property(x => x.Name).IsRequired().HasMaxLength(256);
         role.Property(x => x.NormalizedName).IsRequired().HasMaxLength(256);
         role.HasIndex(x => x.NormalizedName).IsUnique();

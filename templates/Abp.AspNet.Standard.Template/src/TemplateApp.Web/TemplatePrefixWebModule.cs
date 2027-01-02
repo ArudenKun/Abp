@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using TemplateApp.EntityFramework;
 using TemplateApp.Menus;
+using TemplateApp.Web.HealthChecks;
 using Volo.Abp;
 using Volo.Abp.AspNet.Bundling;
 using Volo.Abp.AspNet.Hosting;
@@ -83,6 +84,8 @@ public class TemplatePrefixWebModule : AbpModule
             options.ErrorViewUrls["404"] = "~/Views/Shared/NotFound.cshtml";
             options.ErrorViewUrls["500"] = "~/Views/Shared/Error.cshtml";
         });
+
+        context.Services.AddTemplatePrefixHealthChecks();
 
         Configure<AbpThemingOptions>(options =>
         {
