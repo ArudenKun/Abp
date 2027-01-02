@@ -11,7 +11,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Volo.Abp.AspNet.Owin\Volo.Abp.AspNet.Owin.csproj" />
     <PackageReference Include="Serilog" />
-    <PackageReference Include="Serilog.Extensions.Logging" />
+    <PackageReference Include="Serilog.Extensions.Hosting" />
   </ItemGroup>
 
 </Project>

@@ -4,14 +4,12 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Volo.Abp.AspNet.Bundling;
 using Volo.Abp.AspNet.Mvc.ApplicationConfigurations;
-using Volo.Abp.AspNet.Mvc.ApplicationConfigurations.ObjectExtending;
 using Volo.Abp.AspNet.Mvc.Auditing;
 using Volo.Abp.AspNet.Mvc.Authorization;
 using Volo.Abp.AspNet.Mvc.Controllers;
 using Volo.Abp.AspNet.Mvc.DependencyInjection;
 using Volo.Abp.AspNet.Mvc.ExceptionHandling;
 using Volo.Abp.AspNet.Mvc.Features;
-using Volo.Abp.AspNet.Mvc.Localization;
 using Volo.Abp.AspNet.Mvc.Security.AntiForgery;
 using Volo.Abp.AspNet.Mvc.UI;
 using Volo.Abp.AspNet.Mvc.UI.Alerts;
@@ -101,7 +99,6 @@ public class AbpAspNetMvcModule : AbpModule
         services.TryAddTransient<IToolbarManager, ToolbarManager>();
         services.TryAddTransient<ILayoutHookManager, LayoutHookManager>();
         services.TryAddScoped<IPageWidgetManager, PageWidgetManager>();
-        services.TryAddTransient<IWidgetManager, WidgetManager>();
         services.TryAddSingleton<AbpVirtualFileAssetResolver>();
         services.TryAddTransient<AbpVirtualFilesMiddleware>();
         services.TryAddTransient<AbpGlobalAssetsBuilder>();
@@ -114,14 +111,8 @@ public class AbpAspNetMvcModule : AbpModule
                 )
             )
         );
-        services.TryAddTransient<IAbpMvcModelStateValidator, AbpMvcModelStateValidator>();
         services.TryAddTransient<AbpApplicationConfigurationScriptBuilder>();
         services.TryAddTransient<AbpApplicationLocalizationScriptBuilder>();
-        services.TryAddEnumerable(
-            ServiceDescriptor.Transient<IMenuItemUrlProvider, AbpCultureMenuItemUrlProvider>()
-        );
-        services.TryAddSingleton<IExtensionPropertyAttributeDtoFactory, ExtensionPropertyAttributeDtoFactory>();
-        services.TryAddSingleton<ICachedObjectExtensionsDtoService, CachedObjectExtensionsDtoService>();
         services.TryAddTransient<IMultiTenantUrlProvider, MultiTenantUrlProvider>();
         services.TryAddTransient<IAppUrlProvider, AppUrlProvider>();
 

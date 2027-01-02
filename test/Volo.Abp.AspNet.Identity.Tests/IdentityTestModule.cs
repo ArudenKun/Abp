@@ -75,6 +75,5 @@ public class IdentityTestModule : AbpModule
         context.Services.AddTransient<IIdentityRoleRepository, EfIdentityRoleRepository<TestIdentityDbContext>>();
         context.Services.AddTransient<IPermissionGrantRepository, EfPermissionGrantRepository<TestIdentityDbContext>>();
         context.Services.AddTransient<IResourcePermissionGrantRepository, EfResourcePermissionGrantRepository<TestIdentityDbContext>>();
-        context.Services.AddTransient<IPermissionDefinitionProvider, TestPermissionDefinitionProvider>();
     }
 }

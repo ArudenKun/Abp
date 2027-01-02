@@ -2,7 +2,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Volo.Abp.AspNet;
 using Volo.Abp.Application;
-using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.Modularity;
 using Volo.Abp.Settings;
 
@@ -17,11 +16,8 @@ public class AbpAspNetSettingManagementModule : AbpModule
 {
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
-        context.Services.AddTransient<IPermissionDefinitionProvider, SettingManagementPermissionDefinitionProvider>();
-        context.Services.TryAddTransient<ISettingManagementStore, SettingManagementStore>();
-        context.Services.TryAddTransient<ISettingStore, SettingStore>();
         context.Services.Replace(
-            ServiceDescriptor.Transient<IDynamicSettingDefinitionStore, NullDynamicSettingDefinitionStore>()
+            ServiceDescriptor.Singleton<IDynamicSettingDefinitionStore, NullDynamicSettingDefinitionStore>()
         );
 
         Configure<SettingManagementOptions>(options =>

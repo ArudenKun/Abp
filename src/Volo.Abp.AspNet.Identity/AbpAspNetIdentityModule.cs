@@ -38,9 +38,7 @@ public class AbpAspNetIdentityModule : AbpModule
         services.TryAddTransient<IdentityUserManager>();
         services.TryAddTransient<IdentityRoleManager>();
         services.TryAddTransient<IdentityAccountManager>();
-        services.TryAddTransient<IUserRoleFinder, UserRoleFinder>();
         services.TryAddTransient<IdentityDynamicClaimsPrincipalContributor>();
-        services.TryAddTransient<IdentityDynamicClaimsPrincipalContributorCache>();
 
         services.Configure<AbpIdentityOptions>(_ => { });
         services.Configure<IdentityDynamicClaimsPrincipalContributorCacheOptions>(_ => { });

@@ -26,10 +26,6 @@ public class AbpAspNetPermissionManagementModule : AbpModule
         services.Replace(
             ServiceDescriptor.Transient<IPermissionStore, AbpPermissionStore>()
         );
-        services.Replace(
-            ServiceDescriptor.Transient<IResourcePermissionStore, ResourcePermissionStore>()
-        );
-        services.TryAddTransient<IResourcePermissionManager, ResourcePermissionManager>();
 
         Configure<PermissionManagementOptions>(options =>
         {

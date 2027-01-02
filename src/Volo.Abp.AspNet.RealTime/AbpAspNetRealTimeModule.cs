@@ -1,6 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Volo.Abp.AspNet.RealTime.Hubs;
 using Volo.Abp.AspNet.RealTime.Notifications;
 using Volo.Abp.AspNet.SignalR;
 using Volo.Abp.Modularity;
@@ -17,7 +16,6 @@ public class AbpAspNetRealTimeModule : AbpModule
         services.TryAddSingleton<IOnlineClientStore, InMemoryOnlineClientStore>();
         services.TryAddSingleton<IOnlineClientManager, OnlineClientManager>();
         services.TryAddTransient<IOnlineClientInfoProvider, OnlineClientInfoProvider>();
-        services.TryAddTransient<AbpCommonHub>();
         services.TryAddTransient<IRealTimeNotifier, SignalRRealTimeNotifier>();
     }
 }

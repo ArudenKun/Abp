@@ -19,18 +19,21 @@ src/                                   Reusable net48 framework projects
   Volo.Abp.AspNet.AuditLogging         Audit log persistence module
   Volo.Abp.AspNet.SignalR / RealTime   SignalR 2 hubs and real-time notifications
   Volo.Abp.AspNet.HangFire / BackgroundJobs / BackgroundWorkers
-  Volo.Abp.AspNet.BlobStoring          File-system blob storage
   Volo.Abp.AspNet.FluentValidation     FluentValidation 11 integration
   Volo.Abp.AspNet.Validly              Validly integration
   Volo.Abp.EntityFramework             EF6 UoW/context/migration helpers
   Volo.Abp.DistributedLocking.SystemSqlServer Optional System.Data.SqlClient distributed lock provider for official Volo.Abp.DistributedLocking
   Volo.Abp.AspNet.Imaging              Optional MVC 5 / Web API 2 [ResizeImage] and [CompressImage] action attributes
-  Volo.Abp.AspNet.Serilog              Serilog request enrichers, AddSerilog and ReadFrom.Services helpers
+  Volo.Abp.AspNet.Serilog              Serilog request enrichers (AddSerilog/ReadFrom.Services come from Serilog.Extensions.Hosting)
   Volo.Abp.Log4Net                     Log4Net logging integration
 test/                                  xUnit test projects for the framework modules
 samples/Abp.AspNet.SampleApp/          Full showcase sample (Basic Theme + AdminLTE 4 variant)
 templates/                             `dotnet new abp-aspnet` template and PowerShell generator/tests
 ```
+
+### Dependency injection conventions
+
+Framework classes in ABP modules use ABP conventional registration (`ITransientDependency`, `ISingletonDependency`, `IScopedDependency`, `[Dependency]`, `[ExposeServices]`) for normal services. Module `ConfigureServices` manual registration is reserved for factory/configuration-dependent services, open generics, external types, replacements and filters/middleware that do not implement a dependency marker. Classes resolved from module-assembly type registrations receive `IAbpLazyServiceProvider` through Autofac property injection; factory-created or fallback-activated objects use the appropriate property-injection fallback.
 
 ## UI parity phases
 

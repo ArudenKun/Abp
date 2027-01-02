@@ -1,7 +1,4 @@
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using Volo.Abp.Application;
-using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.Mapperly;
 using Volo.Abp.Modularity;
 using Volo.Abp.ObjectExtending;
@@ -19,11 +16,6 @@ namespace Volo.Abp.Identity;
 public class AbpAspNetIdentityApplicationModule : AbpModule
 {
     private static readonly OneTimeRunner OneTimeRunner = new();
-
-    public override void ConfigureServices(ServiceConfigurationContext context)
-    {
-        context.Services.AddTransient<IPermissionDefinitionProvider, IdentityPermissionDefinitionProvider>();
-    }
 
     public override void PostConfigureServices(ServiceConfigurationContext context)
     {

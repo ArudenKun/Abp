@@ -12,6 +12,7 @@ using Volo.Abp.Threading;
 
 namespace Volo.Abp.PermissionManagement;
 
+[Dependency(ReplaceServices = true)]
 public class ResourcePermissionStore : IResourcePermissionStore, ITransientDependency
 {
     public ILogger<ResourcePermissionStore> Logger { get; set; }

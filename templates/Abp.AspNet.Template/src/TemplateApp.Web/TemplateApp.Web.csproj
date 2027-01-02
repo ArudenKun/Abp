@@ -27,6 +27,7 @@
     <ProjectReference Include="..\..\..\..\src\Volo.Abp.Log4Net\Volo.Abp.Log4Net.csproj" />
     <PackageReference Include="Microsoft.Owin.Host.SystemWeb" />
     <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Extensions.Hosting" />
     <PackageReference Include="Serilog.Extensions.Logging" />
     <PackageReference Include="Serilog.Settings.Configuration" />
     <PackageReference Include="Serilog.Sinks.Async" />

@@ -42,9 +42,9 @@ Related reusable packages in the repository (`../../src`):
 - `Volo.Abp.AspNet.Validly` - Validly 1.3.0 validation integration (`ValidlyObjectValidationContributor` bridging source-generated `IValidatable.ValidateAsync` into ABP validation)
 - `Volo.Abp.AspNet.RealTime` - online client tracking (`IOnlineClientManager`, `InMemoryOnlineClientStore`), `AbpHubBase` / `AbpCommonHub`, and SignalR `IRealTimeNotifier` / `SignalRRealTimeNotifier`
 - `Volo.Abp.Log4Net` - log4net `Microsoft.Extensions.Logging` adapter
-- `Volo.Abp.AspNet.Serilog` - net48/OWIN Serilog integration (`AbpAspNetCoreSerilogModule`, `AbpAspNetCoreSerilogOptions`, `UseAbpSerilogEnrichers()`, `AddSerilog`, `ReadFrom.Services`)
+- `Volo.Abp.AspNet.Serilog` - net48/OWIN Serilog integration (`AbpAspNetCoreSerilogModule`, `AbpAspNetCoreSerilogOptions`, `UseAbpSerilogEnrichers()`)
 
-Serilog uses the official `Serilog`, `Serilog.Extensions.Logging`, `Serilog.Settings.Configuration` and sink NuGet packages directly plus the repository's `Volo.Abp.AspNet.Serilog` OWIN integration package (request enrichers plus the `AddSerilog` and `ReadFrom.Services` extensions). The sample also uses the official `Volo.Abp.MailKit` (MailKit 4.17.0) and `Volo.Abp.Mapperly` (Riok.Mapperly 4.3.1, netstandard2.0) packages directly on net48; Hangfire uses `Hangfire.Core` + `Hangfire.SqlServer` 1.8.25 (without the ASP.NET Core-only `Volo.Abp.HangFire` NuGet package).
+Serilog uses the official `Serilog`, `Serilog.Extensions.Hosting` (`AddSerilog` and `ReadFrom.Services`), `Serilog.Extensions.Logging`, `Serilog.Settings.Configuration` and sink NuGet packages directly plus the repository's `Volo.Abp.AspNet.Serilog` OWIN integration package (request enrichers). The sample also uses the official `Volo.Abp.MailKit` (MailKit 4.17.0) and `Volo.Abp.Mapperly` (Riok.Mapperly 4.3.1, netstandard2.0) packages directly on net48; Hangfire uses `Hangfire.Core` + `Hangfire.SqlServer` 1.8.25 (without the ASP.NET Core-only `Volo.Abp.HangFire` NuGet package).
 
 ## Build
 
@@ -734,6 +734,7 @@ Logging uses the standard `Microsoft.Extensions.Logging` pipeline. Because the s
 Serilog is configured with the official NuGet packages and the repository's `Volo.Abp.AspNet.Serilog` OWIN integration (because the official `Volo.Abp.AspNetCore.Serilog` package targets net11 only):
 
 - `Serilog`
+- `Serilog.Extensions.Hosting` (`AddSerilog` and `ReadFrom.Services`)
 - `Serilog.Extensions.Logging` (the `ILoggerProvider` bridge for `Microsoft.Extensions.Logging`)
 - `Serilog.Settings.Configuration`
 - `Serilog.Sinks.Console`
@@ -743,7 +744,7 @@ Serilog is configured with the official NuGet packages and the repository's `Vol
 
 ABP automatically registers `IConfiguration` from `AbpApplicationCreationOptions.Configuration` (`ConfigurationHelper.BuildConfiguration`). The sample sets `options.Configuration.BasePath` to `AppDomain.CurrentDomain.BaseDirectory` and `Optional = false` in `ConfigureBootstrapper(...)` so `Web/appsettings.json` is loaded consistently under IIS Express and Visual Studio.
 
-`Volo.Abp.AspNet.Serilog` provides the `Serilog.Extensions.Hosting` `IServiceCollection.AddSerilog(...)` overloads and the `ReadFrom.Services(IServiceProvider)` extension on top of `Serilog.Extensions.Logging` (`SerilogLoggerFactory` and `LoggerProviderCollection`), so the sample/template web apps do not need the Hosting package or a local copy. `Global.asax.cs` calls `options.Services.AddSerilog((serviceProvider, loggerConfiguration) => ...)`; the callback resolves ABP's `IConfiguration` from DI and configures `ReadFrom.Configuration(configuration)` plus `ReadFrom.Services(serviceProvider)`, registering `ILoggerFactory`/`Serilog.ILogger` through DI and applying DI-registered Serilog sinks, enrichers, filters, policies, level switches and settings.
+The sample uses the official `Serilog.Extensions.Hosting` 11.0.1 package directly for `IServiceCollection.AddSerilog(...)` and `ReadFrom.Services(IServiceProvider)`; `Volo.Abp.AspNet.Serilog` supplies only the OWIN request enricher module, middleware and options. `Global.asax.cs` calls `options.Services.AddSerilog((serviceProvider, loggerConfiguration) => ...)`; the callback resolves ABP's `IConfiguration` from DI and configures `ReadFrom.Configuration(configuration)` plus `ReadFrom.Services(serviceProvider)`, registering `ILoggerFactory`/`Serilog.ILogger` through DI and applying DI-registered Serilog sinks, enrichers, filters, policies, level switches and settings.
 
 `Web/appsettings.json` configures minimum levels, console output and a daily rolling file sink at `Web/App_Data/logs/sample-YYYYMMDD.log` (14 files retained). Relative file paths in the `Serilog:WriteTo` section are automatically rooted at the web application directory so IIS Express/Visual Studio working-directory differences do not send logs outside `App_Data/logs`. Changing `appsettings.json` can be done without code changes; startup, database seeding, auditing, exception filters and all `ILogger<T>` consumers share the same provider.
 

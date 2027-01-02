@@ -42,7 +42,6 @@ public class TemplatePrefixEntityFrameworkModule : AbpModule
         context.Services.AddTransient<IIdentityRoleRepository, EfIdentityRoleRepository<TemplatePrefixDbContext>>();
         context.Services.AddTransient<IPermissionGrantRepository, EfPermissionGrantRepository<TemplatePrefixDbContext>>();
         context.Services.AddTransient<IResourcePermissionGrantRepository, EfResourcePermissionGrantRepository<TemplatePrefixDbContext>>();
-        context.Services.AddTransient<TemplatePrefixDataSeedContributor>();
         context.Services.AddTransient<ISettingRepository, EfSettingRepository<TemplatePrefixDbContext>>();
     }
 }

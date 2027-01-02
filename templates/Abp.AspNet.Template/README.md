@@ -510,7 +510,7 @@ The Web project follows ASP.NET Core's `wwwroot` convention: files under `wwwroo
 
 ## Logging and correlation IDs
 
-- The template uses Serilog plus the repository's `Volo.Abp.AspNet.Serilog` package (`AbpAspNetCoreSerilogModule`, `AbpAspNetCoreSerilogOptions`, `UseAbpSerilogEnrichers()`, the `AddSerilog` `IServiceCollection` extensions and `ReadFrom.Services(IServiceProvider)`). `Startup` calls `UseAbpSerilogEnrichers()` after `UseAbp()`, which pushes `TenantId`, `UserId`, `ClientId` and `CorrelationId` into Serilog `LogContext` for each request. Configure alternative property names through `AbpAspNetCoreSerilogOptions.EnricherPropertyNames`.
+- The template uses Serilog plus the repository's `Volo.Abp.AspNet.Serilog` OWIN integration package (`AbpAspNetCoreSerilogModule`, `AbpAspNetCoreSerilogOptions`, `UseAbpSerilogEnrichers()`); `AddSerilog` and `ReadFrom.Services` come from the official `Serilog.Extensions.Hosting` package. `Startup` calls `UseAbpSerilogEnrichers()` after `UseAbp()`, which pushes `TenantId`, `UserId`, `ClientId` and `CorrelationId` into Serilog `LogContext` for each request. Configure alternative property names through `AbpAspNetCoreSerilogOptions.EnricherPropertyNames`.
 - `AbpOwinCorrelationIdMiddleware` reads or generates `X-Correlation-Id` (`AbpCorrelationIdOptions.HttpHeaderName`), makes it available through `ICorrelationIdProvider` (including auditing) and writes it to the response when `SetResponseHeader` is enabled (default `true`).
 
 ## Development configuration and secrets
