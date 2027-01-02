@@ -141,6 +141,23 @@ try {
     Assert-Condition ($homeHtml -match 'abp-application-layout') "Home does not use the Basic application layout."
     Assert-Condition ($homeHtml -notmatch 'Could not find the bundle file') "Home contains a missing bundle-file error."
 
+    $settings = Invoke-SmokeRequest -Uri "$baseUrl/Settings" -Session $session
+    $settingsHtml = Get-ResponseText $settings
+    Assert-Condition ($settings.StatusCode -eq 200) "/Settings returned $($settings.StatusCode)."
+    Assert-Condition ($settingsHtml -match 'FeatureManagementSettings') "/Settings does not render the feature management section."
+    Assert-Condition ($settingsHtml -match 'ManageHostFeatures') "/Settings does not render the host features button."
+    Assert-Condition ($settingsHtml -match 'Views/FeatureManagement/FeatureManagementSettings\.cshtml\.js') "/Settings does not load its feature management script."
+
+    $featureModal = Invoke-SmokeRequest -Uri "$baseUrl/FeatureManagement/FeatureManagementModal?providerName=T" -Session $session
+    $featureModalHtml = Get-ResponseText $featureModal
+    Assert-Condition ($featureModal.StatusCode -eq 200) "/FeatureManagement/FeatureManagementModal returned $($featureModal.StatusCode)."
+    Assert-Condition ($featureModalHtml -match 'FeatureManagementForm') "Feature management modal does not render its form."
+    Assert-Condition ($featureModalHtml -match 'ProviderName') "Feature management modal does not render the provider fields."
+
+    $serviceProxy = Invoke-SmokeRequest -Uri "$baseUrl/Abp/ServiceProxyScript" -Session $session
+    Assert-Condition ($serviceProxy.StatusCode -eq 200) "/Abp/ServiceProxyScript returned $($serviceProxy.StatusCode)."
+    Assert-Condition ((Get-ResponseText $serviceProxy) -match 'abp\.services\.app\.feature') "Service proxy script does not include the feature application service."
+
     $books = Invoke-SmokeRequest -Uri "$baseUrl/Books" -Session $session
     $booksHtml = Get-ResponseText $books
     Assert-Condition ($books.StatusCode -eq 200) "/Books returned $($books.StatusCode)."

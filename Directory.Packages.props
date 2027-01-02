@@ -48,6 +48,7 @@
     <PackageVersion Include="Volo.Abp.BackgroundWorkers" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.FeatureManagement.Domain" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.FeatureManagement.Domain.Shared" Version="11.0.1" />
+    <PackageVersion Include="Volo.Abp.FeatureManagement.Application.Contracts" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.BlobStoring.Database.Domain" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.BlobStoring.Database.Domain.Shared" Version="11.0.1" />
     <PackageVersion Include="Volo.Abp.Authorization.Abstractions" Version="11.0.1" />

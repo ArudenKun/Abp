@@ -24,10 +24,19 @@
             modalClass: 'TenantConnectionStringModal'
         });
 
+        var featuresModal = new abp.ModalManager({
+            viewUrl: $page.data('featureManagementModalUrl'),
+            scriptUrl: $page.data('featureManagementScriptUrl'),
+            modalClass: 'FeatureManagementModal'
+        });
+
         var canUpdate = abp.auth.isGranted('AbpTenantManagement.Tenants.Update');
         var canDelete = abp.auth.isGranted('AbpTenantManagement.Tenants.Delete');
         var canManageConnectionStrings = abp.auth.isGranted(
             'AbpTenantManagement.Tenants.ManageConnectionStrings'
+        );
+        var canManageFeatures = abp.auth.isGranted(
+            'AbpTenantManagement.Tenants.ManageFeatures'
         );
 
         var dataTable = $('#TenantsTable').DataTable(
@@ -59,6 +68,19 @@
                                         iconClass: 'fa fa-database',
                                         action: function (data) {
                                             connectionStringModal.open({ id: data.record.id });
+                                        }
+                                    });
+                                }
+                                if (canManageFeatures) {
+                                    items.push({
+                                        text: l('Features'),
+                                        iconClass: 'fa fa-cog',
+                                        action: function (data) {
+                                            featuresModal.open({
+                                                providerName: 'T',
+                                                providerKey: data.record.id,
+                                                providerKeyDisplayName: data.record.name
+                                            });
                                         }
                                     });
                                 }
@@ -104,6 +126,10 @@
         editModal.onResult(function () {
             abp.notify.success(l('Tenants:Updated'));
             dataTable.ajax.reload();
+        });
+
+        featuresModal.onResult(function () {
+            abp.notify.success(l('SavedSuccessfully'));
         });
 
         $('#CreateTenantButton').on('click', function (e) {

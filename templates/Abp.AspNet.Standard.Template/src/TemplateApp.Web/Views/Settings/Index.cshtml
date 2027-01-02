@@ -30,6 +30,21 @@
     </div>
 </div>
 
+@if (Html.IsGranted(Volo.Abp.FeatureManagement.FeatureManagementPermissions.ManageHostFeatures))
+{
+    <div id="FeatureManagementSettings" class="card shadow-sm mb-4"
+         data-feature-modal-url="@Url.Action("FeatureManagementModal", "FeatureManagement")"
+         data-feature-script-url="@Url.AbpScriptUrl("~/Views/FeatureManagement/FeatureManagementModal.cshtml.js")">
+        <div class="card-header"><h5 class="card-title mb-0">@Ls("AbpFeatureManagement", "Menu:FeatureManagement")</h5></div>
+        <div class="card-body">
+            <p>@Ls("AbpFeatureManagement", "ManageHostFeaturesText")</p>
+            <button id="ManageHostFeatures" type="button" class="btn btn-primary btn-sm">
+                <i class="fa fa-cog"></i> @Ls("AbpFeatureManagement", "ManageHostFeatures")
+            </button>
+        </div>
+    </div>
+}
+
 <div class="card shadow-sm mb-4">
     <div class="card-header"><h5 class="card-title mb-0">@L("Settings:My")</h5></div>
     <div class="card-body">
@@ -56,3 +71,7 @@
         </form>
     </div>
 </div>
+
+@section scripts {
+    @Html.AbpScript("~/Views/FeatureManagement/FeatureManagementSettings.cshtml.js")
+}

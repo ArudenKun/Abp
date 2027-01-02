@@ -1,0 +1,167 @@
+@model StandardSample.Controllers.FeatureManagementModalModel
+@using System
+@using System.Linq
+@using StandardSample
+@using Volo.Abp.Validation.StringValues
+@{
+    var featureGroups = Model.FeatureListResultDto.Groups ?? new System.Collections.Generic.List<Volo.Abp.FeatureManagement.FeatureGroupDto>();
+    var hasGroups = featureGroups.Any(group => group.Features != null && group.Features.Any());
+}
+<div class="modal fade" id="FeatureManagementModal" tabindex="-1" aria-labelledby="FeatureManagementModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <form id="FeatureManagementForm" method="post" action="@Url.Action("FeatureManagementModal", "FeatureManagement")" data-ajaxForm="false" data-check-form-on-close="false" novalidate>
+                <input id="ProviderName" type="hidden" name="ProviderName" value="@Model.ProviderName" />
+                <input id="ProviderKey" type="hidden" name="ProviderKey" value="@Model.ProviderKey" />
+                <div class="modal-header">
+                    <h5 class="modal-title" id="FeatureManagementModalLabel">
+                        @Ls("AbpFeatureManagement", "Features")@(string.IsNullOrWhiteSpace(Model.ProviderKeyDisplayName) ? string.Empty : " - " + Model.ProviderKeyDisplayName)
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L("Close")"></button>
+                </div>
+                <div class="modal-body">
+                    @if (hasGroups)
+                    {
+                        <div class="d-flex">
+                            <div class="nav nav-pills flex-column me-3" id="FeaturesTabs" role="tablist" style="min-width: 180px;">
+                                @for (var i = 0; i < featureGroups.Count; i++)
+                                {
+                                    var group = featureGroups[i];
+                                    if (group.Features == null || !group.Features.Any())
+                                    {
+                                        continue;
+                                    }
+                                    var paneId = "feature-group-" + i;
+                                    <button class="nav-link text-start @(i == 0 ? "active" : string.Empty)"
+                                            id="@(paneId)-tab"
+                                            data-bs-toggle="pill"
+                                            data-bs-target="#@paneId"
+                                            type="button"
+                                            role="tab"
+                                            aria-controls="@paneId"
+                                            aria-selected="@(i == 0 ? "true" : "false")">
+                                        @group.DisplayName
+                                    </button>
+                                }
+                            </div>
+                            <div class="tab-content flex-grow-1 border-start ps-3">
+                                @for (var i = 0; i < featureGroups.Count; i++)
+                                {
+                                    var group = featureGroups[i];
+                                    if (group.Features == null || !group.Features.Any())
+                                    {
+                                        continue;
+                                    }
+                                    var paneId = "feature-group-" + i;
+                                    <div class="tab-pane fade @(i == 0 ? "show active" : string.Empty)"
+                                         id="@paneId"
+                                         role="tabpanel"
+                                         aria-labelledby="@(paneId)-tab">
+                                        <h4>@group.DisplayName</h4>
+                                        <hr class="mt-2 mb-3" />
+                                        <div class="feature-scroll-content" style="max-height: 400px; overflow-y: auto;">
+                                            @for (var j = 0; j < group.Features.Count; j++)
+                                            {
+                                                var feature = group.Features[j];
+                                                var disabled = Model.IsDisabled(feature);
+                                                var inputId = "feature_" + i + "_" + j;
+                                                var parentName = feature.ParentName ?? string.Empty;
+                                                var margin = feature.Depth * 20;
+                                                var typeName = feature.ValueType?.Name ?? string.Empty;
+                                                var inputType = "text";
+                                                if (feature.ValueType is FreeTextStringValueType freeText &&
+                                                    freeText.Validator is NumericValueValidator)
+                                                {
+                                                    inputType = "number";
+                                                }
+                                                <div class="mb-3 feature-item"
+                                                     data-feature-container="true"
+                                                     data-feature-name="@feature.Name"
+                                                     data-parent-name="@parentName"
+                                                     style="margin-left: @(margin)px;">
+                                                    @if (feature.ValueType is ToggleStringValueType)
+                                                    {
+                                                        var isChecked = string.Equals(feature.Value, "true", StringComparison.OrdinalIgnoreCase);
+                                                        <div class="form-check">
+                                                            <input id="@inputId"
+                                                                   type="checkbox"
+                                                                   class="form-check-input"
+                                                                   checked="@(isChecked ? "checked" : null)"
+                                                                   disabled="@(disabled ? "disabled" : null)"
+                                                                   data-feature-input="true"
+                                                                   data-feature-type="toggle"
+                                                                   data-feature-disabled="@(disabled ? "true" : "false")"
+                                                                   data-feature-name="@feature.Name"
+                                                                   data-parent-name="@parentName" />
+                                                            <label class="form-check-label" for="@inputId">@Model.GetShownName(feature)</label>
+                                                        </div>
+                                                    }
+                                                    else if (feature.ValueType is SelectionStringValueType selectType)
+                                                    {
+                                                        <label class="form-label" for="@inputId">@Model.GetShownName(feature)</label>
+                                                        <select id="@inputId"
+                                                                class="form-select"
+                                                                disabled="@(disabled ? "disabled" : null)"
+                                                                data-feature-input="true"
+                                                                data-feature-type="select"
+                                                                data-feature-disabled="@(disabled ? "true" : "false")"
+                                                                data-feature-name="@feature.Name"
+                                                                data-parent-name="@parentName">
+                                                            @if (selectType.ItemSource != null)
+                                                            {
+                                                                foreach (var item in selectType.ItemSource.Items)
+                                                                {
+                                                                    <option value="@item.Value" selected="@(string.Equals(item.Value, feature.Value, StringComparison.Ordinal) ? "selected" : null)">
+                                                                        @Model.Localize(item.DisplayText.ResourceName, item.DisplayText.Name)
+                                                                    </option>
+                                                                }
+                                                            }
+                                                        </select>
+                                                    }
+                                                    else
+                                                    {
+                                                        <label class="form-label" for="@inputId">@Model.GetShownName(feature)</label>
+                                                        <input id="@inputId"
+                                                               type="@inputType"
+                                                               class="form-control"
+                                                               value="@(feature.Value ?? string.Empty)"
+                                                               disabled="@(disabled ? "disabled" : null)"
+                                                               data-feature-input="true"
+                                                               data-feature-type="text"
+                                                               data-feature-disabled="@(disabled ? "true" : "false")"
+                                                               data-feature-name="@feature.Name"
+                                                               data-parent-name="@parentName" />
+                                                    }
+                                                    @if (!string.IsNullOrWhiteSpace(feature.Description))
+                                                    {
+                                                        <div class="form-text">@feature.Description</div>
+                                                    }
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info mb-0">@Ls("AbpFeatureManagement", "NoFeatureFoundMessage")</div>
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@L("Cancel")</button>
+                    @if (hasGroups)
+                    {
+                        <button id="ResetToDefaults" type="button" class="btn btn-outline-primary">
+                            <i class="fa fa-refresh"></i> @Ls("AbpFeatureManagement", "ResetToDefault")
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa fa-check"></i> @L("Save")
+                        </button>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

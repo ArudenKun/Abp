@@ -25,21 +25,22 @@ The template mirrors the standard module composition and registrations:
 
 - `TemplatePrefixDomainSharedModule`: VFS embedded resources, `TemplatePrefixResource` localization with all 22 standard CLI languages, exception localization namespaces, audit/identity/permission/setting shared module dependencies, global feature and module-extension configurators.
 - `TemplatePrefixDomainModule`: multi-tenancy toggle (`MultiTenancyConsts`), caching/emailing, identity/permission/setting/audit adapter modules, `DEBUG` null email sender.
-- `TemplatePrefixApplicationContractsModule`: standard `DtoExtensions.Configure()` plus identity/permission contracts.
-- `TemplatePrefixApplicationModule`: DDD application, identity/permission/setting/audit adapters, Mapperly, in-memory distributed cache for Excel download tokens.
+- `TemplatePrefixApplicationContractsModule`: standard `DtoExtensions.Configure()` plus identity/permission/tenant/feature contracts.
+- `TemplatePrefixApplicationModule`: DDD application, identity/permission/setting/audit/feature/tenant adapters, Mapperly, in-memory distributed cache for Excel download tokens.
 - `TemplatePrefixEntityFrameworkModule`: EF6 `AddAbpDbContext<TemplatePrefixDbContext>(UseSqlServer())` with `AddDefaultRepositories(includeAllEntities: true)`, extension-mapping preconfiguration, and explicit adapter repositories for Identity, PermissionManagement, SettingManagement, AuditLogging, FeatureManagement, BackgroundJobs, and database BlobStoring.
-- `TemplatePrefixHttpApiModule`: standard `ConfigureLocalization()` adding `AbpUiResource` as a base type, plus conventional controllers for the application, identity, permission, audit and setting services.
+- `TemplatePrefixHttpApiModule`: standard `ConfigureLocalization()` adding `AbpUiResource` as a base type, plus conventional controllers for the application, identity, permission, audit, setting, feature and tenant services.
 - `TemplatePrefixHttpApiClientModule`: `RemoteServiceName = "Default"` and `AddHttpClientProxies(...)`.
 - `TemplatePrefixWebModule` / `Startup`: OWIN composition, cookie authentication, Dynamic Claims, route-based localization, bundling, theming, menus/toolbars and MVC + Web API 2 hosting.
 
 ## Standard sample CRUD and UI
 
 - Home page mirrors the standard Getting Started page (header, hero, support/blog/community cards and links).
-- `Book Store` menu group with `Books` and `Authors`; `Administration` provides Users, Roles, Permissions, Settings and Audit Logs backed by the net48 adapters.
+- `Book Store` menu group with `Books` and `Authors`; `Administration` provides Users, Roles, Permissions, Settings, Audit Logs and Tenants backed by the net48 adapters. Settings includes a host Feature Management section, and Tenants rows expose a Features action for tenant feature values.
 - Books and Authors CRUD with DataTables (Actions column first), Bootstrap modals posting to MVC controller actions, Dynamic Forms, server-side validation, localized messages/enum labels and permission checks.
 - `BookDto`/`AuthorDto` mirror the standard fields, with the standard route-permission names (`TemplatePrefix.Books.*`, `TemplatePrefix.Authors.*`).
 - Permissions are defined in `TemplateApp.Application.Contracts/Permissions` and grouped under `TemplatePrefix`.
 - Excel export for Books and Authors uses MiniExcel and returns the standard `IRemoteStreamContent`/`RemoteStreamContent` (streamed as an attachment by the net48 Web API/MVC result handling), with short-lived download tokens via `GET /api/app/{book|author}/download-token` and download endpoints `GET /api/app/{book|author}/as-excel-file?downloadToken=...`.
+- Feature Management uses the official netstandard contracts with the net48 `Volo.Abp.AspNet.FeatureManagement.Application` adapter and EF6 persistence; the MVC 5 modal supports toggle, free-text/numeric and selection inputs, hierarchy dependency handling, provider locks and reset-to-default for host and tenant scopes.
 - Seed data contains George Orwell, Douglas Adams, `1984` and `The Hitchhiker's Guide to the Galaxy`; the net48 contributor also seeds the default admin role/user and grants because IdentityDataSeedContributor is not supplied by the ASP.NET Identity 2.2.4 adapter.
 - Standard schema names/constants: `AppAuthors`/`AppBooks` via `TemplatePrefixConsts.DbTablePrefix`, `AbpSettingDefinitions`, and `ExtraProperties` columns backed by the EF6 serialized extra-properties property.
 

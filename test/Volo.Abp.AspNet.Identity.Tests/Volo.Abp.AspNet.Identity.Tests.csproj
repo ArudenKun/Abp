@@ -9,6 +9,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Volo.Abp.AspNet.FeatureManagement\Volo.Abp.AspNet.FeatureManagement.csproj" />
+    <ProjectReference Include="..\..\src\Volo.Abp.AspNet.FeatureManagement.Application\Volo.Abp.AspNet.FeatureManagement.Application.csproj" />
     <ProjectReference Include="..\..\src\Volo.Abp.AspNet.Identity\Volo.Abp.AspNet.Identity.csproj" />
     <ProjectReference Include="..\..\src\Volo.Abp.AspNet.Identity.Application\Volo.Abp.AspNet.Identity.Application.csproj" />
     <ProjectReference Include="..\..\src\Volo.Abp.AspNet.Identity.Owin\Volo.Abp.AspNet.Identity.Owin.csproj" />

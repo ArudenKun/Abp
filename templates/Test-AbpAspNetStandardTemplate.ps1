@@ -86,6 +86,10 @@ try {
             Assert-PathExists (Join-Path $srcRoot "$name.Domain\Data\I${safeName}DbSchemaMigrator.cs")
             Assert-PathExists (Join-Path $srcRoot "$name.Domain\Data\${safeName}DbMigrationService.cs")
             Assert-PathExists (Join-Path $srcRoot "$name.Web\Controllers\TenantsController.cs")
+            Assert-PathExists (Join-Path $srcRoot "$name.Web\Controllers\FeatureManagementController.cs")
+            Assert-PathExists (Join-Path $srcRoot "$name.Web\Views\FeatureManagement\FeatureManagementModal.cshtml")
+            Assert-PathExists (Join-Path $srcRoot "$name.Web\Views\FeatureManagement\FeatureManagementModal.cshtml.js")
+            Assert-PathExists (Join-Path $srcRoot "$name.Web\Views\FeatureManagement\FeatureManagementSettings.cshtml.js")
             Assert-PathExists (Join-Path $srcRoot "$name.Web\Views\Tenants\Index.cshtml")
             Assert-PathExists (Join-Path $srcRoot "$name.Web\Views\Tenants\Index.cshtml.js")
             Assert-PathExists (Join-Path $srcRoot "$name.Web\Views\Tenants\CreateModal.cshtml")
@@ -173,12 +177,14 @@ try {
             Assert-Contains $migrationService 'migratedDatabaseSchemas' 'DbMigrationService does not track migrated tenant databases.'
 
             $contractsModule = Get-Content (Join-Path $srcRoot "$name.Application.Contracts\${safeName}ApplicationContractsModule.cs") -Raw
+            Assert-Contains $contractsModule 'AbpFeatureManagementApplicationContractsModule' 'ApplicationContractsModule does not depend on AbpFeatureManagementApplicationContractsModule.'
             Assert-Contains $contractsModule 'AbpIdentityApplicationContractsModule' 'ApplicationContractsModule does not depend on AbpIdentityApplicationContractsModule.'
             Assert-Contains $contractsModule 'AbpPermissionManagementApplicationContractsModule' 'ApplicationContractsModule does not depend on AbpPermissionManagementApplicationContractsModule.'
             Assert-Contains $contractsModule 'AbpTenantManagementApplicationContractsModule' 'ApplicationContractsModule does not depend on AbpTenantManagementApplicationContractsModule.'
             Assert-Contains $contractsModule 'DtoExtensions.Configure\(\)' 'ApplicationContractsModule does not configure DTO extensions.'
 
             $applicationModule = Get-Content (Join-Path $srcRoot "$name.Application\${safeName}ApplicationModule.cs") -Raw
+            Assert-Contains $applicationModule 'AbpFeatureManagementApplicationModule' 'ApplicationModule does not depend on AbpFeatureManagementApplicationModule.'
             Assert-Contains $applicationModule 'AbpTenantManagementApplicationModule' 'ApplicationModule does not depend on AbpTenantManagementApplicationModule.'
 
             $efModule = Get-Content (Join-Path $srcRoot "$name.EntityFramework\EntityFramework\${safeName}EntityFrameworkModule.cs") -Raw
@@ -195,6 +201,7 @@ try {
             $httpApiModule = Get-Content (Join-Path $srcRoot "$name.HttpApi\${safeName}HttpApiModule.cs") -Raw
             Assert-Contains $httpApiModule 'ConfigureLocalization\(\)' 'HttpApiModule does not configure localization.'
             Assert-Contains $httpApiModule 'AbpUiResource' 'HttpApiModule does not inherit the standard AbpUiResource localization base type.'
+            Assert-Contains $httpApiModule 'FeatureAppService' 'HttpApiModule does not register the feature conventional controller.'
             Assert-Contains $httpApiModule 'TenantAppService' 'HttpApiModule does not register the tenant conventional controller.'
 
             $httpApiClientModule = Get-Content (Join-Path $srcRoot "$name.HttpApi.Client\${safeName}HttpApiClientModule.cs") -Raw
@@ -214,8 +221,22 @@ try {
             $tenantsIndex = Get-Content (Join-Path $webRoot 'Views\Tenants\Index.cshtml') -Raw
             Assert-Contains $tenantsIndex 'TenantsTable' 'Tenants page does not include the standard TenantsTable.'
             Assert-Contains $tenantsIndex 'AbpTenantManagement\.Tenants\.Create' 'Tenants page does not check the create permission.'
+            Assert-Contains $tenantsIndex 'FeatureManagementModal' 'Tenants page does not wire the feature management modal.'
             $tenantsScript = Get-Content (Join-Path $webRoot 'Views\Tenants\Index.cshtml.js') -Raw
             Assert-Contains $tenantsScript 'abp\.services\.app\.tenant' 'Tenants script does not use the tenant application service proxy.'
+            Assert-Contains $tenantsScript 'AbpTenantManagement\.Tenants\.ManageFeatures' 'Tenants script does not gate feature management on ManageFeatures.'
+            Assert-Contains $tenantsScript 'FeatureManagementModal' 'Tenants script does not open the feature management modal.'
+
+            $settingsIndex = Get-Content (Join-Path $webRoot 'Views\Settings\Index.cshtml') -Raw
+            Assert-Contains $settingsIndex 'FeatureManagementSettings' 'Settings page does not render the feature management section.'
+            Assert-Contains $settingsIndex 'ManageHostFeatures' 'Settings page does not render the host feature management button.'
+            $featureModal = Get-Content (Join-Path $webRoot 'Views\FeatureManagement\FeatureManagementModal.cshtml') -Raw
+            Assert-Contains $featureModal 'FeatureManagementForm' 'Feature management modal does not render its form.'
+            Assert-Contains $featureModal 'ResetToDefaults' 'Feature management modal does not render the reset-to-default action.'
+            $featureModalScript = Get-Content (Join-Path $webRoot 'Views\FeatureManagement\FeatureManagementModal.cshtml.js') -Raw
+            Assert-Contains $featureModalScript 'abp\.services\.app\.feature' 'Feature management script does not use the feature application service proxy.'
+            $featureSettingsScript = Get-Content (Join-Path $webRoot 'Views\FeatureManagement\FeatureManagementSettings.cshtml.js') -Raw
+            Assert-Contains $featureSettingsScript 'ManageHostFeatures' 'Feature settings script does not open the host feature modal.'
 
             $seedContributor = Get-Content (Join-Path $srcRoot "$name.Domain\${safeName}DataSeederContributor.cs") -Raw
             Assert-Contains $seedContributor 'George Orwell' 'Data seeder contributor does not seed the standard George Orwell author.'

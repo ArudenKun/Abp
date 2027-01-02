@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Volo.Abp.AspNet.FeatureManagement.Application</AssemblyName>
+    <RootNamespace>Volo.Abp.FeatureManagement</RootNamespace>
+    <PackageId>Volo.Abp.AspNet.FeatureManagement.Application</PackageId>
+    <Description>Feature management application services for ABP Framework on ASP.NET (.NET Framework 4.8).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Volo.Abp.AspNet.FeatureManagement\Volo.Abp.AspNet.FeatureManagement.csproj" />
+    <PackageReference Include="Volo.Abp.Authorization" />
+    <PackageReference Include="Volo.Abp.Ddd.Application" />
+    <PackageReference Include="Volo.Abp.FeatureManagement.Application.Contracts" />
+  </ItemGroup>
+
+</Project>

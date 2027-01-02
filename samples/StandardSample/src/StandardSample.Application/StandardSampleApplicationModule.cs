@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp.Application;
 using Volo.Abp.AuditLogging;
 using Volo.Abp.Caching;
+using Volo.Abp.FeatureManagement;
 using Volo.Abp.Identity;
 using Volo.Abp.Mapperly;
 using Volo.Abp.Modularity;
@@ -17,6 +18,7 @@ namespace StandardSample;
     typeof(AbpAspNetPermissionManagementApplicationModule),
     typeof(AbpAspNetSettingManagementModule),
     typeof(AbpAspNetAuditLoggingModule),
+    typeof(AbpFeatureManagementApplicationModule),
     typeof(AbpTenantManagementApplicationModule),
     typeof(AbpCachingModule),
     typeof(AbpMapperlyModule),

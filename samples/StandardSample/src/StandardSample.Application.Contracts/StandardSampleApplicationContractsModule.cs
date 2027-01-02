@@ -1,3 +1,4 @@
+using Volo.Abp.FeatureManagement;
 using Volo.Abp.Identity;
 using Volo.Abp.Modularity;
 using Volo.Abp.PermissionManagement;
@@ -7,6 +8,7 @@ namespace StandardSample;
 
 [DependsOn(
     typeof(StandardSampleDomainSharedModule),
+    typeof(AbpFeatureManagementApplicationContractsModule),
     typeof(AbpIdentityApplicationContractsModule),
     typeof(AbpPermissionManagementApplicationContractsModule),
     typeof(AbpTenantManagementApplicationContractsModule)

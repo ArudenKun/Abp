@@ -1,7 +1,9 @@
 using System.Data.Common;
+using System.Data.Entity;
 using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.EntityFramework.DependencyInjection;
+using Volo.Abp.FeatureManagement;
 using Volo.Abp.Identity;
 using Volo.Abp.Identity.EntityFramework;
 using Volo.Abp.Identity.Owin;
@@ -18,6 +20,12 @@ public class TestIdentityDbContext : AbpIdentityDbContext<TestIdentityDbContext>
     public TestIdentityDbContext(DbConnection connection)
         : base(connection, contextOwnsConnection: false)
     {
+    }
+
+    protected override void OnModelCreating(DbModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.ConfigureFeatureManagement();
     }
 }
 
@@ -54,6 +62,7 @@ public class TestPermissionDefinitionProvider : PermissionDefinitionProvider
 }
 
 [DependsOn(
+    typeof(AbpFeatureManagementApplicationModule),
     typeof(AbpAspNetIdentityApplicationModule),
     typeof(AbpAspNetIdentityOwinModule),
     typeof(AbpAspNetIdentityEntityFrameworkModule),
@@ -68,6 +77,12 @@ public class IdentityTestModule : AbpModule
         {
             options.SaveStaticPermissionsToDatabase = false;
             options.IsDynamicPermissionStoreEnabled = false;
+        });
+
+        Configure<FeatureManagementOptions>(options =>
+        {
+            options.SaveStaticFeaturesToDatabase = false;
+            options.IsDynamicFeatureStoreEnabled = false;
         });
 
         context.Services.AddSingleton<DbConnection>(_ =>
@@ -95,5 +110,8 @@ public class IdentityTestModule : AbpModule
         context.Services.AddTransient<IPermissionDefinitionRecordRepository, EfPermissionDefinitionRecordRepository<TestIdentityDbContext>>();
         context.Services.AddTransient<IPermissionGroupDefinitionRecordRepository, EfPermissionGroupDefinitionRecordRepository<TestIdentityDbContext>>();
         context.Services.AddTransient<ITenantRepository, EfTenantRepository<TestIdentityDbContext>>();
+        context.Services.AddTransient<IFeatureDefinitionRecordRepository, EfFeatureDefinitionRecordRepository<TestIdentityDbContext>>();
+        context.Services.AddTransient<IFeatureGroupDefinitionRecordRepository, EfFeatureGroupDefinitionRecordRepository<TestIdentityDbContext>>();
+        context.Services.AddTransient<IFeatureValueRepository, EfFeatureValueRepository<TestIdentityDbContext>>();
     }
 }

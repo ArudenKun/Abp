@@ -10,6 +10,7 @@
   <ItemGroup>
     <ProjectReference Include="..\TemplateApp.Application.Contracts\TemplateApp.Application.Contracts.csproj" />
     <ProjectReference Include="..\TemplateApp.Domain\TemplateApp.Domain.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.FeatureManagement.Application\Volo.Abp.AspNet.FeatureManagement.Application.csproj" />
     <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.Identity.Application\Volo.Abp.AspNet.Identity.Application.csproj" />
     <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.PermissionManagement.Application\Volo.Abp.AspNet.PermissionManagement.Application.csproj" />
     <ProjectReference Include="..\..\..\..\src\Volo.Abp.AspNet.TenantManagement.Application\Volo.Abp.AspNet.TenantManagement.Application.csproj" />

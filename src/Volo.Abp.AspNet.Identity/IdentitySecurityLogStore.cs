@@ -37,6 +37,11 @@ public class IdentitySecurityLogStore : ISecurityLogStore, ITransientDependency
             return;
         }
 
+        if (securityLogInfo.CreationTime == default)
+        {
+            securityLogInfo.CreationTime = DateTime.Now;
+        }
+
         var log = new IdentitySecurityLog(GuidGenerator, securityLogInfo);
         TrimToSchemaLimits(log);
 

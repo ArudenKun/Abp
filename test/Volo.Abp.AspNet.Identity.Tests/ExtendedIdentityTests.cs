@@ -269,11 +269,16 @@ public class ExtendedIdentityTests
             Assert.Equal("loguser", log.UserName);
             Assert.Equal("test-client", log.ClientId);
             Assert.Contains("CustomValue", log.ExtraPropertiesJson);
+            Assert.NotEqual(default, log.CreationTime);
 
             var failedLogs = await repository.GetListAsync(
                 action: IdentitySecurityLogActionConsts.LoginInvalidUserNameOrPassword
             );
-            Assert.Contains(failedLogs, x => x.UserName == "loguser");
+            var failedLog = Assert.Single(
+                failedLogs,
+                x => x.UserName == "loguser"
+            );
+            Assert.NotEqual(default, failedLog.CreationTime);
         });
     }
 

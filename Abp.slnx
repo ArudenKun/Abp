@@ -26,6 +26,7 @@
     <Project Path="src/Volo.Abp.AspNet.AuditLogging/Volo.Abp.AspNet.AuditLogging.csproj" />
     <Project Path="src/Volo.Abp.AspNet.SettingManagement/Volo.Abp.AspNet.SettingManagement.csproj" />
     <Project Path="src/Volo.Abp.AspNet.FeatureManagement/Volo.Abp.AspNet.FeatureManagement.csproj" />
+    <Project Path="src/Volo.Abp.AspNet.FeatureManagement.Application/Volo.Abp.AspNet.FeatureManagement.Application.csproj" />
     <Project Path="src/Volo.Abp.AspNet.BlobStoring.Database/Volo.Abp.AspNet.BlobStoring.Database.csproj" />
     <Project Path="src/Volo.Abp.AspNet.BackgroundJobs/Volo.Abp.AspNet.BackgroundJobs.csproj" />
     <Project Path="src/Volo.Abp.AspNet.TenantManagement/Volo.Abp.AspNet.TenantManagement.csproj" />
